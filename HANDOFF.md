@@ -50,7 +50,7 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
 - A real Instagram publish from Studio, and a real token refresh.
 - The Viral tab through `start-online.bat` on a phone (it was tested on the test server, desktop and mobile size).
 
-## Hosting on saispress.com (built 2026-12-03, NOT pushed or deployed yet)
+## Hosting on saispress.com (built 2026-12-03)
 User chose: the whole Python Studio runs on GitHub Actions (no rewrite in Next.js). Details in README ("24/7 on GitHub Actions").
 - Studio side (this folder): `studio/worker.py`, `.github/workflows/studio.yml`, `/sso` and `/healthz` in `app.py`
   (`STUDIO_SITE_LOGIN` turns on site login; key = sha256("studio-sso|" + BOT_PUBLISH_SECRET)), message `net.moved` in index.html.
@@ -59,8 +59,10 @@ User chose: the whole Python Studio runs on GitHub Actions (no rewrite in Next.j
   branch `studio-admin` (not committed): `src/lib/studio.ts`, `src/app/api/studio/route.ts`,
   `src/app/admin/(dashboard)/studio/page.tsx` (ADMIN and EDITOR), menu entry «الاستوديو», `.studio/` in .gitignore.
   `tsc --noEmit` passes. A token made by the site code is accepted by Studio (checked).
-- Still to do, each with the user's OK: create the public GitHub repo for Studio and push; add its secrets and
-  variables; commit and push `studio-admin` to the site and deploy; start the workflow; test from a phone.
+- Pushed 2026-12-03: this folder is now the public repo `ZIANI-ALI/saispress-studio` (branch main), and the site
+  branch `studio-admin` is on GitHub (not merged into main, not deployed).
+- Still to do: the user adds the secrets and variables in saispress-studio (Claude never types secrets); merge
+  `studio-admin` and deploy the site (with the user's OK); start the workflow; test from a phone.
 - Add features only when the user asks. The app must stay simple.
 
 ## Rules
