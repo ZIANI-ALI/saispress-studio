@@ -1,0 +1,82 @@
+name: Studio
+
+# SaisPress Studio 24/7 on GitHub Actions. Each run lasts about 5 h 30, then starts the next one.
+# The team opens it from https://saispress.com/admin/studio (admin login of the site, no other password).
+# Start: Variables > STUDIO_ENABLED = true, then Actions > Studio > Run workflow once.
+# Stop: STUDIO_ENABLED = false (the running run ends at its time, or cancel it).
+
+on:
+  schedule:
+    # backup only: if the chain breaks, a new run starts within the hour
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Minutes for this run"
+        default: "330"
+
+permissions:
+  contents: read
+  actions: write   # to start the next run
+
+concurrency:
+  group: studio
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.event_name == 'workflow_dispatch' || vars.STUDIO_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - run: pip install -r requirements.txt
+
+      # ffmpeg for reels, raqm + fribidi so Pillow joins Arabic letters
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libraqm0 libfribidi0
+
+      - name: cloudflared
+        run: |
+          curl -fsSL -o /tmp/cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+          sudo dpkg -i /tmp/cloudflared.deb
+
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: studio-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: studio-state-
+
+      - name: Run Studio
+        run: python -m studio.worker
+        env:
+          RUN_MINUTES: ${{ inputs.minutes || vars.RUN_MINUTES || '330' }}
+          STUDIO_SITE_LOGIN: ${{ vars.STUDIO_SITE_LOGIN || 'https://saispress.com/admin/studio' }}
+          STUDIO_REGISTER_URL: ${{ vars.STUDIO_REGISTER_URL || 'https://saispress.com/api/studio' }}
+          SITE_PUBLISH_URL: ${{ vars.SITE_PUBLISH_URL || 'https://saispress.com/api/bot/publish' }}
+          BOT_PUBLISH_SECRET: ${{ secrets.BOT_PUBLISH_SECRET }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
+          YTDLP_COOKIES: ${{ secrets.YTDLP_COOKIES }}
+
+      - name: Save state
+        if: always() && hashFiles('state/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: studio-state-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Start next run
+        if: ${{ always() && vars.STUDIO_ENABLED == 'true' }}
+        run: gh workflow run studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f minutes=330
+        env:
+          GH_TOKEN: ${{ github.token }}

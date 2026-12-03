@@ -1,0 +1,271 @@
+{
+  "_note": "10 sources asasiyin (sri3in + kaygheTTiw kolchi). Lbaqi m7bous (enabled=false): rja3 l rapport dyal 22:00 bach tqarer. type=gnews: Google News (l sites li kaybloquiw RSS). type=wp: API d WordPress (/wp-json), ila RSS mbloqui w API la (Goud). ts_shift_hours: kayzid sa3at l w9t d feed ila kayktb UTC b offset ghalet (Jazeera: +0300 3la w9t UTC). credit: ila kayn, kayt-zad f l akhir dyal النسخة 1 w Instagram. intl=true: source machi mghribiya: ghir score 10/10 (INTL_MIN_SCORE) kaytsifet. Sources mgharba: score >= MIN_SCORE.",
+  "sources": [
+    {
+      "name": "وكالة المغرب العربي للأنباء (MAP عربي)",
+      "url": "https://www.mapexpress.ma/ar/feed/",
+      "type": "rss",
+      "enabled": true,
+      "credit": "المصدر: وكالة المغرب العربي للأنباء (و.م.ع)"
+    },
+    {
+      "name": "MapNews (MAP)",
+      "url": "mapnews.ma",
+      "type": "gnews",
+      "enabled": true,
+      "credit": "المصدر: وكالة المغرب العربي للأنباء (و.م.ع)"
+    },
+    {
+      "name": "MAP Express (FR)",
+      "url": "https://www.mapexpress.ma/feed",
+      "type": "rss",
+      "enabled": false,
+      "credit": "المصدر: وكالة المغرب العربي للأنباء (و.م.ع)"
+    },
+    {
+      "name": "بوابة المغرب maroc.ma",
+      "url": "https://www.maroc.ma/ar/rss.xml",
+      "type": "rss",
+      "enabled": false
+    },
+    {
+      "name": "هسبريس",
+      "url": "https://www.hespress.com/feed",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "name": "Hespress FR",
+      "url": "https://fr.hespress.com/feed",
+      "type": "rss",
+      "enabled": false
+    },
+    {
+      "name": "اليوم 24",
+      "url": "https://alyaoum24.com/feed",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "name": "كود",
+      "url": "https://www.goud.ma",
+      "type": "wp",
+      "enabled": true
+    },
+    {
+      "name": "برلمان.كوم",
+      "url": "https://www.barlamane.com/feed/",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "name": "كش 24",
+      "url": "https://www.kech24.com/feed",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "name": "العمق المغربي",
+      "url": "https://al3omk.com/feed",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "name": "لكم",
+      "url": "https://lakome2.com/feed",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "name": "الأيام 24",
+      "url": "https://www.alayam24.com/feed",
+      "type": "rss",
+      "enabled": false
+    },
+    {
+      "name": "الصباح",
+      "url": "https://www.assabah.ma/feed",
+      "type": "rss",
+      "enabled": false
+    },
+    {
+      "name": "المساء",
+      "url": "https://www.almassae.press.ma/feed",
+      "type": "rss",
+      "enabled": false
+    },
+    {
+      "name": "الأسبوع الصحفي",
+      "url": "https://www.alousboue.ma/feed",
+      "type": "rss",
+      "enabled": false
+    },
+    {
+      "name": "الأخبار",
+      "url": "https://www.alakhbar.press.ma/feed",
+      "type": "rss",
+      "enabled": false
+    },
+    {
+      "name": "بلبريس",
+      "url": "https://www.belpresse.com/feed",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "name": "Le Site Info",
+      "url": "https://www.lesiteinfo.com/feed",
+      "type": "rss",
+      "enabled": false
+    },
+    {
+      "name": "L'Eco",
+      "url": "https://www.leseco.ma/feed",
+      "type": "rss",
+      "enabled": false
+    },
+    {
+      "name": "Challenge",
+      "url": "https://www.challenge.ma/feed",
+      "type": "rss",
+      "enabled": false
+    },
+    {
+      "name": "La Vie Eco",
+      "url": "https://www.lavieeco.com/feed",
+      "type": "rss",
+      "enabled": false
+    },
+    {
+      "name": "Le360 عربي",
+      "url": "le360.ma",
+      "type": "gnews",
+      "enabled": true
+    },
+    {
+      "name": "SNRTnews",
+      "url": "snrtnews.com",
+      "type": "gnews",
+      "enabled": false
+    },
+    {
+      "name": "هبة بريس",
+      "url": "hibapress.com",
+      "type": "gnews",
+      "enabled": false
+    },
+    {
+      "name": "شوف تيفي",
+      "url": "chouftv.ma",
+      "type": "gnews",
+      "enabled": false
+    },
+    {
+      "name": "فبراير",
+      "url": "febrayer.com",
+      "type": "gnews",
+      "enabled": false
+    },
+    {
+      "name": "رصيف 20",
+      "url": "rue20.com",
+      "type": "gnews",
+      "enabled": false
+    },
+    {
+      "name": "2M",
+      "url": "2m.ma",
+      "type": "gnews",
+      "enabled": false
+    },
+    {
+      "name": "Médias24",
+      "url": "medias24.com",
+      "type": "gnews",
+      "enabled": false
+    },
+    {
+      "name": "Morocco World News",
+      "url": "moroccoworldnews.com",
+      "type": "gnews",
+      "enabled": false
+    },
+    {
+      "name": "الجزيرة نت",
+      "url": "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9",
+      "type": "rss",
+      "ts_shift_hours": 3,
+      "enabled": true,
+      "intl": true
+    },
+    {
+      "name": "سكاي نيوز عربية",
+      "url": "https://www.skynewsarabia.com/rss.xml",
+      "type": "rss",
+      "enabled": true,
+      "intl": true
+    },
+    {
+      "name": "فرانس 24 عربي",
+      "url": "https://www.france24.com/ar/rss",
+      "type": "rss",
+      "enabled": false,
+      "intl": true
+    },
+    {
+      "name": "بي بي سي عربي",
+      "url": "https://feeds.bbci.co.uk/arabic/rss.xml",
+      "type": "rss",
+      "enabled": true,
+      "intl": true
+    },
+    {
+      "name": "هسبورت",
+      "url": "https://www.hesport.com/feed",
+      "type": "rss",
+      "enabled": true
+    },
+    {
+      "name": "سكاي نيوز عربية رياضة",
+      "url": "https://www.skynewsarabia.com/rss/sport.xml",
+      "type": "rss",
+      "enabled": true,
+      "intl": true
+    },
+    {
+      "name": "ماركا ريال مدريد",
+      "url": "https://www.marca.com/rss/futbol/real-madrid.xml",
+      "type": "rss",
+      "enabled": true,
+      "intl": true
+    },
+    {
+      "name": "ماركا برشلونة",
+      "url": "https://www.marca.com/rss/futbol/barcelona.xml",
+      "type": "rss",
+      "enabled": true,
+      "intl": true
+    },
+    {
+      "name": "آس",
+      "url": "https://as.com/rss/futbol/portada.xml",
+      "type": "rss",
+      "enabled": true,
+      "intl": true
+    },
+    {
+      "name": "موندو ديبورتيفو برشلونة",
+      "url": "https://www.mundodeportivo.com/rss/futbol/fc-barcelona",
+      "type": "rss",
+      "enabled": true,
+      "intl": true
+    },
+    {
+      "name": "موندو ديبورتيفو ريال مدريد",
+      "url": "https://www.mundodeportivo.com/rss/futbol/real-madrid",
+      "type": "rss",
+      "enabled": true,
+      "intl": true
+    }
+  ]
+}

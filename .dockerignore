@@ -1,0 +1,9 @@
+.venv
+data
+.env
+.session_key
+sources
+highlight-covers
+patches
+*.png
+bin

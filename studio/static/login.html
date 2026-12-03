@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/static/manifest.json">
+<title>SaisPress Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Tajawal:wght@400;700&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: #111; color: #121212;
+         font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+         background-image: radial-gradient(circle at 20% 10%, rgba(255,194,26,.18), transparent 40%), radial-gradient(circle at 90% 90%, rgba(255,194,26,.10), transparent 40%); }
+  html[lang=ar] body { font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif; }
+  .box { width: 100%; max-width: 380px; background: #fff; border-radius: 18px; padding: 28px 24px; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+  .mark { width: 52px; height: 52px; border-radius: 14px; background: #FFC21A; display: grid; place-items: center; font-weight: 800; font-size: 26px; margin: 0 auto 12px; font-family: "Inter", sans-serif; }
+  h1 { text-align: center; margin: 0; font-size: 20px; letter-spacing: .3px; }
+  h1 b { color: #c99400; }
+  p { text-align: center; color: #6E6A61; margin: 6px 0 22px; font-size: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #6E6A61; margin-bottom: 6px; }
+  input { width: 100%; padding: 13px 14px; border: 1px solid #E6E3DA; border-radius: 10px; font-size: 16px; font-family: inherit; }
+  input:focus { outline: none; border-color: #FFC21A; box-shadow: 0 0 0 3px rgba(255,194,26,.3); }
+  button.go { width: 100%; margin-top: 14px; padding: 13px; border: 0; border-radius: 10px; background: #121212; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; font-family: inherit; }
+  button.go:disabled { opacity: .5; }
+  .err { color: #C62828; background: #FDECEC; border-radius: 8px; padding: 8px 12px; font-size: 14px; margin-top: 12px; display: none; }
+  .lang { display: flex; justify-content: center; gap: 4px; margin-top: 20px; }
+  .lang button { border: 1px solid #E6E3DA; background: #fff; border-radius: 99px; padding: 5px 12px; font-size: 13px; cursor: pointer; font-weight: 600; }
+  .lang button.on { background: #FFC21A; border-color: #FFC21A; }
+  .lang button[data-lang=ar] { font-family: "Tajawal", sans-serif; }
+</style>
+</head>
+<body>
+<form class="box" id="f">
+  <div class="mark">S</div>
+  <h1><b>SAISPRESS</b> Studio</h1>
+  <p id="sub"></p>
+  <label for="pw" id="lpw"></label>
+  <input type="password" id="pw" name="password" autocomplete="current-password" required autofocus>
+  <button class="go" id="go" type="submit"></button>
+  <div class="err" id="err"></div>
+  <div class="lang"><button type="button" data-lang="dr">Darija</button><button type="button" data-lang="ar">عربية</button><button type="button" data-lang="fr">FR</button></div>
+</form>
+<script>
+const T = {
+  dr: { sub: 'Dkhol bach tkhdem', lpw: 'Mot de passe', go: 'Dkhol', bad: 'Mot de passe ghalet.', wait: 'Bzzaf dyal l mo7awalat. Tsenna 15 d9i9a.', net: 'Mochkil f connexion.' },
+  ar: { sub: 'سجّل الدخول للمتابعة', lpw: 'كلمة المرور', go: 'دخول', bad: 'كلمة المرور غير صحيحة.', wait: 'محاولات كثيرة. انتظر 15 دقيقة.', net: 'مشكل في الاتصال.' },
+  fr: { sub: 'Connectez-vous pour continuer', lpw: 'Mot de passe', go: 'Se connecter', bad: 'Mot de passe incorrect.', wait: 'Trop de tentatives. Réessayez dans 15 minutes.', net: 'Problème de connexion.' },
+};
+let L = 'dr'; try { if (T[localStorage.getItem('lang')]) L = localStorage.getItem('lang'); } catch {}
+function apply(l) {
+  L = l; try { localStorage.setItem('lang', l); } catch {}
+  document.documentElement.lang = l === 'fr' ? 'fr' : 'ar';
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  for (const k of ['sub', 'lpw', 'go']) document.getElementById(k).textContent = T[l][k];
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => apply(b.dataset.lang));
+apply(L);
+const err = document.getElementById('err');
+document.getElementById('f').onsubmit = async (e) => {
+  e.preventDefault();
+  const go = document.getElementById('go'); go.disabled = true; err.style.display = 'none';
+  try {
+    const r = await fetch('/login', { method: 'POST', body: new FormData(e.target) });
+    if (r.ok) { location.href = '/'; return; }
+    err.textContent = T[L][r.status === 429 ? 'wait' : 'bad'];
+  } catch { err.textContent = T[L].net; }
+  err.style.display = 'block'; go.disabled = false;
+};
+</script>
+</body>
+</html>

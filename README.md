@@ -1,0 +1,71 @@
+# SaisPress Studio
+
+Page for the team: upscale photos, make reels, send articles to saispress.com.
+Works on PC and phone, in Darija, Arabic or French (buttons at the top right).
+
+## Start on this PC only
+1. Double-click `start.bat`. The first time it installs everything (needs Python 3.12+ and ffmpeg).
+2. The page opens at http://127.0.0.1:8765 (use 127.0.0.1, not localhost: Windows may try IPv6 first).
+3. Fill in `.env` (Gemini key, BOT_PUBLISH_SECRET), then restart `start.bat`.
+
+## Put it online (team, phones)
+1. `.env` must have `STUDIO_PASSWORD` (8 characters or more). Give it only to the team.
+2. Double-click `start-online.bat`. It starts the app and a Cloudflare Tunnel, then prints the link
+   (`https://....trycloudflare.com`) and saves it in `ONLINE-URL.txt`.
+3. Send the link and the password to the team. Keep the window open: closing it, or turning off the PC, stops the link.
+
+The free link changes at each start. For a fixed link such as `studio.saispress.com`:
+- the domain's DNS must be on Cloudflare (free account);
+- Cloudflare dashboard > Zero Trust > Networks > Tunnels > Create tunnel, public hostname `studio.saispress.com` -> `http://127.0.0.1:8765`;
+- put the tunnel token in `.env` as `CLOUDFLARE_TUNNEL_TOKEN=...` and `STUDIO_PUBLIC_URL=https://studio.saispress.com`.
+
+On phones: open the link, then "Add to Home screen" to get it as an app.
+
+### 24/7 on GitHub Actions, opened from saispress.com/admin/studio
+No PC needed. The team opens **https://saispress.com/admin/studio** (menu «الاستوديو», admin or editor account of the
+site) and lands in Studio with no other password.
+- `.github/workflows/studio.yml` runs `studio/worker.py`: the app + a Cloudflare quick tunnel. Each run lasts about
+  5 h 30, then starts the next one (like the news bot). Between two runs Studio is off for 2 to 3 minutes: the site page
+  says so and reloads by itself. An open Studio tab then says to reopen it from the site (the link changes).
+- Every minute the worker sends its link to `https://saispress.com/api/studio` (Bearer `BOT_PUBLISH_SECRET`). The site
+  page signs a 2-minute, one-use token with a key made from the same secret; Studio checks it at `/sso`.
+- Kept between runs (Actions cache): `_published.json`, `_ig.json`, `_viral/`. Job files (photos, videos) are not.
+- Setup, once, in the GitHub repo of Studio (must be public for free minutes; secrets stay private):
+  - Secrets: `BOT_PUBLISH_SECRET` (same as hPanel), `GEMINI_API_KEY`, `IG_ACCESS_TOKEN` (optional), `YTDLP_COOKIES` (optional, content of cookies.txt).
+  - Variables: `STUDIO_ENABLED` = `true`, `IG_USER_ID` (optional), `GEMINI_MODELS` (optional).
+  - Actions > Studio > Run workflow, once. To stop: `STUDIO_ENABLED` = `false`.
+
+### On a server instead of this PC
+`Dockerfile` runs the app on a VPS (2 GB RAM or more). Set the `.env` values as environment variables on the server.
+`STUDIO_PASSWORD` is required there, the app refuses to start without it.
+
+## Parts
+- **Akhbar**: cards of the news bot (from saispress.com). Two separate parts:
+  - **Instagram**: cover + caption. Publishes the post (with `IG_ACCESS_TOKEN` and `IG_USER_ID` in `.env`), or, without them,
+    gives the files to post by hand. Then gives the story 9:16 of the same cover (bot design) and the link for the sticker.
+  - **Site**: shows the photo that goes on the site (or "Tswira khra" to send your own), publishes the article,
+    then gives the Facebook post for the groups (text + short link, and the photo).
+  What was published is kept in `data/_published.json`.
+  The Instagram token lasts 60 days: Studio extends it by itself (checked every 6 hours while it runs, extended when
+  less than 10 days are left), like the news bot. If it cannot, the Instagram pill at the top turns red: generate a new
+  token on developers.facebook.com and replace `IG_ACCESS_TOKEN` in `.env`. Not running for 60 days = token expired.
+- **Viral**: "Jib akhbar jdad" reads the RSS of the news bot's Moroccan sources (`vendor/news_bot/sources.json`) and
+  Google News Maroc (last 30 hours), then Gemini keeps the 8 stories most likely to go viral as a video, each with its hook
+  (screen title in Darija + the line under it). Click a story: Gemini writes the whole reel (studio intro, each part with
+  timing, Darija script, on-screen text, shots, animations, sound, studio setup, caption, and what to check before
+  publishing). Kept in `data/_viral`. Takes about 1 minute for the list and 30 to 60 seconds for a reel.
+- **Upscale**: Real-ESRGAN x2 / x4 on CPU (same model as the news bot). Before/after slider.
+- **Reel**: link (yt-dlp) or file, title and caption from Gemini, montage from `vendor/montage_bot/montage.py`, cover JPEG.
+- **Cover**: your own photo under the news bot's cover design (`vendor/news_bot/cover.py`). Write the title (font and size
+  come from the bot, the size follows the length), pick the category, form (photo on top / whole photo), عاجل, صورة تعبيرية.
+  Drag the photo to frame it, drag the logo where you want. Downloads the post 4:5 and the story 9:16. Photos are kept 2 days in `data/_cover`.
+- **Site**: publishes title, text, category and photo through `/api/bot/publish` (SEO auto), after a confirm. Tick "Brouillon" to send a draft instead.
+  After publishing, Gemini writes the Facebook post for the groups.
+
+## Notes
+- Login: one shared password, session of 14 days. Changing `STUDIO_PASSWORD` logs everyone out.
+  8 wrong passwords in 15 minutes block that address for 15 minutes.
+- `vendor/` is a copy of the montage bot and the news bot. Update it when the bots change.
+- `bin/fribidi-0.dll` lets Pillow join Arabic letters on Windows.
+- `data/` holds the job files (photos, videos). Safe to empty.
+- Translations are in `studio/static/index.html` (object `T`) and `studio/static/login.html`.

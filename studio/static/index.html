@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icon.svg">
+<title>SaisPress Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+  :root {
+    --yellow: #FFC21A; --yellow-soft: #FFF6DB; --ink: #121212; --ink-2: #2a2a2a;
+    --bg: #F4F3EF; --card: #FFFFFF; --line: #E6E3DA; --muted: #6E6A61;
+    --red: #C62828; --red-soft: #FDECEC; --green: #2E7D32; --green-soft: #E8F5E9;
+    --radius: 14px; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
+    --font: "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-ar: "Tajawal", "Segoe UI", Tahoma, sans-serif;
+    --nav-h: 64px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.5; }
+  html[lang=ar] body { font-family: var(--font-ar); font-size: 16px; }
+  .ar, .ar * { font-family: var(--font-ar); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  /* ── header ── */
+  header { position: sticky; top: 0; z-index: 20; background: var(--ink); color: #fff; }
+  .hbar { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .3px; white-space: nowrap; }
+  .logo .mark { width: 32px; height: 32px; border-radius: 9px; background: var(--yellow); color: var(--ink); display: grid; place-items: center; font-weight: 800; font-size: 17px; font-family: var(--font); }
+  .logo b { color: var(--yellow); }
+  .logo span { color: #bbb; font-weight: 500; }
+  .spacer { flex: 1; }
+  .pills { display: flex; gap: 6px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #ccc; background: #1f1f1f; border: 1px solid #2c2c2c; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: #666; }
+  .pill.ok i { background: #4caf50; } .pill.no i { background: #e53935; }
+  .lang { display: flex; background: #1f1f1f; border: 1px solid #2c2c2c; border-radius: 99px; padding: 3px; }
+  .lang button { border: 0; background: none; color: #bbb; padding: 4px 10px; border-radius: 99px; font-size: 13px; cursor: pointer; font-weight: 600; }
+  .lang button.on { background: var(--yellow); color: var(--ink); }
+  .lang button[data-lang=ar] { font-family: var(--font-ar); }
+  .logout { background: none; border: 1px solid #2c2c2c; color: #bbb; border-radius: 99px; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; }
+  .logout:hover { color: #fff; }
+
+  /* ── tabs: top on desktop, bottom on mobile ── */
+  nav.tabs { background: var(--ink); border-top: 1px solid #222; }
+  nav.tabs .in { max-width: 1240px; margin: 0 auto; display: flex; gap: 4px; padding: 0 12px; }
+  nav.tabs button { display: flex; align-items: center; gap: 8px; background: none; border: 0; color: #aaa; padding: 12px 14px; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; font-size: 14px; }
+  nav.tabs button svg { width: 18px; height: 18px; }
+  nav.tabs button.on { color: #fff; border-color: var(--yellow); }
+  nav.tabs button.on svg { color: var(--yellow); }
+
+  main { max-width: 900px; margin: 22px auto; padding: 0 16px 40px; }
+  main.wide { max-width: 1240px; }
+  section { display: none; animation: fade .2s ease; }
+  section.on { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 4px 2px 14px; }
+  .head h1 { margin: 0; font-size: 22px; letter-spacing: -.2px; }
+  .head p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .card h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .step { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--yellow); display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; flex: 0 0 auto; }
+  label.f { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+  input[type=text], input[type=url], textarea, select {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: #fff;
+    transition: border-color .15s, box-shadow .15s; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255,194,26,.25); }
+  .ar { direction: rtl; text-align: right; font-size: 17px; }
+  textarea { min-height: 140px; resize: vertical; line-height: 1.7; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 200px; min-width: 0; }
+
+  /* chips (radio/checkbox) */
+  .opts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 99px; font-size: 14px; cursor: pointer; background: #fff; user-select: none; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip:has(input:checked) { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(255,194,26,.45); }
+  .chip .tick { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #bbb; display: grid; place-items: center; font-size: 11px; }
+  .chip:has(input[type=radio]) .tick { border-radius: 50%; }
+  .chip:has(input:checked) .tick { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+  .chip:has(input:checked) .tick::after { content: "✓"; font-weight: 800; }
+  .chip:has(input[type=radio]:checked) .tick::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--yellow); color: var(--ink); border: 0; padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 16px; transition: transform .05s, filter .15s; text-decoration: none; }
+  .btn:hover { filter: brightness(.96); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.dark { background: var(--ink); color: #fff; }
+  .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+  .btn.sm { padding: 8px 12px; font-size: 13px; margin-top: 0; border-radius: 8px; }
+  .btn.block { width: 100%; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  .drop { border: 2px dashed #d8d4c8; border-radius: 12px; padding: 30px 16px; text-align: center; color: var(--muted); cursor: pointer; background: #FBFAF7; transition: .15s; }
+  .drop svg { width: 34px; height: 34px; color: #b9b3a3; display: block; margin: 0 auto 8px; }
+  .drop b { color: var(--ink); display: block; margin-bottom: 2px; }
+  .drop.over, .drop:hover { border-color: var(--yellow); background: var(--yellow-soft); }
+  .drop.picked { border-style: solid; border-color: var(--yellow); background: var(--yellow-soft); color: var(--ink); }
+  input[type=file].plain { width: 100%; padding: 10px; border: 1px dashed #d8d4c8; border-radius: 10px; background: #FBFAF7; font-size: 14px; }
+
+  .bar { height: 6px; background: #EEEBE3; border-radius: 99px; overflow: hidden; margin-top: 14px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--yellow), #ffb300); border-radius: 99px; transition: width .3s; }
+  .msg { font-size: 14px; margin-top: 8px; color: var(--muted); white-space: pre-wrap; }
+  .msg:empty { display: none; }
+  .msg.err { color: var(--red); background: var(--red-soft); padding: 8px 12px; border-radius: 8px; }
+  .msg.ok { color: var(--green); background: var(--green-soft); padding: 8px 12px; border-radius: 8px; }
+  .msg a { color: inherit; font-weight: 700; }
+  .note { display: flex; gap: 10px; font-size: 13px; color: #5d584c; background: var(--yellow-soft); border: 1px solid #F5E2A8; padding: 10px 12px; border-radius: 10px; margin-top: 14px; }
+  .note::before { content: "!"; flex: 0 0 20px; height: 20px; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-items: center; font-weight: 800; font-size: 12px; }
+
+  .compare { position: relative; overflow: hidden; border-radius: 10px; margin-top: 6px; user-select: none; background: #000; touch-action: pan-y; direction: ltr; }
+  .compare img { display: block; width: 100%; }
+  .compare .top { position: absolute; inset: 0; overflow: hidden; width: 50%; border-right: 2px solid var(--yellow); }
+  .compare .top img { width: auto; height: 100%; max-width: none; }
+  .compare .tag { position: absolute; top: 10px; background: rgba(0,0,0,.65); color: #fff; font-size: 12px; padding: 3px 9px; border-radius: 99px; }
+  .muted { color: var(--muted); font-weight: 400; font-size: 13px; }
+
+  .preview { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; margin-top: 12px; }
+  .preview video { max-height: 520px; max-width: 100%; border-radius: 10px; background: #000; }
+  .preview img.thumb { max-height: 200px; max-width: 100%; border-radius: 10px; }
+  .hidden { display: none !important; }
+
+  /* ── Akhbar ── */
+  .newsgrid { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .newsgrid > * { min-width: 0; }
+  .nlist { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 220px); overflow-y: auto; padding: 2px; }
+  .nitem { display: flex; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; cursor: pointer; direction: rtl; text-align: right; transition: .15s; }
+  .nitem:hover { border-color: #d6d0c0; }
+  .nitem.on { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
+  .nitem img { width: 60px; height: 75px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; background: #e9e6de; }
+  .nitem .t { font-family: var(--font-ar); font-size: 15px; font-weight: 700; line-height: 1.4; }
+  .nitem .m { font-size: 12px; color: var(--muted); margin-top: 6px; direction: ltr; text-align: left; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; }
+  .badge.red { background: var(--red); }
+  .badge.y { background: var(--yellow); color: var(--ink); }
+  .empty { text-align: center; color: var(--muted); padding: 36px 16px; border: 1px dashed var(--line); border-radius: 12px; background: #FBFAF7; }
+  .back { display: none; }
+  .covers { display: flex; gap: 10px; overflow-x: auto; margin-top: 10px; padding-bottom: 6px; scroll-snap-type: x mandatory; direction: ltr; }
+  .covers figure { margin: 0; flex: 0 0 auto; cursor: pointer; scroll-snap-align: start; }
+  .covers img { height: 250px; border-radius: 10px; border: 3px solid transparent; display: block; }
+  .covers figure.on img { border-color: var(--yellow); }
+  .covers figcaption { font-size: 12px; color: var(--muted); max-width: 200px; margin-top: 4px; }
+  .sep { height: 1px; background: var(--line); margin: 20px -18px; }
+  .nhead { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+  .nhead a { color: var(--ink); font-weight: 600; }
+  #nTitle { font-size: 20px; line-height: 1.45; margin: 8px 0 4px; }
+  .seg { display: flex; gap: 4px; background: #EFEDE6; border-radius: 12px; padding: 4px; margin: 18px 0 4px; }
+  .seg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: none; padding: 10px; border-radius: 9px; font-weight: 700; cursor: pointer; color: var(--muted); }
+  .seg button svg { width: 18px; height: 18px; }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .seg button i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: none; }
+  .seg button i.on { display: inline-block; }
+  .pane { display: none; padding-top: 10px; }
+  .pane.on { display: block; }
+  .result { margin-top: 16px; border: 1px solid #CFE6D1; background: #F6FBF6; border-radius: 12px; padding: 14px; }
+  .result h3 { margin: 16px 0 4px; font-size: 15px; }
+  .result p { margin: 0 0 8px; }
+  .rhead { display: flex; gap: 10px; align-items: center; }
+  .rhead a { color: var(--green); font-weight: 700; word-break: break-all; }
+  .okdot { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .storybox { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; margin-top: 8px; }
+  .storybox img { width: 150px; aspect-ratio: 9/16; object-fit: cover; border-radius: 12px; background: #ddd; box-shadow: var(--shadow); }
+  .storybox > div { flex: 1 1 200px; min-width: 0; }
+  .storybox .note { margin-top: 10px; }
+  .copyrow { display: flex; gap: 6px; } .copyrow input { flex: 1; min-width: 0; direction: ltr; font-size: 13px; }
+
+  .sitepic { margin-top: 0; aspect-ratio: 16/9; background: #111; border-radius: 10px; overflow: hidden; }
+  .sitepic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sitepic.fit img { object-fit: contain; }
+  label.btn input[type=file] { display: none; }
+
+  /* ── Cover ── */
+  .cvgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 16px; align-items: start; }
+  .cvstage { position: relative; aspect-ratio: 1080/1350; background: #0B1F4D; border-radius: 12px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; direction: ltr; }
+  .cvstage:active { cursor: grabbing; }
+  #cvImg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  #cvImg:not([src]) { display: none; }
+  #cvLogo { position: absolute; cursor: move; outline: 2px dashed rgba(255,194,26,.95); outline-offset: 5px; border-radius: 3px; -webkit-user-drag: none; }
+  .cvempty { position: absolute; inset: 0; display: grid; place-items: center; color: #A9B8DC; text-align: center; padding: 24px; font-weight: 600; cursor: pointer; }
+  .cvempty svg { width: 44px; height: 44px; display: block; margin: 0 auto 10px; }
+  input[type=range] { width: 100%; accent-color: var(--ink); }
+
+  /* ── Viral ── */
+  .vgrid { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .vgrid > * { min-width: 0; }
+  .vlist { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 220px); overflow-y: auto; padding: 2px; }
+  .vitem { display: flex; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; cursor: pointer; transition: .15s; }
+  .vitem:hover { border-color: #d6d0c0; }
+  .vitem.on { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
+  .vscore { flex: 0 0 38px; height: 38px; border-radius: 10px; background: var(--ink); color: var(--yellow); display: grid; place-items: center; font-weight: 800; font-size: 17px; }
+  .vbody { flex: 1; min-width: 0; direction: rtl; text-align: right; }
+  .vhook { font-family: var(--font-ar); font-size: 17px; font-weight: 800; line-height: 1.4; }
+  .vsub { font-family: var(--font-ar); font-size: 14px; color: #4a463c; line-height: 1.5; margin-top: 3px; }
+  .vbody .m { font-size: 12px; color: var(--muted); margin-top: 8px; direction: ltr; text-align: left; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .vhero { background: #0B1F4D; color: #fff; border-radius: 12px; padding: 18px; direction: rtl; text-align: right; position: relative; overflow: hidden; }
+  .vhero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 4px; background: #C9A227; }
+  .vhero .h { font-family: var(--font-ar); font-size: 24px; font-weight: 800; line-height: 1.35; }
+  .vhero .s { font-family: var(--font-ar); font-size: 16px; color: #E6C65C; margin-top: 6px; line-height: 1.5; }
+  .vsrc { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .vsrc a { color: var(--ink); font-weight: 600; }
+  .vfacts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .vfacts > div { background: #F4F2EC; border-radius: 10px; padding: 8px 12px; font-size: 13px; }
+  .vfacts b { display: block; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+  .vblock { margin-top: 16px; }
+  .vblock h3 { font-size: 15px; margin: 0 0 8px; }
+  .ar-p { direction: rtl; text-align: right; font-family: var(--font-ar); font-size: 15px; line-height: 1.75; white-space: pre-wrap; }
+  .vpart { border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; overflow: hidden; background: #fff; }
+  .vpart .top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #FBFAF7; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .vpart .tc { font-weight: 800; font-size: 13px; background: var(--yellow); color: var(--ink); border-radius: 6px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+  .vpart .nm { font-family: var(--font-ar); font-weight: 700; flex: 1; direction: rtl; text-align: right; min-width: 120px; }
+  .vpart .row2 { padding: 10px 12px; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 12px; border-top: 1px solid #F1EFE8; }
+  .vpart .row2:first-of-type { border-top: 0; }
+  .vpart .lbl { font-size: 12px; font-weight: 700; color: var(--muted); padding-top: 3px; }
+  .vpart .vo { font-size: 17px; font-weight: 600; color: var(--ink); }
+  .vfact { list-style: none; padding: 0; margin: 0; }
+  .vfact li { background: var(--red-soft); color: #7a1f1f; border-radius: 8px; padding: 8px 12px; margin-top: 6px; }
+  .vwait { text-align: center; padding: 30px 10px; color: var(--muted); }
+
+  /* ── mobile ── */
+  @media (max-width: 760px) {
+    body { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
+    .hbar { gap: 8px; padding-left: 12px; padding-right: 12px; }
+    .logo span, .pills { display: none; }
+    nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; border-top: 1px solid #262626; padding-bottom: env(safe-area-inset-bottom); }
+    nav.tabs .in { padding: 0; gap: 0; }
+    nav.tabs button { flex: 1; flex-direction: column; gap: 3px; padding: 9px 4px 8px; font-size: 11px; border-bottom: 0; border-top: 3px solid transparent; height: var(--nav-h); justify-content: center; }
+    nav.tabs button svg { width: 22px; height: 22px; }
+    nav.tabs button.on { border-color: var(--yellow); }
+    main { margin-top: 14px; padding: 0 12px 24px; }
+    .head h1 { font-size: 20px; }
+    .card { padding: 16px; border-radius: 12px; }
+    .sep { margin: 18px -16px; }
+    .btn:not(.sm):not(.inline) { width: 100%; }
+    .newsgrid { grid-template-columns: minmax(0, 1fr); }
+    .nlist { max-height: none; overflow: visible; }
+    .newsgrid.detail .nlist, .newsgrid.detail ~ .listonly { display: none; }
+    .newsgrid:not(.detail) #nDetail { display: none !important; }
+    .back { display: inline-flex; margin: 0 0 10px; }
+    .covers img { height: 220px; }
+    .mstatus { display: flex !important; }
+    .cvgrid { grid-template-columns: minmax(0, 1fr); }
+    .vgrid { grid-template-columns: minmax(0, 1fr); }
+    .vlist { max-height: none; overflow: visible; }
+    .vgrid.detail .vlist { display: none; }
+    .vgrid:not(.detail) #vDetail { display: none !important; }
+    .vpart .row2 { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .vhero .h { font-size: 21px; }
+    .cvprev { order: -1; }
+  }
+  .mstatus { display: none; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .mstatus .pill { background: #fff; color: var(--muted); border-color: var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="logo"><div class="mark">S</div><div><b>SAISPRESS</b> <span>Studio</span></div></div>
+    <div class="spacer"></div>
+    <div class="pills"><span class="pill" id="pGemini"><i></i>Gemini</span><span class="pill" id="pSite"><i></i>Site</span><span class="pill hidden" id="pIg"><i></i>Instagram</span></div>
+    <div class="lang" role="group" aria-label="Langue">
+      <button data-lang="dr">Darija</button><button data-lang="ar">عربية</button><button data-lang="fr">FR</button>
+    </div>
+    <button class="logout hidden" id="logout" title="Logout" aria-label="Logout">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+    </button>
+  </div>
+  <nav class="tabs"><div class="in">
+    <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><span data-i18n="tab.news"></span></button>
+    <button data-tab="viral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg><span data-i18n="tab.viral"></span></button>
+    <button data-tab="up" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span data-i18n="tab.up"></span></button>
+    <button data-tab="reel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M2 8h20M8 2l3 6M14 2l3 6"/><path d="M10 12v6l5-3z"/></svg><span data-i18n="tab.reel"></span></button>
+    <button data-tab="cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 14h16M8 17.5h8"/><circle cx="15.5" cy="6.5" r="1.5"/></svg><span data-i18n="tab.cover"></span></button>
+    <button data-tab="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span data-i18n="tab.site"></span></button>
+  </div></nav>
+</header>
+
+<main id="main">
+<div class="mstatus"><span class="pill" id="mGemini"><i></i>Gemini</span><span class="pill" id="mSite"><i></i>Site</span><span class="pill hidden" id="mIg"><i></i>Instagram</span></div>
+
+<!-- ───── Akhbar ───── -->
+<section id="news">
+  <div class="head">
+    <div><h1 data-i18n="news.h"></h1><p id="nMsg" class="muted"></p></div>
+    <button class="btn dark sm" id="nRefresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span data-i18n="news.refresh"></span></button>
+  </div>
+  <div class="newsgrid" id="nGrid">
+    <div id="nList" class="nlist"></div>
+    <div id="nDetail" class="card hidden">
+      <button class="btn ghost sm back" id="nBack">← <span data-i18n="news.back"></span></button>
+      <div class="nhead" id="nHead"></div>
+      <h2 class="ar" id="nTitle"></h2>
+      <div class="covers" id="nCovers"></div>
+      <div class="msg" id="nCredit"></div>
+
+      <div class="seg" role="tablist">
+        <button data-pane="ig" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram<i id="nIgDot"></i></button>
+        <button data-pane="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Site<i id="nSiteDot"></i></button>
+      </div>
+
+      <!-- Instagram: post, then the story of the same cover -->
+      <div class="pane on" id="paneIg">
+        <label class="f" data-i18n="news.caption"></label>
+        <textarea class="ar" id="nCaption"></textarea>
+        <div class="btns">
+          <button class="btn ghost sm" data-copy="nCaption" data-i18n="f.copy"></button>
+          <a class="btn ghost sm" id="nDlCover" download>⬇ <span data-i18n="news.dlcover"></span></a>
+        </div>
+        <button class="btn" id="nIgGo"></button>
+        <div class="msg" id="nIgMsg"></div>
+        <div class="result hidden" id="nIgRes">
+          <div class="rhead"><span class="okdot">✓</span><div><b data-i18n="ig.posted"></b><div id="nIgLink" class="muted"></div></div></div>
+          <h3 data-i18n="ig.storyh"></h3>
+          <div class="storybox">
+            <img id="nStory" alt="story">
+            <div>
+              <a class="btn sm" id="nDlStory" download>⬇ <span data-i18n="ig.dlstory"></span></a>
+              <div class="note" data-i18n="ig.sticker"></div>
+              <div id="nStickerWrap" class="hidden">
+                <label class="f" data-i18n="ig.link"></label>
+                <div class="copyrow"><input type="text" id="nSticker" readonly><button class="btn ghost sm" data-copy="nSticker" data-i18n="f.copy"></button></div>
+              </div>
+              <div id="nNoSticker" class="muted hidden" data-i18n="ig.nolink"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Site: article, then the Facebook post for the groups -->
+      <div class="pane" id="paneSite">
+      <label class="f" data-i18n="news.sitepic" style="margin-top:0"></label>
+      <div class="sitepic" id="nSitePicBox"><img id="nSitePic" alt=""></div>
+      <div class="btns">
+        <label class="btn ghost sm">📷 <span data-i18n="news.ownphoto"></span><input type="file" id="nOwn" accept="image/*"></label>
+        <button class="btn ghost sm hidden" id="nOwnX" data-i18n="news.ownx"></button>
+        <a class="btn ghost sm" id="nDlRaw" download>⬇ <span data-i18n="news.dlraw"></span></a>
+        <button class="btn ghost sm" id="nUpBtn" data-i18n="news.upthis"></button>
+      </div>
+      <div class="msg" id="nUpMsg"></div>
+      <label class="f" data-i18n="f.title"></label><input type="text" class="ar" id="nSTitle">
+      <label class="f" data-i18n="f.cat"></label><select class="ar" id="nSCat"></select>
+      <label class="f" data-i18n="news.body"></label><textarea class="ar" id="nSBody" style="min-height:220px"></textarea>
+      <div class="opts">
+        <label class="chip"><input type="radio" name="nfit" value="0" checked><span class="tick"></span><span data-i18n="news.crop"></span></label>
+        <label class="chip"><input type="radio" name="nfit" value="1"><span class="tick"></span><span data-i18n="news.full"></span></label>
+        <label class="chip hidden" id="nUseUpWrap"><input type="checkbox" id="nUseUp" checked><span class="tick"></span><span data-i18n="news.useup"></span></label>
+        <label class="chip"><input type="checkbox" id="nDraft"><span class="tick"></span><span data-i18n="f.draft"></span></label>
+      </div>
+      <button class="btn" id="nSiteGo" data-i18n="f.publish"></button>
+      <div class="msg" id="nSiteMsg"></div>
+      <div class="result hidden" id="nFbRes">
+        <div class="rhead"><span class="okdot">✓</span><div><b data-i18n="site.posted"></b><div id="nSiteLink" class="muted"></div></div></div>
+        <h3 data-i18n="fb.h"></h3>
+        <p class="muted" data-i18n="fb.sub"></p>
+        <textarea class="ar" id="nFb" style="min-height:110px"></textarea>
+        <div class="btns">
+          <button class="btn sm" data-copy="nFb" data-i18n="fb.copy"></button>
+          <a class="btn ghost sm" id="nDlFbImg" download>⬇ <span data-i18n="fb.img"></span></a>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───── Viral ───── -->
+<section id="viral">
+  <div class="head">
+    <div><h1 data-i18n="vi.h"></h1><p id="vMsg" class="muted" data-i18n="vi.sub"></p></div>
+    <button class="btn dark sm" id="vRefresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span data-i18n="vi.refresh"></span></button>
+  </div>
+  <div class="bar hidden" id="vBar"><i></i></div>
+  <div class="msg" id="vJob"></div>
+  <div class="vgrid" id="vGrid">
+    <div id="vList" class="vlist"></div>
+    <div id="vDetail" class="card hidden">
+      <button class="btn ghost sm back" id="vBack">← <span data-i18n="news.back"></span></button>
+      <div class="vhero"><div class="h" id="vHook"></div><div class="s" id="vSub"></div></div>
+      <div class="vsrc" id="vSrc"></div>
+      <div id="vWhy" class="note"></div>
+      <div class="bar hidden" id="vPBar"><i></i></div>
+      <div class="msg" id="vPMsg"></div>
+      <div id="vPlan"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───── Upscale ───── -->
+<section id="up" class="on">
+  <div class="head"><div><h1 data-i18n="up.h"></h1><p data-i18n="up.sub"></p></div></div>
+  <div class="card">
+    <div class="drop" id="upDrop" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <b id="upDropT" data-i18n="up.drop"></b><span data-i18n="up.formats"></span>
+    </div>
+    <input type="file" id="upFile" accept="image/*" class="hidden">
+    <div class="opts">
+      <label class="chip"><input type="radio" name="scale" value="2" checked><span class="tick"></span>×2</label>
+      <label class="chip"><input type="radio" name="scale" value="4"><span class="tick"></span>×4</label>
+      <label class="chip"><input type="checkbox" id="upNatural" checked><span class="tick"></span><span data-i18n="up.natural"></span></label>
+    </div>
+    <button class="btn" id="upGo" disabled data-i18n="up.go"></button>
+    <div class="bar hidden" id="upBar"><i></i></div>
+    <div class="msg" id="upMsg"></div>
+    <div class="note" data-i18n="up.note"></div>
+  </div>
+  <div class="card hidden" id="upResult">
+    <h2><span data-i18n="up.compare"></span> <small id="upDims" class="muted"></small></h2>
+    <div class="compare" id="cmp">
+      <img id="cmpAfter" alt="">
+      <div class="top"><img id="cmpBefore" alt=""></div>
+      <span class="tag" style="left:10px" data-i18n="up.before"></span><span class="tag" style="right:10px" data-i18n="up.after"></span>
+    </div>
+    <div class="btns">
+      <a class="btn" id="upDl" download>⬇ <span data-i18n="f.download"></span></a>
+      <button class="btn dark" id="upToSite" data-i18n="up.tosite"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ───── Reel ───── -->
+<section id="reel">
+  <div class="head"><div><h1 data-i18n="reel.h"></h1><p data-i18n="reel.sub"></p></div></div>
+  <div class="card">
+    <h2><span class="step">1</span><span data-i18n="reel.s1"></span></h2>
+    <label class="f" data-i18n="reel.link"></label>
+    <div class="row" style="align-items:stretch"><input type="url" id="rUrl" placeholder="https://..." style="flex:1 1 240px"><button class="btn inline" id="rFetch" style="flex:0 0 auto;margin-top:0" data-i18n="reel.fetch"></button></div>
+    <label class="f" data-i18n="reel.file"></label>
+    <input type="file" id="rFile" accept="video/*" class="plain">
+    <div class="bar hidden" id="rSrcBar"><i></i></div>
+    <div class="msg" id="rSrcMsg"></div>
+    <div class="preview hidden" id="rSrc"><img class="thumb" id="rThumb" alt=""><div class="msg" id="rInfo"></div></div>
+  </div>
+  <div class="card hidden" id="rForm">
+    <h2><span class="step">2</span><span data-i18n="reel.s2"></span></h2>
+    <label class="f" data-i18n="reel.title"></label>
+    <input type="text" class="ar" id="rTitle">
+    <div class="row">
+      <div><label class="f" data-i18n="f.cat"></label><select class="ar" id="rCat"><option value="" data-i18n="reel.nocat"></option><option>عاجل</option></select></div>
+      <div><label class="f" data-i18n="reel.format"></label><select id="rLayout"><option value="auto" data-i18n="reel.auto"></option><option value="frame">Frame</option><option value="zoom" data-i18n="reel.zoom"></option></select></div>
+    </div>
+    <div class="opts">
+      <label class="chip"><input type="checkbox" id="rWithTitle" checked><span class="tick"></span><span data-i18n="reel.withtitle"></span></label>
+      <label class="chip hidden" id="rFillWrap"><input type="checkbox" id="rFill" checked><span class="tick"></span><span data-i18n="reel.fill"></span></label>
+    </div>
+    <div class="sep"></div>
+    <h2 data-i18n="reel.source"></h2>
+    <div class="row">
+      <div><label class="f" data-i18n="reel.platform"></label><select id="rPlat"></select></div>
+      <div><label class="f" data-i18n="reel.page"></label><input type="text" id="rPage" placeholder="@page"></div>
+    </div>
+    <div id="rCaptionWrap" class="hidden">
+      <label class="f" data-i18n="reel.caption"></label>
+      <textarea class="ar" id="rCaption"></textarea>
+      <button class="btn ghost sm" data-copy="rCaption" style="margin-top:8px" data-i18n="f.copy"></button>
+    </div>
+    <button class="btn" id="rGo" data-i18n="reel.go"></button>
+    <div class="bar hidden" id="rBar"><i></i></div>
+    <div class="msg" id="rMsg"></div>
+  </div>
+  <div class="card hidden" id="rResult">
+    <h2><span class="step">3</span><span data-i18n="reel.s3"></span></h2>
+    <div class="preview"><video id="rVideo" controls playsinline></video><img class="thumb" id="rCover" alt="cover"></div>
+    <div class="btns">
+      <a class="btn" id="rDlVideo" download="reel.mp4">⬇ <span data-i18n="reel.dlvideo"></span></a>
+      <a class="btn ghost" id="rDlCover" download="cover.jpg">⬇ Cover</a>
+    </div>
+  </div>
+</section>
+
+<!-- ───── Cover ───── -->
+<section id="cover">
+  <div class="head"><div><h1 data-i18n="cv.h"></h1><p data-i18n="cv.sub"></p></div></div>
+  <div class="cvgrid">
+    <div class="card">
+      <div class="drop" id="cvDrop" role="button" tabindex="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+        <b id="cvDropT" data-i18n="cv.drop"></b><span data-i18n="up.formats"></span>
+      </div>
+      <input type="file" id="cvFile" accept="image/*" class="hidden">
+      <label class="f" data-i18n="f.title"></label>
+      <textarea class="ar" id="cvTitle" style="min-height:96px"></textarea>
+      <div class="muted" data-i18n="cv.autosize"></div>
+      <label class="f" data-i18n="f.cat"></label>
+      <select class="ar" id="cvCat"><option value="" data-i18n="reel.nocat"></option></select>
+      <label class="f" data-i18n="cv.form"></label>
+      <div class="opts" style="margin-top:0">
+        <label class="chip"><input type="radio" name="cvlay" value="A" checked><span class="tick"></span><span data-i18n="cv.formA"></span></label>
+        <label class="chip"><input type="radio" name="cvlay" value="D"><span class="tick"></span><span data-i18n="cv.formD"></span></label>
+      </div>
+      <div class="opts">
+        <label class="chip"><input type="checkbox" id="cvUrgent"><span class="tick"></span>عاجل</label>
+        <label class="chip"><input type="checkbox" id="cvStock"><span class="tick"></span>صورة تعبيرية</label>
+      </div>
+      <label class="f" data-i18n="cv.zoom"></label>
+      <input type="range" id="cvZoom" min="1" max="2.5" step="0.05" value="1">
+      <div class="btns"><button class="btn ghost sm" id="cvReset" data-i18n="cv.reset"></button></div>
+    </div>
+    <div class="card cvprev">
+      <div class="cvstage" id="cvStage">
+        <img id="cvImg" alt="">
+        <img id="cvLogo" class="hidden" src="/api/cover/logo" alt="logo" draggable="false">
+        <div class="cvempty" id="cvEmpty"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span data-i18n="cv.empty"></span></div></div>
+      </div>
+      <p class="muted" data-i18n="cv.hint"></p>
+      <div class="btns">
+        <button class="btn" id="cvDl" disabled style="margin-top:0">⬇ <span data-i18n="cv.post"></span></button>
+        <button class="btn dark" id="cvDlStory" disabled style="margin-top:0">⬇ <span data-i18n="cv.story"></span></button>
+      </div>
+      <div class="msg" id="cvMsg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───── Site ───── -->
+<section id="site">
+  <div class="head"><div><h1 data-i18n="site.h"></h1><p>saispress.com</p></div></div>
+  <div class="card">
+    <div class="msg" id="sCfg"></div>
+    <label class="f" data-i18n="f.title" style="margin-top:0"></label>
+    <input type="text" class="ar" id="sTitle">
+    <label class="f" data-i18n="f.cat"></label>
+    <select class="ar" id="sCat"></select>
+    <label class="f" data-i18n="site.body"></label>
+    <textarea class="ar" id="sBody" style="min-height:240px"></textarea>
+    <label class="f" data-i18n="site.img"></label>
+    <div id="sImgFromUp" class="msg ok hidden"></div>
+    <input type="file" id="sImg" accept="image/*" class="plain">
+    <div class="opts"><label class="chip"><input type="checkbox" id="sDraft"><span class="tick"></span><span data-i18n="f.draft"></span></label></div>
+    <button class="btn" id="sGo" data-i18n="f.publish"></button>
+    <div class="msg" id="sMsg"></div>
+    <div class="result hidden" id="sFbRes">
+      <div class="rhead"><span class="okdot">✓</span><div><b data-i18n="site.posted"></b><div id="sLink" class="muted"></div></div></div>
+      <h3 data-i18n="fb.h"></h3>
+      <p class="muted" data-i18n="fb.sub"></p>
+      <textarea class="ar" id="sFb" style="min-height:110px"></textarea>
+      <div class="btns"><button class="btn sm" data-copy="sFb" data-i18n="fb.copy"></button></div>
+    </div>
+    <div class="note" data-i18n="site.note"></div>
+  </div>
+</section>
+</main>
+
+<script>
+// ───────── i18n ─────────
+const T = {
+  dr: {
+    'tab.news': 'Akhbar', 'tab.up': 'Upscale', 'tab.reel': 'Reel', 'tab.site': 'Site',
+    'net.moved': 'Studio t3awed tbda (lien jdid). 7ell mn saispress.com/admin/studio',
+    'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ma ytnchrch daba)', 'f.publish': 'Nchr f site',
+    'f.copy': 'Copier', 'f.copied': 'Tcopiya ✓', 'f.download': 'Telecharger',
+    'news.h': 'Akhbar dyal bot', 'news.refresh': 'Jdid', 'news.back': 'Rje3 l lista', 'news.dlcover': 'Cover Instagram (4:5)',
+    'news.dlraw': 'Tswira asliya', 'news.upthis': 'Upscale had tswira', 'news.siteh': 'Nchr f site', 'news.body': 'النسخة 1',
+    'news.crop': 'M9tou3a 16:9', 'news.full': 'Kamla', 'news.useup': 'B sora dyal upscale', 'news.caption': 'Caption Instagram',
+    'news.loading': 'Kanjib l akhbar…', 'news.count': '{n} khbar (3 iyam lkhrin) · {t}', 'news.none': 'Mazal ma kayn ta khbar. L bot khasso SITE_CARDS_URL.',
+    'news.open': 'Fte7 l khbar', 'news.srcimg': 'Tswira d source (bla cover)', 'news.free': '✅ 7orra', 'news.copyr': '⚠️ copyright',
+    'news.freeL': '✅ Tswira 7orra, msmou7 tnchrha.', 'news.copyrL': '⚠️ Tswira 3endha copyright (référence): ma tnchrhach bla idn.',
+    'news.onsite': 'f site', 'news.upDone': 'Wajda: {d} (chouf avant/après f Upscale)', 'news.pick': 'Khtar khbar mn l lista.',
+    'news.confirmCopy': 'Had tswira 3endha copyright (machi 7orra). Wach 3ndkom l idn tnchrouha?',
+    'up.h': 'Kbber sora', 'up.sub': 'AI upscale (Real-ESRGAN) ×2 wla ×4', 'up.drop': 'Jerr sora hna wla clicki bach tkhtar', 'up.formats': 'JPG, PNG, WebP',
+    'up.natural': 'Tabi3i (wjouh bla «plastique»)', 'up.go': 'Upscale', 'up.compare': 'Avant / Après', 'up.before': 'Avant', 'up.after': 'Après',
+    'up.tosite': 'Sta3melha f article d site', 'up.done': 'Wajda.',
+    'up.note': 'Upscale kayzid l pixels, ma kaybeddelch chno f sora. Walakin chouf l wjouh o l ktaba f «Avant / Après» 9bel ma tnchr.',
+    'up.fromup': 'Sora: mn upscale ({d}). Ila khtariti fichier, ghadi yt3wwed.',
+    'reel.h': 'Reel', 'reel.sub': 'Mn lien wla fichier: titre, montage o cover', 'reel.s1': 'L video', 'reel.link': 'Lien (Instagram, TikTok, X, Facebook, YouTube…)',
+    'reel.fetch': 'Jib', 'reel.file': 'Wla fichier mn telephone / PC', 'reel.s2': 'Titre o options', 'reel.title': 'Titre (f l video)',
+    'reel.nocat': '— bla catégorie —', 'reel.format': 'Format', 'reel.auto': 'Automatique', 'reel.zoom': 'Zoom (version 9dima)',
+    'reel.withtitle': 'M3a titre (sinon ghir logo)', 'reel.fill': 'Crop (3emmer l cadre)', 'reel.source': 'Source', 'reel.platform': 'Platform',
+    'reel.page': 'Smiyt l page (khawya = bla source)', 'reel.caption': 'Description Instagram (Gemini)', 'reel.go': 'Dir l montage',
+    'reel.s3': 'Reel wajed', 'reel.dlvideo': 'Video', 'reel.ok': 'Video wajda.', 'reel.done': 'Reel wajed.', 'reel.uploading': 'Kaytla3…',
+    'reel.nogemini': 'Gemini ma ktebch titre: ktbo nta.',
+    'site.h': 'Article jdid', 'site.body': 'Nass (kol fi9ra f satr)', 'site.img': 'Sora',
+    'site.note': 'L article kaytnchr direct f saispress.com (b SEO automatique). Raje3 l3onwan, l3arbiya o tswira 9bel ma tbrek.',
+    'site.nosecret': 'BOT_PUBLISH_SECRET ma kaynch f .env: had l partie ma ghadich tkhdem.',
+    'pub.confirm': 'Nchr daba f saispress.com?', 'pub.sending': 'Kaytnchr…', 'pub.draft': 'Brouillon wajed: 7ello f l admin',
+    'pub.dup': 'Deja mnchour: 7el l article', 'pub.ok': 'Tnchr: 7el l article',
+    'st.ok': 'OK', 'st.no': 'ma kaynch',
+    'ig.publish': 'Nchr f Instagram', 'ig.manual': 'Nchrtha f Instagram ✓', 'ig.confirm': 'Nchr had l post daba f Instagram?',
+    'ig.posted': 'Post tnchr f Instagram', 'ig.open': 'Chouf l post', 'ig.byhand': 'Nchrtiha b l’yed', 'ig.storyh': 'Story dyal had l post',
+    'ig.dlstory': 'Telecharger story', 'ig.sticker': 'F Instagram zid sticker 🔗 «Lien» f l blasa l khawya lta7t, o kteb «التفاصيل».',
+    'ig.link': 'Lien l sticker', 'ig.nolink': 'Mazal ma kaynch lien: nchr l article f Site 9bel, o lien ghayban hna.',
+    'ig.manualHint': 'Telecharger cover o copier caption, nchrhom f Instagram, 3ad clicki 3la had l bouton bach takhod story.',
+    'site.posted': 'Article tnchr f site', 'fb.h': 'Post Facebook', 'fb.sub': 'Nass l les groupes (m3a lien). Copiyih o 7ett m3ah tswira.',
+    'fb.copy': 'Copier nass d Facebook', 'fb.img': 'Tswira l Facebook',
+    'ig.tokwarn': 'token: {d} iyam', 'ig.tokdays': 'Token dyal Instagram: b9a lih {d} youm (kaytmedd wa7do).',
+    'ig.tokhelp': 'Token dyal Instagram ma tmeddch (b9a lih {d} youm). Generer wa7d jdid f developers.facebook.com o bddlo f .env (IG_ACCESS_TOKEN).',
+    'tab.cover': 'Cover', 'cv.h': 'Cover b tswira dyalek', 'cv.sub': 'Tla3 tswira o kteb titre: design dyal SaisPress kayji fo9ha.',
+    'cv.drop': 'Jerr tswira hna wla clicki bach tkhtar', 'cv.autosize': 'Taille dyal l ktaba katbeddel wa7dha 3la 7sab toul d titre.',
+    'cv.form': 'Forme', 'cv.formA': 'Tswira l fo9', 'cv.formD': 'Tswira kamla', 'cv.zoom': 'Zoom dyal tswira', 'cv.reset': 'Rje3 l cadrage o logo l asl',
+    'cv.empty': 'Clicki hna bach tla3 tswira', 'cv.hint': 'Jerr tswira bach tbeddel l cadrage, o jerr logo l blasa li bghiti.',
+    'cv.post': 'Post 4:5', 'cv.story': 'Story 9:16',
+    'news.sitepic': 'Tswira li ghatnchr f site', 'news.ownphoto': 'Tswira khra', 'news.ownx': 'Rje3 l tswira dyal bot',
+    'tab.viral': 'Viral', 'vi.h': 'Akhbar l video viral', 'vi.sub': 'Akhbar jdad (30 sa3a lkhrin) li ymkn yweliw reel viral, b l hook dyalhom.',
+    'vi.refresh': 'Jib akhbar jdad', 'vi.none': 'Mazal ma kayn walo. Brek «Jib akhbar jdad» (ta 1 d9i9a).',
+    'vi.at': '{n} akhbar mkhtarin mn {c} · {t}', 'vi.why': '3lach ghaydir buzz:', 'vi.src': 'L khbar l asli',
+    'vi.wait': 'Gemini kaykteb reel kamel (30 l 60 tanya)…', 'vi.replan': '3awed l plan', 'vi.copy': 'Copier script kamel', 'vi.dl': 'Telecharger plan (.txt)',
+    'vi.concept': 'Fikra', 'vi.dur': 'Modda', 'vi.emo': 'Ihsas', 'vi.cover': 'Cover dyal reel', 'vi.parts': 'Reel, partie b partie',
+    'vi.vo': 'Script', 'vi.screen': 'Ktaba f écran', 'vi.vis': 'Taswir', 'vi.anim': 'Animation', 'vi.sound': 'Son',
+    'vi.prod': 'Production', 'vi.studio': 'Studio', 'vi.music': 'Musique', 'vi.color': 'Alwan', 'vi.edit': 'Montage', 'vi.assets': 'Chno khass nwejdo',
+    'vi.caption': 'Caption', 'vi.fact': 'T2ked mn had chi 9bel ma tnchr', 'vi.noart': 'Nass d l article ma tjabch: l plan mbni ghir 3la titre. T2ked mn kolchi.',
+    'vi.srv1': 'Kanjbed l akhbar…', 'vi.srv2': 'Gemini kaykhtar l akhbar…', 'vi.srv3': 'Gemini kaykteb l plan dyal reel…',
+    'srv.queue': 'F l queue…', 'srv.run': 'Khddam…', 'srv.done': 'Wajed', 'srv.dl': 'Tanzil dyal l video…', 'srv.gem': 'Gemini kaykteb titre…', 'srv.montage': 'Montage…', 'srv.up': 'Upscale',
+  },
+  ar: {
+    'tab.news': 'الأخبار', 'tab.up': 'تكبير الصور', 'tab.reel': 'ريل', 'tab.site': 'الموقع',
+    'net.moved': 'أُعيد تشغيل الاستوديو برابط جديد. افتحه من saispress.com/admin/studio',
+    'f.title': 'العنوان', 'f.cat': 'التصنيف', 'f.draft': 'مسودة (لا يُنشر الآن)', 'f.publish': 'انشر في الموقع',
+    'f.copy': 'نسخ', 'f.copied': 'تم النسخ ✓', 'f.download': 'تحميل',
+    'news.h': 'أخبار البوت', 'news.refresh': 'تحديث', 'news.back': 'رجوع إلى القائمة', 'news.dlcover': 'غلاف إنستغرام (4:5)',
+    'news.dlraw': 'الصورة الأصلية', 'news.upthis': 'تكبير هذه الصورة', 'news.siteh': 'النشر في الموقع', 'news.body': 'النسخة 1',
+    'news.crop': 'مقصوصة 16:9', 'news.full': 'كاملة', 'news.useup': 'بالصورة المكبّرة', 'news.caption': 'وصف إنستغرام',
+    'news.loading': 'جارٍ جلب الأخبار…', 'news.count': '{n} خبر (آخر 3 أيام) · {t}', 'news.none': 'لا توجد أخبار بعد. البوت يحتاج SITE_CARDS_URL.',
+    'news.open': 'فتح الخبر', 'news.srcimg': 'صورة المصدر (بدون غلاف)', 'news.free': '✅ حرة', 'news.copyr': '⚠️ حقوق محفوظة',
+    'news.freeL': '✅ صورة حرة، يمكن نشرها.', 'news.copyrL': '⚠️ صورة بحقوق محفوظة (مرجع): لا تُنشر بدون إذن.',
+    'news.onsite': 'في الموقع', 'news.upDone': 'تم: {d} (شاهد قبل/بعد في تكبير الصور)', 'news.pick': 'اختر خبراً من القائمة.',
+    'news.confirmCopy': 'هذه الصورة محمية بحقوق (ليست حرة). هل لديكم إذن بنشرها؟',
+    'up.h': 'تكبير صورة', 'up.sub': 'تكبير بالذكاء الاصطناعي (Real-ESRGAN) ×2 أو ×4', 'up.drop': 'اسحب صورة هنا أو اضغط للاختيار', 'up.formats': 'JPG, PNG, WebP',
+    'up.natural': 'طبيعي (وجوه بدون مظهر «بلاستيكي»)', 'up.go': 'تكبير', 'up.compare': 'قبل / بعد', 'up.before': 'قبل', 'up.after': 'بعد',
+    'up.tosite': 'استعملها في مقال بالموقع', 'up.done': 'تم.',
+    'up.note': 'التكبير يزيد عدد البكسلات ولا يغيّر محتوى الصورة. لكن راجع الوجوه والكتابة في «قبل / بعد» قبل النشر.',
+    'up.fromup': 'الصورة: من التكبير ({d}). إذا اخترت ملفاً سيعوّضها.',
+    'reel.h': 'ريل', 'reel.sub': 'من رابط أو ملف: عنوان، مونتاج وغلاف', 'reel.s1': 'الفيديو', 'reel.link': 'رابط (إنستغرام، تيك توك، X، فيسبوك، يوتيوب…)',
+    'reel.fetch': 'جلب', 'reel.file': 'أو ملف من الهاتف / الحاسوب', 'reel.s2': 'العنوان والخيارات', 'reel.title': 'العنوان (داخل الفيديو)',
+    'reel.nocat': '— بدون تصنيف —', 'reel.format': 'الشكل', 'reel.auto': 'تلقائي', 'reel.zoom': 'تكبير (النسخة القديمة)',
+    'reel.withtitle': 'مع العنوان (وإلا الشعار فقط)', 'reel.fill': 'قص (ملء الإطار)', 'reel.source': 'المصدر', 'reel.platform': 'المنصة',
+    'reel.page': 'اسم الصفحة (فارغ = بدون مصدر)', 'reel.caption': 'وصف إنستغرام (Gemini)', 'reel.go': 'إنجاز المونتاج',
+    'reel.s3': 'الريل جاهز', 'reel.dlvideo': 'الفيديو', 'reel.ok': 'الفيديو جاهز.', 'reel.done': 'الريل جاهز.', 'reel.uploading': 'جارٍ الرفع…',
+    'reel.nogemini': 'لم يكتب Gemini عنواناً: اكتبه أنت.',
+    'site.h': 'مقال جديد', 'site.body': 'النص (كل فقرة في سطر)', 'site.img': 'الصورة',
+    'site.note': 'يُنشر المقال مباشرة في saispress.com (مع SEO تلقائي). راجع العنوان واللغة والصورة قبل الضغط.',
+    'site.nosecret': 'BOT_PUBLISH_SECRET غير موجود في .env: هذا القسم لن يعمل.',
+    'pub.confirm': 'النشر الآن في saispress.com؟', 'pub.sending': 'جارٍ النشر…', 'pub.draft': 'تم حفظ المسودة: افتحها في لوحة الإدارة',
+    'pub.dup': 'منشور سابقاً: افتح المقال', 'pub.ok': 'تم النشر: افتح المقال',
+    'st.ok': 'يعمل', 'st.no': 'غير مفعّل',
+    'ig.publish': 'انشر في إنستغرام', 'ig.manual': 'نشرتها في إنستغرام ✓', 'ig.confirm': 'نشر هذا المنشور الآن في إنستغرام؟',
+    'ig.posted': 'تم النشر في إنستغرام', 'ig.open': 'عرض المنشور', 'ig.byhand': 'نُشر يدوياً', 'ig.storyh': 'ستوري هذا المنشور',
+    'ig.dlstory': 'تحميل الستوري', 'ig.sticker': 'في إنستغرام أضف ملصق 🔗 «رابط» في المساحة الفارغة أسفل الصورة، واكتب «التفاصيل».',
+    'ig.link': 'رابط الملصق', 'ig.nolink': 'لا يوجد رابط بعد: انشر المقال في الموقع أولاً وسيظهر الرابط هنا.',
+    'ig.manualHint': 'حمّل الغلاف وانسخ الوصف، انشرهما في إنستغرام، ثم اضغط هذا الزر للحصول على الستوري.',
+    'site.posted': 'تم نشر المقال في الموقع', 'fb.h': 'منشور فيسبوك', 'fb.sub': 'نص للمجموعات (مع الرابط). انسخه وأرفق معه الصورة.',
+    'fb.copy': 'نسخ نص فيسبوك', 'fb.img': 'صورة فيسبوك',
+    'ig.tokwarn': 'الرمز: {d} أيام', 'ig.tokdays': 'رمز إنستغرام: بقي له {d} يوم (يُمدَّد تلقائياً).',
+    'ig.tokhelp': 'لم يتم تمديد رمز إنستغرام (بقي له {d} يوم). أنشئ رمزاً جديداً في developers.facebook.com وضعه في .env (IG_ACCESS_TOKEN).',
+    'tab.cover': 'غلاف', 'cv.h': 'غلاف بصورتك', 'cv.sub': 'ارفع صورة واكتب العنوان: يوضع تصميم SaisPress فوقها.',
+    'cv.drop': 'اسحب صورة هنا أو اضغط للاختيار', 'cv.autosize': 'حجم الخط يتغيّر تلقائياً حسب طول العنوان.',
+    'cv.form': 'الشكل', 'cv.formA': 'الصورة في الأعلى', 'cv.formD': 'الصورة كاملة', 'cv.zoom': 'تكبير الصورة', 'cv.reset': 'إرجاع التأطير والشعار',
+    'cv.empty': 'اضغط هنا لرفع صورة', 'cv.hint': 'اسحب الصورة لتغيير التأطير، واسحب الشعار إلى المكان الذي تريده.',
+    'cv.post': 'منشور 4:5', 'cv.story': 'ستوري 9:16',
+    'news.sitepic': 'الصورة التي ستُنشر في الموقع', 'news.ownphoto': 'صورة أخرى', 'news.ownx': 'الرجوع لصورة البوت',
+    'tab.viral': 'فيرال', 'vi.h': 'أخبار لفيديو فيرال', 'vi.sub': 'أخبار جديدة (آخر 30 ساعة) يمكن أن تصبح ريل فيرال، مع الـhook الخاص بها.',
+    'vi.refresh': 'جلب أخبار جديدة', 'vi.none': 'لا شيء بعد. اضغط «جلب أخبار جديدة» (حتى دقيقة).',
+    'vi.at': '{n} أخبار مختارة من {c} · {t}', 'vi.why': 'لماذا سينتشر:', 'vi.src': 'الخبر الأصلي',
+    'vi.wait': 'Gemini يكتب الريل كاملاً (30 إلى 60 ثانية)…', 'vi.replan': 'إعادة الخطة', 'vi.copy': 'نسخ السكريبت كاملاً', 'vi.dl': 'تحميل الخطة (.txt)',
+    'vi.concept': 'الفكرة', 'vi.dur': 'المدة', 'vi.emo': 'الإحساس', 'vi.cover': 'غلاف الريل', 'vi.parts': 'الريل، جزءاً جزءاً',
+    'vi.vo': 'السكريبت', 'vi.screen': 'النص على الشاشة', 'vi.vis': 'التصوير', 'vi.anim': 'الأنيميشن', 'vi.sound': 'الصوت',
+    'vi.prod': 'الإنتاج', 'vi.studio': 'الأستوديو', 'vi.music': 'الموسيقى', 'vi.color': 'الألوان', 'vi.edit': 'المونتاج', 'vi.assets': 'ما يجب تحضيره',
+    'vi.caption': 'الوصف', 'vi.fact': 'تأكد من هذا قبل النشر', 'vi.noart': 'لم يتم جلب نص المقال: الخطة مبنية على العنوان فقط. تأكد من كل شيء.',
+    'vi.srv1': 'جلب الأخبار…', 'vi.srv2': 'Gemini يختار الأخبار…', 'vi.srv3': 'Gemini يكتب خطة الريل…',
+    'srv.queue': 'في الانتظار…', 'srv.run': 'قيد المعالجة…', 'srv.done': 'جاهز', 'srv.dl': 'تحميل الفيديو…', 'srv.gem': 'Gemini يكتب العنوان…', 'srv.montage': 'المونتاج…', 'srv.up': 'تكبير',
+  },
+  fr: {
+    'tab.news': 'Actus', 'tab.up': 'Upscale', 'tab.reel': 'Reel', 'tab.site': 'Site',
+    'net.moved': 'Studio a redémarré avec un nouveau lien. Rouvrez-le depuis saispress.com/admin/studio',
+    'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ne pas publier maintenant)', 'f.publish': 'Publier sur le site',
+    'f.copy': 'Copier', 'f.copied': 'Copié ✓', 'f.download': 'Télécharger',
+    'news.h': 'Actus du bot', 'news.refresh': 'Actualiser', 'news.back': 'Retour à la liste', 'news.dlcover': 'Cover Instagram (4:5)',
+    'news.dlraw': 'Photo originale', 'news.upthis': 'Upscale cette photo', 'news.siteh': 'Publier sur le site', 'news.body': 'Version 1 (النسخة 1)',
+    'news.crop': 'Recadrée 16:9', 'news.full': 'Entière', 'news.useup': 'Avec la photo upscalée', 'news.caption': 'Légende Instagram',
+    'news.loading': 'Chargement des actus…', 'news.count': '{n} actus (3 derniers jours) · {t}', 'news.none': 'Aucune actu pour le moment. Le bot a besoin de SITE_CARDS_URL.',
+    'news.open': 'Ouvrir l’actu', 'news.srcimg': 'Photo de la source (sans cover)', 'news.free': '✅ Libre', 'news.copyr': '⚠️ copyright',
+    'news.freeL': '✅ Photo libre, publication autorisée.', 'news.copyrL': '⚠️ Photo sous copyright (référence) : ne pas publier sans autorisation.',
+    'news.onsite': 'sur le site', 'news.upDone': 'Prête : {d} (voir avant/après dans Upscale)', 'news.pick': 'Choisissez une actu dans la liste.',
+    'news.confirmCopy': 'Cette photo est sous copyright (pas libre). Avez-vous l’autorisation de la publier ?',
+    'up.h': 'Agrandir une photo', 'up.sub': 'Upscale IA (Real-ESRGAN) ×2 ou ×4', 'up.drop': 'Glissez une photo ici ou touchez pour choisir', 'up.formats': 'JPG, PNG, WebP',
+    'up.natural': 'Naturel (visages sans effet « plastique »)', 'up.go': 'Upscale', 'up.compare': 'Avant / Après', 'up.before': 'Avant', 'up.after': 'Après',
+    'up.tosite': 'Utiliser dans un article', 'up.done': 'Prête.',
+    'up.note': 'L’upscale ajoute des pixels sans changer le contenu. Vérifiez quand même les visages et le texte dans « Avant / Après » avant de publier.',
+    'up.fromup': 'Photo : issue de l’upscale ({d}). Un fichier choisi la remplacera.',
+    'reel.h': 'Reel', 'reel.sub': 'Depuis un lien ou un fichier : titre, montage et cover', 'reel.s1': 'La vidéo', 'reel.link': 'Lien (Instagram, TikTok, X, Facebook, YouTube…)',
+    'reel.fetch': 'Récupérer', 'reel.file': 'Ou un fichier du téléphone / PC', 'reel.s2': 'Titre et options', 'reel.title': 'Titre (dans la vidéo)',
+    'reel.nocat': '— sans catégorie —', 'reel.format': 'Format', 'reel.auto': 'Automatique', 'reel.zoom': 'Zoom (ancienne version)',
+    'reel.withtitle': 'Avec titre (sinon logo seul)', 'reel.fill': 'Recadrer (remplir le cadre)', 'reel.source': 'Source', 'reel.platform': 'Plateforme',
+    'reel.page': 'Nom de la page (vide = sans source)', 'reel.caption': 'Description Instagram (Gemini)', 'reel.go': 'Lancer le montage',
+    'reel.s3': 'Reel prêt', 'reel.dlvideo': 'Vidéo', 'reel.ok': 'Vidéo prête.', 'reel.done': 'Reel prêt.', 'reel.uploading': 'Envoi…',
+    'reel.nogemini': 'Gemini n’a pas écrit de titre : écrivez-le.',
+    'site.h': 'Nouvel article', 'site.body': 'Texte (un paragraphe par ligne)', 'site.img': 'Photo',
+    'site.note': 'L’article est publié directement sur saispress.com (SEO automatique). Relisez le titre, la langue et la photo avant de valider.',
+    'site.nosecret': 'BOT_PUBLISH_SECRET absent du .env : cette partie ne fonctionnera pas.',
+    'pub.confirm': 'Publier maintenant sur saispress.com ?', 'pub.sending': 'Publication…', 'pub.draft': 'Brouillon créé : ouvrir dans l’admin',
+    'pub.dup': 'Déjà publié : ouvrir l’article', 'pub.ok': 'Publié : ouvrir l’article',
+    'st.ok': 'OK', 'st.no': 'absent',
+    'ig.publish': 'Publier sur Instagram', 'ig.manual': 'Publié sur Instagram ✓', 'ig.confirm': 'Publier ce post sur Instagram maintenant ?',
+    'ig.posted': 'Post publié sur Instagram', 'ig.open': 'Voir le post', 'ig.byhand': 'Publié à la main', 'ig.storyh': 'Story de ce post',
+    'ig.dlstory': 'Télécharger la story', 'ig.sticker': 'Dans Instagram, ajoutez le sticker 🔗 « Lien » dans l’espace vide en bas et écrivez « التفاصيل ».',
+    'ig.link': 'Lien du sticker', 'ig.nolink': 'Pas encore de lien : publiez l’article sur le site, le lien apparaîtra ici.',
+    'ig.manualHint': 'Téléchargez la cover, copiez la légende, publiez-les sur Instagram, puis touchez ce bouton pour avoir la story.',
+    'site.posted': 'Article publié sur le site', 'fb.h': 'Post Facebook', 'fb.sub': 'Texte pour les groupes (avec le lien). Copiez-le et joignez la photo.',
+    'fb.copy': 'Copier le texte Facebook', 'fb.img': 'Photo pour Facebook',
+    'ig.tokwarn': 'token : {d} j', 'ig.tokdays': 'Token Instagram : encore {d} jours (prolongé automatiquement).',
+    'ig.tokhelp': 'Le token Instagram n’a pas pu être prolongé (encore {d} jours). Générez-en un nouveau sur developers.facebook.com et remplacez IG_ACCESS_TOKEN dans .env.',
+    'tab.cover': 'Cover', 'cv.h': 'Cover avec votre photo', 'cv.sub': 'Ajoutez une photo et écrivez le titre : le design SaisPress se pose dessus.',
+    'cv.drop': 'Glissez une photo ici ou touchez pour choisir', 'cv.autosize': 'La taille du texte s’adapte seule à la longueur du titre.',
+    'cv.form': 'Forme', 'cv.formA': 'Photo en haut', 'cv.formD': 'Photo entière', 'cv.zoom': 'Zoom de la photo', 'cv.reset': 'Réinitialiser cadrage et logo',
+    'cv.empty': 'Touchez ici pour ajouter une photo', 'cv.hint': 'Glissez la photo pour la recadrer, et glissez le logo où vous voulez.',
+    'cv.post': 'Post 4:5', 'cv.story': 'Story 9:16',
+    'news.sitepic': 'Photo publiée sur le site', 'news.ownphoto': 'Autre photo', 'news.ownx': 'Revenir à la photo du bot',
+    'tab.viral': 'Viral', 'vi.h': 'Actus à potentiel viral', 'vi.sub': 'Actus récentes (30 dernières heures) qui peuvent devenir un reel viral, avec leur hook.',
+    'vi.refresh': 'Nouvelles actus', 'vi.none': 'Rien pour le moment. Touchez « Nouvelles actus » (jusqu’à 1 minute).',
+    'vi.at': '{n} actus choisies parmi {c} · {t}', 'vi.why': 'Pourquoi ça peut buzzer :', 'vi.src': 'Article d’origine',
+    'vi.wait': 'Gemini écrit le reel complet (30 à 60 secondes)…', 'vi.replan': 'Refaire le plan', 'vi.copy': 'Copier tout le script', 'vi.dl': 'Télécharger le plan (.txt)',
+    'vi.concept': 'Idée', 'vi.dur': 'Durée', 'vi.emo': 'Émotion', 'vi.cover': 'Cover du reel', 'vi.parts': 'Le reel, partie par partie',
+    'vi.vo': 'Script', 'vi.screen': 'Texte à l’écran', 'vi.vis': 'Images', 'vi.anim': 'Animation', 'vi.sound': 'Son',
+    'vi.prod': 'Production', 'vi.studio': 'Studio', 'vi.music': 'Musique', 'vi.color': 'Couleurs', 'vi.edit': 'Montage', 'vi.assets': 'À préparer',
+    'vi.caption': 'Légende', 'vi.fact': 'À vérifier avant de publier', 'vi.noart': 'Texte de l’article non récupéré : le plan repose sur le titre seul. Vérifiez tout.',
+    'vi.srv1': 'Récupération des actus…', 'vi.srv2': 'Gemini choisit les actus…', 'vi.srv3': 'Gemini écrit le plan du reel…',
+    'srv.queue': 'En file d’attente…', 'srv.run': 'En cours…', 'srv.done': 'Terminé', 'srv.dl': 'Téléchargement de la vidéo…', 'srv.gem': 'Gemini écrit le titre…', 'srv.montage': 'Montage…', 'srv.up': 'Upscale',
+  },
+};
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+let LANG = T[store.get('lang')] ? store.get('lang') : 'dr';
+const t = (k, vars) => { let s = (T[LANG][k] ?? T.dr[k] ?? k); if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b); return s; };
+// Server job messages are in Darija: show them in the chosen language.
+const SRV = { 'Kanjbed l akhbar…': 'vi.srv1', 'Gemini kaykhtar l akhbar…': 'vi.srv2', 'Gemini kaykteb l plan dyal reel…': 'vi.srv3', 'F l queue…': 'srv.queue', 'Khddam…': 'srv.run', 'Wajed': 'srv.done', 'Tanzil dyal l video…': 'srv.dl', 'Gemini kaykteb titre…': 'srv.gem', 'Montage…': 'srv.montage' };
+const srv = (m) => !m ? '' : SRV[m] ? t(SRV[m]) : m.startsWith('Upscale ') ? t('srv.up') + m.slice(7) : m;
+
+function applyLang(l) {
+  LANG = l; store.set('lang', l);
+  document.documentElement.lang = l === 'fr' ? 'fr' : l === 'ar' ? 'ar' : 'ar-MA';
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
+  if (upPicked) $('upDropT').textContent = upPicked.name;
+  renderStatus();
+  if (NEWS.length) { renderList(); if (cur) openCard(cur.id, true); } else if (newsState) newsMsg();
+  if (VI) { viList(); if (viCur && viPlans[viCur.id]) viRender(viCur, viPlans[viCur.id]); }
+}
+
+// ───────── helpers ─────────
+const $ = (id) => document.getElementById(id);
+let CFG = null, upJob = null, srcRes = null, upPicked = null, newsState = null;
+
+function showTab(name) {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === name));
+  document.querySelectorAll('main section').forEach(x => x.classList.toggle('on', x.id === name));
+  $('main').classList.toggle('wide', name === 'news' || name === 'viral');
+  if (name === 'viral' && !VI) viLoad();
+  store.set('tab', name);
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => applyLang(b.dataset.lang));
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText($(b.dataset.copy).value); } catch { $(b.dataset.copy).select(); document.execCommand('copy'); }
+  b.textContent = t('f.copied'); setTimeout(() => b.textContent = t(b.dataset.i18n || 'f.copy'), 1500);
+});
+
+function msg(el, text, cls = '') { el.textContent = text; el.className = 'msg ' + cls; }
+function bar(el, x) { el.classList.remove('hidden'); el.firstElementChild.style.width = Math.round(x * 100) + '%'; }
+function link(el, text, href) { el.innerHTML = ''; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text + ' ↗'; el.append(a); el.className = 'msg ok'; }
+function pubText(r) { return r.draft ? t('pub.draft') : (r.duplicate ? t('pub.dup') : t('pub.ok')); }
+
+async function api(url, opts) {
+  let r;
+  try { r = await fetch(url, opts); }
+  catch (e) { throw new Error(CFG && CFG.site_login ? t('net.moved') : (e.message || 'network')); }
+  if (r.status === 401) { location.href = '/login'; throw new Error('401'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || j.error || ('HTTP ' + r.status));
+  return j;
+}
+const post = (url, fd) => api(url, { method: 'POST', body: fd });
+async function poll(id, barEl, msgEl) {
+  for (;;) {
+    const j = await api('/api/jobs/' + id);
+    bar(barEl, j.progress || 0); msg(msgEl, srv(j.message));
+    if (j.status === 'done') return j.result;
+    if (j.status === 'error') throw new Error(j.message);
+    await new Promise(r => setTimeout(r, 800));
+  }
+}
+
+function renderStatus() {
+  if (!CFG) return;
+  for (const [ids, ok] of [[['pGemini', 'mGemini'], CFG.gemini], [['pSite', 'mSite'], CFG.site]]) for (const id of ids) {
+    const p = $(id); p.className = 'pill ' + (ok ? 'ok' : 'no');
+    p.lastChild.textContent = (id.endsWith('Gemini') ? 'Gemini' : 'Site') + ' · ' + t(ok ? 'st.ok' : 'st.no');
+  }
+  if (!CFG.site) msg($('sCfg'), t('site.nosecret'), 'err');
+  const it = CFG.ig_token;
+  for (const id of ['pIg', 'mIg']) {
+    const p = $(id); p.classList.toggle('hidden', !CFG.ig);
+    if (!CFG.ig) continue;
+    p.className = 'pill ' + (it && it.warn ? 'no' : 'ok');
+    p.lastChild.textContent = 'Instagram · ' + (it && it.warn ? t('ig.tokwarn', { d: it.days }) : t('st.ok'));
+    p.title = it ? t('ig.tokdays', { d: it.days }) + (it.problem ? '\n' + it.problem : '') : '';
+  }
+  if (it && it.warn) msg($('nIgMsg'), t('ig.tokhelp', { d: it.days }), 'err');
+}
+
+api('/api/config').then(c => {
+  CFG = c;
+  $('logout').classList.toggle('hidden', !c.auth);
+  for (const cat of c.categories) { $('rCat').add(new Option(cat)); $('sCat').add(new Option(cat)); $('nSCat').add(new Option(cat)); $('cvCat').add(new Option(cat)); }
+  $('rPlat').add(new Option('— —', ''));
+  for (const p of c.platforms) $('rPlat').add(new Option(p));
+  renderStatus();
+  if (c.site) loadNews(); else { newsState = 'none'; newsMsg(); }
+}).catch(() => {});
+$('logout').onclick = async () => { await fetch('/logout', { method: 'POST' }); location.href = '/login'; };
+
+// ───────── Upscale ─────────
+const drop = $('upDrop');
+drop.onclick = () => $('upFile').click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('upFile').click(); } };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) pickUp(e.dataTransfer.files[0]); };
+$('upFile').onchange = e => e.target.files[0] && pickUp(e.target.files[0]);
+function pickUp(f) { upPicked = f; $('upDropT').textContent = f.name; drop.classList.add('picked'); $('upGo').disabled = false; }
+function showUp(r, job) {
+  upJob = job;
+  $('cmpAfter').src = r.output; $('cmpBefore').src = r.original;
+  $('upDl').href = r.output;
+  $('upDims').textContent = `${r.before.join('×')} → ${r.after.join('×')}`;
+  $('upResult').classList.remove('hidden');
+}
+$('upGo').onclick = async () => {
+  const fd = new FormData();
+  fd.append('file', upPicked);
+  fd.append('scale', document.querySelector('[name=scale]:checked').value);
+  fd.append('natural', $('upNatural').checked);
+  $('upGo').disabled = true; $('upResult').classList.add('hidden');
+  try {
+    const { job } = await post('/api/upscale', fd);
+    showUp(await poll(job, $('upBar'), $('upMsg')), job);
+    msg($('upMsg'), t('up.done'), 'ok');
+  } catch (e) { msg($('upMsg'), e.message, 'err'); }
+  $('upGo').disabled = false;
+};
+const cmp = $('cmp');
+function setCut(x) {
+  const r = cmp.getBoundingClientRect(), k = Math.min(1, Math.max(0, (x - r.left) / r.width));
+  cmp.querySelector('.top').style.width = (k * 100) + '%';
+  $('cmpBefore').style.height = r.height + 'px';
+}
+cmp.onpointermove = e => setCut(e.clientX);
+cmp.onpointerdown = e => setCut(e.clientX);
+cmp.ontouchmove = e => setCut(e.touches[0].clientX);
+$('cmpAfter').onload = () => { const r = cmp.getBoundingClientRect(); setCut(r.left + r.width / 2); };
+window.addEventListener('resize', () => { if (!$('upResult').classList.contains('hidden')) $('cmpBefore').style.height = cmp.getBoundingClientRect().height + 'px'; });
+$('upToSite').onclick = () => {
+  $('sImgFromUp').textContent = t('up.fromup', { d: $('upDims').textContent });
+  $('sImgFromUp').classList.remove('hidden');
+  showTab('site');
+};
+
+// ───────── Reel ─────────
+function showSource(r) {
+  srcRes = r;
+  $('rThumb').src = r.thumb;
+  $('rInfo').textContent = `${r.width}×${r.height} · ${r.duration} s · ${r.fps} fps` + (r.original_title ? `\n${r.original_title}` : '');
+  $('rSrc').classList.remove('hidden'); $('rForm').classList.remove('hidden');
+  $('rFillWrap').classList.toggle('hidden', !r.fill_choice);
+  $('rPlat').value = r.platform || '';
+  $('rPage').value = r.page || '';
+  if (r.post) {
+    $('rTitle').value = r.post.title; $('rCat').value = r.post.category || '';
+    $('rCaption').value = r.post.caption; $('rCaptionWrap').classList.remove('hidden');
+  } else $('rCaptionWrap').classList.add('hidden');
+}
+$('rFetch').onclick = async () => {
+  const fd = new FormData(); fd.append('url', $('rUrl').value);
+  $('rFetch').disabled = true; $('rResult').classList.add('hidden');
+  try { const { job } = await post('/api/reel/fetch', fd); const r = await poll(job, $('rSrcBar'), $('rSrcMsg')); showSource(r); msg($('rSrcMsg'), r.post || !r.platform ? t('reel.ok') : t('reel.nogemini'), r.post || !r.platform ? 'ok' : ''); }
+  catch (e) { msg($('rSrcMsg'), e.message, 'err'); }
+  $('rFetch').disabled = false;
+};
+$('rFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  msg($('rSrcMsg'), t('reel.uploading')); $('rResult').classList.add('hidden');
+  try { const { job } = await post('/api/reel/upload', fd); showSource(await poll(job, $('rSrcBar'), $('rSrcMsg'))); msg($('rSrcMsg'), t('reel.ok'), 'ok'); }
+  catch (e) { msg($('rSrcMsg'), e.message, 'err'); }
+};
+$('rGo').onclick = async () => {
+  const fd = new FormData();
+  fd.append('source_job', srcRes.source_job); fd.append('file', srcRes.file);
+  fd.append('title', $('rTitle').value); fd.append('category', $('rCat').value);
+  fd.append('with_title', $('rWithTitle').checked); fd.append('layout', $('rLayout').value);
+  fd.append('fill', $('rFill').checked);
+  fd.append('platform', $('rPlat').value); fd.append('page', $('rPage').value);
+  $('rGo').disabled = true; $('rResult').classList.add('hidden');
+  try {
+    const { job } = await post('/api/reel/render', fd);
+    const r = await poll(job, $('rBar'), $('rMsg'));
+    $('rVideo').src = r.video; $('rCover').src = r.cover;
+    $('rDlVideo').href = r.video; $('rDlCover').href = r.cover;
+    $('rResult').classList.remove('hidden'); msg($('rMsg'), t('reel.done'), 'ok');
+    $('rResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { msg($('rMsg'), e.message, 'err'); }
+  $('rGo').disabled = false;
+};
+
+// ───────── Akhbar ─────────
+let NEWS = [], cur = null, curK = 0, nUpJob = null, newsAt = null, nOwn = null, nOwnUrl = null;
+const img = (c, f) => `/api/news/img/${c.id}/${f}`;
+const has = (c, f) => f && (c.files || []).includes(f);
+const locale = () => LANG === 'fr' ? 'fr-FR' : 'ar-MA';
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+function hhmm(ts) { return ts ? new Date(ts * 1000).toLocaleString('fr-MA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''; }
+function newsMsg() {
+  const m = $('nMsg'); m.className = 'muted';
+  if (newsState === 'loading') m.textContent = t('news.loading');
+  else if (newsState === 'ok') m.textContent = NEWS.length ? t('news.count', { n: NEWS.length, t: newsAt.toLocaleTimeString('fr-MA', { hour: '2-digit', minute: '2-digit' }) }) : '';
+  else if (newsState === 'none') m.textContent = '';
+  else if (newsState) { m.textContent = newsState; m.className = 'msg err'; }
+  if (newsState !== 'loading' && !NEWS.length) { const l = $('nList'); l.innerHTML = ''; l.append(el('div', 'empty', CFG && !CFG.site ? t('site.nosecret') : t('news.none'))); }
+}
+async function loadNews() {
+  newsState = 'loading'; newsMsg();
+  try {
+    const j = await api('/api/news');
+    NEWS = j.cards || []; newsAt = new Date(); newsState = 'ok';
+    renderList();
+  } catch (e) { newsState = e.message; }
+  newsMsg();
+}
+function renderList() {
+  const list = $('nList'); list.innerHTML = '';
+  for (const c of NEWS) {
+    const it = el('div', 'nitem' + (cur && cur.id === c.id ? ' on' : ''));
+    const first = (c.entries || []).find(e => has(c, e.cover));
+    const th = el('img'); th.loading = 'lazy'; th.alt = '';
+    if (first) th.src = img(c, first.cover); else if (has(c, c.preview)) th.src = img(c, c.preview);
+    const box = el('div');
+    box.append(el('div', 't', (c.site && c.site.title) || c.title || ''));
+    const m = el('div', 'm');
+    if (c.urgent) m.append(el('span', 'badge red', 'عاجل'));
+    if (c.score) m.append(el('span', 'badge', c.score + '/10'));
+    if (c.site_url) m.append(el('span', 'badge y', t('news.onsite')));
+    m.append(document.createTextNode(`${c.source || ''} · ${hhmm(c.ts)}`));
+    box.append(m); it.append(th, box);
+    it.onclick = () => openCard(c.id);
+    list.append(it);
+  }
+}
+function openCard(id, keep) {
+  cur = NEWS.find(c => c.id === id); if (!cur) return;
+  if (!keep) {
+    curK = cur.chosen ?? 0; nUpJob = null; setOwn(null); $('nUseUpWrap').classList.add('hidden'); msg($('nUpMsg'), ''); msg($('nSiteMsg'), '');
+    const s = cur.site || {};
+    $('nSTitle').value = s.title || cur.title || '';
+    $('nSBody').value = s.body || '';
+    const opt = [...$('nSCat').options].find(o => o.value === s.category);
+    $('nSCat').value = opt ? s.category : 'مجتمع';
+    $('nCaption').value = cur.ig_caption || '';
+    $('nGrid').classList.add('detail');
+    msg($('nIgMsg'), ''); $('nIgRes').classList.add('hidden'); $('nFbRes').classList.add('hidden');
+    $('nIgDot').classList.remove('on'); $('nSiteDot').classList.remove('on');
+    const st = cur.studio || {};
+    if (st.ig) showIg({ permalink: st.ig === 'manual' ? '' : st.ig }, st.ig_k ?? curK);
+    const siteUrl = st.site || cur.site_url;
+    if (siteUrl) showFb(siteUrl, st.fb || fbText(cur.fb, siteUrl));
+    if (matchMedia('(max-width: 760px)').matches) window.scrollTo({ top: 0 });
+  }
+  renderList();
+  $('nDetail').classList.remove('hidden');
+  const h = $('nHead'); h.innerHTML = '';
+  const top = el('div'); top.append(document.createTextNode(`${cur.source || ''} · ${hhmm(cur.ts)}  `));
+  if (cur.link) { const a = el('a', '', t('news.open') + ' ↗'); a.href = cur.link; a.target = '_blank'; a.rel = 'noopener'; top.append(a); }
+  h.append(top);
+  for (const n of [cur.status, ...(cur.notes || [])].filter(Boolean)) h.append(el('div', '', n));
+  $('nTitle').textContent = cur.title || '';
+  $('nIgGo').textContent = CFG && CFG.ig ? t('ig.publish') : t('ig.manual');
+  $('nIgGo').title = CFG && CFG.ig ? '' : t('ig.manualHint');
+  renderCovers();
+  if (keep) { const st = cur.studio || {}; if (st.ig) linkInto($('nIgLink'), st.ig !== 'manual' ? t('ig.open') : t('ig.byhand'), st.ig !== 'manual' ? st.ig : ''); }
+}
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+  $('paneIg').classList.toggle('on', b.dataset.pane === 'ig'); $('paneSite').classList.toggle('on', b.dataset.pane === 'site');
+});
+const shortUrl = u => (u || '').replace(/^(https?:\/\/[^/]+\/news\/\d+)\/.*$/, '$1');
+const fbText = (txt, url) => txt ? `${txt}\n\n👈 التفاصيل: ${shortUrl(url)}` : shortUrl(url);
+function linkInto(box, text, href) {
+  box.innerHTML = '';
+  if (!href) { box.textContent = text; return; }
+  const a = document.createElement('a'); a.textContent = text + ' ↗'; a.href = href; a.target = '_blank'; a.rel = 'noopener'; box.append(a);
+}
+async function showIg(r, k) {
+  const card = cur;
+  $('nIgRes').classList.remove('hidden'); $('nIgDot').classList.add('on');
+  linkInto($('nIgLink'), r.permalink ? t('ig.open') : t('ig.byhand'), r.permalink);
+  stickerLink();
+  try {
+    let url = r.story;
+    if (!url) { const fd = new FormData(); fd.append('cid', card.id); fd.append('k', k); url = (await post('/api/news/story', fd)).story; }
+    if (cur !== card) return;
+    $('nStory').src = url; $('nDlStory').href = url; $('nDlStory').download = `saispress-${card.id}-story.jpg`;
+  } catch (e) { msg($('nIgMsg'), e.message, 'err'); }
+}
+function stickerLink() {
+  const st = (cur && cur.studio) || {}, url = st.site || (cur && cur.site_url);
+  $('nStickerWrap').classList.toggle('hidden', !url); $('nNoSticker').classList.toggle('hidden', !!url);
+  if (url) $('nSticker').value = shortUrl(url);
+}
+function showFb(url, text) {
+  $('nFbRes').classList.remove('hidden'); $('nSiteDot').classList.add('on');
+  linkInto($('nSiteLink'), shortUrl(url), url);
+  $('nFb').value = text || shortUrl(url);
+  stickerLink();
+}
+$('nBack').onclick = () => { $('nGrid').classList.remove('detail'); window.scrollTo({ top: 0 }); };
+function renderCovers() {
+  const box = $('nCovers'); box.innerHTML = '';
+  const ents = (cur.entries || []).filter(e => has(cur, e.cover));
+  if (!ents.length && has(cur, cur.preview)) { const f = el('figure', 'on'); const i = el('img'); i.src = img(cur, cur.preview); f.append(i, el('figcaption', '', t('news.srcimg'))); box.append(f); }
+  for (const e of ents) {
+    const f = el('figure', e.n === curK ? 'on' : ''); const i = el('img'); i.src = img(cur, e.cover);
+    f.append(i, el('figcaption', '', `${e.n + 1} · ${e.origin || ''} · ${e.free ? t('news.free') : t('news.copyr')}`));
+    f.onclick = () => { curK = e.n; renderCovers(); };
+    box.append(f);
+  }
+  const e = (cur.entries || []).find(x => x.n === curK);
+  const rawName = e && has(cur, e.raw) ? e.raw : (has(cur, cur.preview) ? cur.preview : null);
+  $('nCredit').textContent = e ? `${e.free ? t('news.freeL') : t('news.copyrL')} ${e.credit || ''}` : '';
+  $('nCredit').className = 'msg ' + (e && !e.free ? 'err' : (e ? 'ok' : ''));
+  $('nDlCover').classList.toggle('hidden', !e); if (e) { $('nDlCover').href = img(cur, e.cover); $('nDlCover').download = `saispress-${cur.id}-post.jpg`; }
+  $('nDlFbImg').classList.toggle('hidden', !e); if (e) { $('nDlFbImg').href = img(cur, e.cover); $('nDlFbImg').download = `saispress-${cur.id}-facebook.jpg`; }
+  $('nIgGo').disabled = !e;
+  $('nDlRaw').classList.toggle('hidden', !rawName); if (rawName) { $('nDlRaw').href = img(cur, rawName); $('nDlRaw').download = `saispress-${cur.id}-photo.jpg`; }
+  $('nUpBtn').classList.toggle('hidden', !rawName); $('nUpBtn').dataset.file = rawName || '';
+  $('nSiteGo').dataset.file = rawName || '';
+  sitePic();
+}
+function sitePic() {
+  const raw = $('nSiteGo').dataset.file;
+  const src = nOwnUrl || (raw ? img(cur, raw) : '');
+  $('nSitePicBox').classList.toggle('hidden', !src);
+  if (src && $('nSitePic').getAttribute('src') !== src) $('nSitePic').src = src;
+  $('nSitePicBox').classList.toggle('fit', document.querySelector('[name=nfit]:checked').value === '1');
+  $('nOwnX').classList.toggle('hidden', !nOwn);
+  $('nUseUpWrap').classList.toggle('hidden', !nUpJob || !!nOwn);
+  $('nSiteGo').disabled = !src;
+}
+function setOwn(f) {
+  if (nOwnUrl) URL.revokeObjectURL(nOwnUrl);
+  nOwn = f || null; nOwnUrl = f ? URL.createObjectURL(f) : null;
+  if (!f) $('nOwn').value = '';
+  if (cur) sitePic();
+}
+$('nOwn').onchange = () => setOwn($('nOwn').files[0]);
+$('nOwnX').onclick = () => setOwn(null);
+document.querySelectorAll('[name=nfit]').forEach(r => r.onchange = sitePic);
+$('nRefresh').onclick = () => CFG && CFG.site && loadNews();
+setInterval(() => { if ($('news').classList.contains('on') && CFG && CFG.site) loadNews(); }, 120000);
+$('nUpBtn').onclick = async () => {
+  const fd = new FormData(); fd.append('cid', cur.id); fd.append('image', $('nUpBtn').dataset.file); fd.append('scale', 2);
+  $('nUpBtn').disabled = true;
+  try {
+    const { job } = await post('/api/news/upscale', fd);
+    const r = await poll(job, $('upBar'), $('nUpMsg'));
+    nUpJob = job; $('nUseUpWrap').classList.remove('hidden');
+    $('nUpMsg').innerHTML = ''; const a = el('a', '', t('news.upDone', { d: `${r.before.join('×')} → ${r.after.join('×')}` })); a.href = '#';
+    a.onclick = ev => { ev.preventDefault(); showUp(r, job); showTab('up'); };
+    $('nUpMsg').append(a); $('nUpMsg').className = 'msg ok';
+  } catch (e) { msg($('nUpMsg'), e.message, 'err'); }
+  $('nUpBtn').disabled = false;
+};
+$('nIgGo').onclick = async () => {
+  const e = (cur.entries || []).find(x => x.n === curK); if (!e) return;
+  if (!e.free && !confirm(t('news.confirmCopy'))) return;
+  if (CFG.ig && !confirm(`${t('ig.confirm')}\n\n${$('nCaption').value.slice(0, 120)}`)) return;
+  const fd = new FormData(); fd.append('cid', cur.id); fd.append('k', curK); fd.append('caption', $('nCaption').value); fd.append('manual', !CFG.ig);
+  $('nIgGo').disabled = true; msg($('nIgMsg'), CFG.ig ? t('pub.sending') : '');
+  try {
+    const r = await post('/api/news/instagram', fd);
+    cur.studio = r.state; msg($('nIgMsg'), '');
+    await showIg(r, curK);
+    $('nIgRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (err) { msg($('nIgMsg'), err.message, 'err'); }
+  $('nIgGo').disabled = false;
+};
+$('nSiteGo').onclick = async () => {
+  const e = (cur.entries || []).find(x => x.n === curK);
+  if (!nOwn && (!e || !e.free) && !confirm(t('news.confirmCopy'))) return;
+  if (!$('nDraft').checked && !confirm(`${t('pub.confirm')}\n\n${$('nSTitle').value}`)) return;
+  const fd = new FormData();
+  fd.append('cid', cur.id); fd.append('image', $('nSiteGo').dataset.file);
+  fd.append('fit', document.querySelector('[name=nfit]:checked').value === '1');
+  fd.append('title', $('nSTitle').value); fd.append('body', $('nSBody').value); fd.append('category', $('nSCat').value);
+  if (nOwn) fd.append('photo', nOwn);
+  else if (nUpJob && $('nUseUp').checked) fd.append('image_job', nUpJob);
+  fd.append('draft', $('nDraft').checked);
+  $('nSiteGo').disabled = true; msg($('nSiteMsg'), t('pub.sending'));
+  try {
+    const r = await post('/api/news/draft', fd);
+    if (r.draft || !r.fb) link($('nSiteMsg'), pubText(r), r.url);
+    else { msg($('nSiteMsg'), ''); cur.studio = r.state || cur.studio; showFb(r.url, r.fb); $('nFbRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  } catch (e) { msg($('nSiteMsg'), e.message, 'err'); }
+  $('nSiteGo').disabled = false;
+};
+
+// ───────── Viral ─────────
+let VI = null, viCur = null;
+const viPlans = {};
+async function viLoad() {
+  try { VI = await api('/api/viral'); } catch (e) { VI = {}; msg($('vJob'), e.message, 'err'); }
+  viList();
+}
+function viList() {
+  const box = $('vList'); box.innerHTML = '';
+  const ideas = (VI && VI.ideas) || [];
+  $('vMsg').textContent = ideas.length ? t('vi.at', { n: ideas.length, c: VI.count || '', t: hhmm(VI.at) }) : t('vi.sub');
+  if (!ideas.length) { box.append(el('div', 'empty', t('vi.none'))); return; }
+  for (const d of ideas) {
+    const it = el('div', 'vitem' + (viCur && viCur.id === d.id ? ' on' : ''));
+    const b = el('div', 'vbody');
+    b.append(el('div', 'vhook', d.hook), el('div', 'vsub', d.sub));
+    const m = el('div', 'm');
+    if (d.angle) m.append(el('span', 'badge y', d.angle));
+    if (d.has_plan || viPlans[d.id]) m.append(el('span', 'badge', '✓ reel'));
+    m.append(document.createTextNode(`${d.source} · ${hhmm(d.ts)}`));
+    b.append(m); it.append(el('div', 'vscore', String(d.score)), b);
+    it.onclick = () => viOpen(d.id);
+    box.append(it);
+  }
+}
+$('vRefresh').onclick = async () => {
+  $('vRefresh').disabled = true;
+  try {
+    const { job } = await post('/api/viral/refresh', new FormData());
+    VI = await poll(job, $('vBar'), $('vJob'));
+    msg($('vJob'), ''); $('vBar').classList.add('hidden');
+    viCur = null; $('vGrid').classList.remove('detail'); $('vDetail').classList.add('hidden');
+    viList();
+  } catch (e) { msg($('vJob'), e.message, 'err'); }
+  $('vRefresh').disabled = false;
+};
+$('vBack').onclick = () => { $('vGrid').classList.remove('detail'); window.scrollTo({ top: 0 }); };
+async function viOpen(id, fresh) {
+  const d = ((VI && VI.ideas) || []).find(x => x.id === id); if (!d) return;
+  viCur = d; viList();
+  $('vGrid').classList.add('detail'); $('vDetail').classList.remove('hidden');
+  if (matchMedia('(max-width: 760px)').matches) window.scrollTo({ top: 0 });
+  $('vHook').textContent = d.hook; $('vSub').textContent = d.sub;
+  const src = $('vSrc'); src.innerHTML = '';
+  const a = el('a', '', `${t('vi.src')} ↗`); a.href = d.link; a.target = '_blank'; a.rel = 'noopener';
+  src.append(document.createTextNode(`${d.source} · ${hhmm(d.ts)} · ${d.title}  `), a);
+  $('vWhy').textContent = `${t('vi.why')} ${d.why}`;
+  msg($('vPMsg'), ''); $('vPBar').classList.add('hidden');
+  if (viPlans[id] && !fresh) return viRender(d, viPlans[id]);
+  $('vPlan').innerHTML = ''; $('vPlan').append(el('div', 'vwait', t('vi.wait')));
+  try {
+    const fd = new FormData(); fd.append('id', id); fd.append('fresh', !!fresh);
+    let r = await post('/api/viral/plan', fd);
+    if (r.job) r = await poll(r.job, $('vPBar'), $('vPMsg'));
+    viPlans[id] = r.plan; d.has_plan = true;
+    if (viCur !== d) return;
+    msg($('vPMsg'), ''); $('vPBar').classList.add('hidden');
+    viRender(d, r.plan); viList();
+  } catch (e) { if (viCur === d) { $('vPlan').innerHTML = ''; msg($('vPMsg'), e.message, 'err'); } }
+}
+const KIND = { studio: '🎙 Studio', broll: '🎞 B-roll', motion: '✨ Motion', mix: '🎬 Mix' };
+function viText(d, p) {
+  const L = [`${p.hook || d.hook}`, `${p.sub || d.sub}`, '', `${t('vi.concept')}: ${p.concept}`, `${t('vi.dur')}: ${p.duration}s · ${t('vi.emo')}: ${p.emotion}`,
+    `${t('vi.cover')}: ${p.cover.text} — ${p.cover.visual}`, '', `== ${t('vi.parts')} ==`];
+  for (const x of p.parts) L.push('', `[${x.start}-${x.end}s] ${x.name} (${x.kind})`, `${t('vi.vo')}: ${x.voiceover}`, `${t('vi.screen')}: ${x.on_screen}`,
+    `${t('vi.vis')}: ${x.visuals}`, `${t('vi.anim')}: ${x.animation}`, `${t('vi.sound')}: ${x.sound}`);
+  const pr = p.production;
+  L.push('', `== ${t('vi.prod')} ==`, `${t('vi.studio')}: ${pr.studio}`, `${t('vi.music')}: ${pr.music}`, `${t('vi.color')}: ${pr.color}`,
+    `${t('vi.edit')}: ${pr.editing}`, `${t('vi.assets')}:`, ...pr.assets.map(a => '- ' + a),
+    '', `== ${t('vi.caption')} ==`, p.caption, (p.hashtags || []).map(h => h.startsWith('#') ? h : '#' + h).join(' '),
+    '', `== ${t('vi.fact')} ==`, ...(p.fact_check || []).map(f => '- ' + f), '', `${t('vi.src')}: ${d.link}`);
+  return L.join('\n');
+}
+function viRender(d, p) {
+  const box = $('vPlan'); box.innerHTML = '';
+  if (p.hook) $('vHook').textContent = p.hook;
+  if (p.sub) $('vSub').textContent = p.sub;
+  const btns = el('div', 'btns');
+  const cp = el('button', 'btn sm', t('vi.copy'));
+  cp.onclick = async () => { const s = p.parts.map(x => `[${x.start}-${x.end}s] ${x.voiceover}`).join('\n\n');
+    try { await navigator.clipboard.writeText(s); cp.textContent = t('f.copied'); setTimeout(() => cp.textContent = t('vi.copy'), 1500); } catch {} };
+  const dl = el('a', 'btn ghost sm', '⬇ ' + t('vi.dl'));
+  dl.href = URL.createObjectURL(new Blob([viText(d, p)], { type: 'text/plain;charset=utf-8' })); dl.download = `saispress-reel-${d.id}.txt`;
+  const re = el('button', 'btn ghost sm', '↻ ' + t('vi.replan')); re.onclick = () => viOpen(d.id, true);
+  btns.append(cp, dl, re); box.append(btns);
+  if (!p.has_article) box.append(Object.assign(el('div', 'msg err', t('vi.noart'))));
+  const facts = el('div', 'vfacts');
+  for (const [k, v] of [['vi.dur', `${p.duration}s`], ['vi.emo', p.emotion], ['vi.concept', p.concept]]) {
+    const f = el('div'); f.append(el('b', '', t(k)), el('span', k === 'vi.dur' ? '' : 'ar-p', v)); facts.append(f);
+  }
+  box.append(facts);
+  const block = (k, ...kids) => { const b = el('div', 'vblock'); b.append(el('h3', '', t(k)), ...kids); box.append(b); return b; };
+  block('vi.cover', el('div', 'ar-p', `«${p.cover.text}»\n${p.cover.visual}`));
+  const parts = block('vi.parts');
+  for (const x of p.parts) {
+    const c = el('div', 'vpart'), top = el('div', 'top');
+    top.append(el('span', 'tc', `${x.start}–${x.end}s`), el('span', 'badge', KIND[x.kind] || x.kind), el('span', 'nm', x.name));
+    c.append(top);
+    for (const [k, v, cls] of [['vi.vo', x.voiceover, 'vo'], ['vi.screen', x.on_screen], ['vi.vis', x.visuals], ['vi.anim', x.animation], ['vi.sound', x.sound]]) {
+      if (!v) continue;
+      const r = el('div', 'row2'); r.append(el('div', 'lbl', t(k)), el('div', 'ar-p ' + (cls || ''), v)); c.append(r);
+    }
+    parts.append(c);
+  }
+  const pr = p.production, prod = el('div', 'vpart');
+  for (const [k, v] of [['vi.studio', pr.studio], ['vi.music', pr.music], ['vi.color', pr.color], ['vi.edit', pr.editing], ['vi.assets', (pr.assets || []).map(a => '• ' + a).join('\n')]]) {
+    const r = el('div', 'row2'); r.append(el('div', 'lbl', t(k)), el('div', 'ar-p', v)); prod.append(r);
+  }
+  block('vi.prod', prod);
+  const cap = el('textarea', 'ar'); cap.id = 'vCap'; cap.value = `${p.caption}\n\n${(p.hashtags || []).map(h => h.startsWith('#') ? h : '#' + h).join(' ')}`;
+  const cb = el('button', 'btn ghost sm', t('f.copy')); cb.style.marginTop = '8px';
+  cb.onclick = async () => { try { await navigator.clipboard.writeText(cap.value); cb.textContent = t('f.copied'); setTimeout(() => cb.textContent = t('f.copy'), 1500); } catch {} };
+  block('vi.caption', cap, cb);
+  if ((p.fact_check || []).length) { const ul = el('ul', 'vfact ar-p'); for (const f of p.fact_check) ul.append(el('li', '', f)); block('vi.fact', ul); }
+}
+
+// ───────── Cover ─────────
+const CV = { id: null, fx: .5, fy: .5, zoom: 1, logo: null, logos: null, lsize: [106, 70], slack: [0, 0], seq: 0, url: null, moved: false };
+const cvLayout = () => $('cvUrgent').checked ? 'A' : document.querySelector('[name=cvlay]:checked').value;
+function cvForm(kind) {
+  const fd = new FormData();
+  fd.append('id', CV.id); fd.append('title', $('cvTitle').value); fd.append('category', $('cvCat').value);
+  fd.append('layout', cvLayout()); fd.append('urgent', $('cvUrgent').checked); fd.append('stock', $('cvStock').checked);
+  fd.append('fx', CV.fx); fd.append('fy', CV.fy); fd.append('zoom', CV.zoom); fd.append('kind', kind);
+  if (CV.logo) { fd.append('lx', Math.round(CV.logo[0])); fd.append('ly', Math.round(CV.logo[1])); }
+  return fd;
+}
+async function cvFetch(kind) {
+  const r = await fetch('/api/cover/render', { method: 'POST', body: cvForm(kind) });
+  if (r.status === 401) { location.href = '/login'; throw new Error('401'); }
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.detail || ('HTTP ' + r.status)); }
+  return r;
+}
+let cvTimer = null;
+function cvRender(delay = 250) { clearTimeout(cvTimer); if (CV.id) cvTimer = setTimeout(cvDraw, delay); }
+async function cvDraw() {
+  const n = ++CV.seq;
+  try {
+    const r = await cvFetch('preview');
+    const sl = (r.headers.get('X-Slack') || '0,0').split(',').map(Number);
+    const b = await r.blob();
+    if (n !== CV.seq) return;
+    CV.slack = sl;
+    if (CV.url) URL.revokeObjectURL(CV.url);
+    CV.url = URL.createObjectURL(b);
+    $('cvImg').src = CV.url; $('cvImg').style.transform = '';
+    msg($('cvMsg'), '');
+  } catch (e) { if (n === CV.seq) msg($('cvMsg'), e.message, 'err'); }
+}
+function cvPlaceLogo() {
+  const L = $('cvLogo'); L.classList.toggle('hidden', !CV.id || !CV.logo);
+  if (!CV.logo) return;
+  L.style.left = CV.logo[0] / 10.8 + '%'; L.style.top = CV.logo[1] / 13.5 + '%'; L.style.width = CV.lsize[0] / 10.8 + '%';
+}
+function cvDefaultLogo() { if (CV.logos && !CV.moved) { CV.logo = [...CV.logos[cvLayout()]]; cvPlaceLogo(); } }
+async function cvPick(f) {
+  if (!f) return;
+  const fd = new FormData(); fd.append('image', f);
+  msg($('cvMsg'), t('reel.uploading'));
+  $('cvDropT').textContent = f.name; $('cvDrop').classList.add('picked');
+  try {
+    const r = await post('/api/cover/photo', fd);
+    Object.assign(CV, { id: r.id, fx: .5, fy: .5, zoom: 1, logos: r.logos, lsize: r.logo_size, moved: false });
+    $('cvZoom').value = 1;
+    document.querySelector(`[name=cvlay][value=${r.layout}]`).checked = true;
+    CV.logo = [...r.logos[cvLayout()]];
+    $('cvEmpty').classList.add('hidden'); $('cvDl').disabled = false; $('cvDlStory').disabled = false;
+    cvPlaceLogo(); await cvDraw();
+  } catch (e) { msg($('cvMsg'), e.message, 'err'); }
+}
+const cvDrop = $('cvDrop');
+cvDrop.onclick = () => $('cvFile').click();
+cvDrop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('cvFile').click(); } };
+cvDrop.ondragover = e => { e.preventDefault(); cvDrop.classList.add('over'); };
+cvDrop.ondragleave = () => cvDrop.classList.remove('over');
+cvDrop.ondrop = e => { e.preventDefault(); cvDrop.classList.remove('over'); cvPick(e.dataTransfer.files[0]); };
+$('cvFile').onchange = () => { cvPick($('cvFile').files[0]); $('cvFile').value = ''; };
+$('cvTitle').oninput = () => cvRender(350);
+$('cvCat').onchange = () => cvRender(0);
+$('cvStock').onchange = () => cvRender(0);
+for (const x of [...document.querySelectorAll('[name=cvlay]'), $('cvUrgent')]) x.onchange = () => { cvDefaultLogo(); cvRender(0); };
+$('cvZoom').oninput = () => { CV.zoom = +$('cvZoom').value; cvRender(120); };
+$('cvReset').onclick = () => { CV.fx = CV.fy = .5; CV.zoom = 1; $('cvZoom').value = 1; CV.moved = false; cvDefaultLogo(); cvRender(0); };
+// drag the logo (moves at once) or the photo (framing, drawn again on release)
+let cvDrag = null;
+$('cvStage').addEventListener('pointerdown', e => {
+  if (!CV.id) { $('cvFile').click(); return; }
+  e.preventDefault();
+  cvDrag = { logo: e.target === $('cvLogo'), x: e.clientX, y: e.clientY, k: 1080 / $('cvStage').clientWidth, fx: CV.fx, fy: CV.fy, l: CV.logo && [...CV.logo] };
+  $('cvStage').setPointerCapture(e.pointerId);
+});
+$('cvStage').addEventListener('pointermove', e => {
+  if (!cvDrag) return;
+  const d = cvDrag, dx = (e.clientX - d.x) * d.k, dy = (e.clientY - d.y) * d.k;
+  if (d.logo) {
+    CV.logo = [Math.min(1080 - CV.lsize[0], Math.max(0, d.l[0] + dx)), Math.min(1350 - CV.lsize[1], Math.max(0, d.l[1] + dy))];
+    CV.moved = true; cvPlaceLogo();
+  } else {
+    CV.fx = CV.slack[0] ? Math.min(1, Math.max(0, d.fx - dx / CV.slack[0])) : .5;
+    CV.fy = CV.slack[1] ? Math.min(1, Math.max(0, d.fy - dy / CV.slack[1])) : .5;
+    $('cvImg').style.transform = `translate(${(d.fx - CV.fx) * CV.slack[0] / d.k}px, ${(d.fy - CV.fy) * CV.slack[1] / d.k}px)`;
+  }
+});
+const cvEnd = () => { if (cvDrag && !cvDrag.logo) cvRender(0); cvDrag = null; };
+$('cvStage').addEventListener('pointerup', cvEnd);
+$('cvStage').addEventListener('pointercancel', cvEnd);
+async function cvSave(kind, btn) {
+  btn.disabled = true; msg($('cvMsg'), '');
+  try {
+    const r = await cvFetch(kind);
+    const url = URL.createObjectURL(await r.blob());
+    const a = document.createElement('a'); a.href = url; a.download = `saispress-cover-${kind}.jpg`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+  } catch (e) { msg($('cvMsg'), e.message, 'err'); }
+  btn.disabled = false;
+}
+$('cvDl').onclick = () => cvSave('post', $('cvDl'));
+$('cvDlStory').onclick = () => cvSave('story', $('cvDlStory'));
+
+// ───────── Site ─────────
+$('sImg').onchange = () => { if ($('sImg').files[0]) $('sImgFromUp').classList.add('hidden'); };
+$('sGo').onclick = async () => {
+  if (!$('sDraft').checked && !confirm(`${t('pub.confirm')}\n\n${$('sTitle').value}`)) return;
+  const fd = new FormData();
+  fd.append('draft', $('sDraft').checked);
+  fd.append('title', $('sTitle').value); fd.append('body', $('sBody').value); fd.append('category', $('sCat').value);
+  if ($('sImg').files[0]) fd.append('image', $('sImg').files[0]);
+  else if (upJob && !$('sImgFromUp').classList.contains('hidden')) fd.append('image_job', upJob);
+  $('sGo').disabled = true; msg($('sMsg'), t('pub.sending'));
+  $('sFbRes').classList.add('hidden');
+  try {
+    const r = await post('/api/site/draft', fd);
+    if (r.draft || !r.fb) link($('sMsg'), pubText(r), r.url);
+    else { msg($('sMsg'), ''); linkInto($('sLink'), shortUrl(r.url), r.url); $('sFb').value = r.fb; $('sFbRes').classList.remove('hidden'); }
+  }
+  catch (e) { msg($('sMsg'), e.message, 'err'); }
+  $('sGo').disabled = false;
+};
+
+// ───────── start ─────────
+applyLang(LANG);
+const lastTab = store.get('tab');
+if (lastTab && $(lastTab)) showTab(lastTab);
+</script>
+</body>
+</html>

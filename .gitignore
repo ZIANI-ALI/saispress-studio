@@ -1,0 +1,15 @@
+.venv/
+data/
+state/
+.env
+__pycache__/
+.session_key
+ONLINE-URL.txt
+cookies.txt
+# local only (Windows binaries, work folders)
+bin/
+sources/
+highlight-covers/
+patches/
+/*.png
+make_covers.py
