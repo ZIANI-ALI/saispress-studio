@@ -64,6 +64,10 @@ User chose: the whole Python Studio runs on GitHub Actions (no rewrite in Next.j
   uploading a zip, made with `git archive --format=zip <commit>`). Secrets BOT_PUBLISH_SECRET, GEMINI_API_KEY,
   IG_ACCESS_TOKEN and variable STUDIO_ENABLED=true are set. Checked in Chrome: /admin/studio opens Studio with no
   password, Gemini, Site and Instagram OK, 150 news cards load.
+- 2026-12-05, user's choice: the team opens **https://saispress.com/studio** (public fixed link, site commit
+  4da7c98, deployed as v72) and types the Studio password (secret `STUDIO_PASSWORD` in saispress-studio, set by the
+  user). No site login needed. /admin/studio still works for site admins with no password. The login cookie belongs
+  to the run's link, so the password is asked again after each new run (~5 h 30).
 - After changing a secret, cancel the running run (it keeps the old values) or wait for the next one.
 - Watch: the Instagram state says `problem: new_token` (refresh gives a different token). On Actions, Studio cannot
   save a new token in the secret, so in about 50 days the Instagram pill may turn red: then put a fresh token in the

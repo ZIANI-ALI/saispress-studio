@@ -22,8 +22,8 @@ The free link changes at each start. For a fixed link such as `studio.saispress.
 On phones: open the link, then "Add to Home screen" to get it as an app.
 
 ### 24/7 on GitHub Actions, opened from saispress.com/admin/studio
-No PC needed. The team opens **https://saispress.com/admin/studio** (menu «الاستوديو», admin or editor account of the
-site) and lands in Studio with no other password.
+No PC needed. The team opens **https://saispress.com/studio** and types the Studio password (GitHub secret
+`STUDIO_PASSWORD`). Site admins and editors can also use https://saispress.com/admin/studio (menu «الاستوديو»), with no password.
 - `.github/workflows/studio.yml` runs `studio/worker.py`: the app + a Cloudflare quick tunnel. Each run lasts about
   5 h 30, then starts the next one (like the news bot). Between two runs Studio is off for 2 to 3 minutes: the site page
   says so and reloads by itself. An open Studio tab then says to reopen it from the site (the link changes).
@@ -31,7 +31,7 @@ site) and lands in Studio with no other password.
   page signs a 2-minute, one-use token with a key made from the same secret; Studio checks it at `/sso`.
 - Kept between runs (Actions cache): `_published.json`, `_ig.json`, `_viral/`. Job files (photos, videos) are not.
 - Setup, once, in the GitHub repo of Studio (must be public for free minutes; secrets stay private):
-  - Secrets: `BOT_PUBLISH_SECRET` (same as hPanel), `GEMINI_API_KEY`, `IG_ACCESS_TOKEN` (optional), `YTDLP_COOKIES` (optional, content of cookies.txt).
+  - Secrets: `STUDIO_PASSWORD` (8+ characters), `BOT_PUBLISH_SECRET` (same as hPanel), `GEMINI_API_KEY`, `IG_ACCESS_TOKEN` (optional), `YTDLP_COOKIES` (optional, content of cookies.txt).
   - Variables: `STUDIO_ENABLED` = `true`, `IG_USER_ID` (optional), `GEMINI_MODELS` (optional).
   - Actions > Studio > Run workflow, once. To stop: `STUDIO_ENABLED` = `false`.
 
