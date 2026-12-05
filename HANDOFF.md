@@ -59,10 +59,16 @@ User chose: the whole Python Studio runs on GitHub Actions (no rewrite in Next.j
   branch `studio-admin` (not committed): `src/lib/studio.ts`, `src/app/api/studio/route.ts`,
   `src/app/admin/(dashboard)/studio/page.tsx` (ADMIN and EDITOR), menu entry «الاستوديو», `.studio/` in .gitignore.
   `tsc --noEmit` passes. A token made by the site code is accepted by Studio (checked).
-- Pushed 2026-12-03: this folder is now the public repo `ZIANI-ALI/saispress-studio` (branch main), and the site
-  branch `studio-admin` is on GitHub (not merged into main, not deployed).
-- Still to do: the user adds the secrets and variables in saispress-studio (Claude never types secrets); merge
-  `studio-admin` and deploy the site (with the user's OK); start the workflow; test from a phone.
+- LIVE since 2026-12-05: this folder is the public repo `ZIANI-ALI/saispress-studio` (branch main). The site branch
+  `studio-admin` is merged into main (e6fa53c) and deployed as v71 (hPanel > Deployments: the site is deployed by
+  uploading a zip, made with `git archive --format=zip <commit>`). Secrets BOT_PUBLISH_SECRET, GEMINI_API_KEY,
+  IG_ACCESS_TOKEN and variable STUDIO_ENABLED=true are set. Checked in Chrome: /admin/studio opens Studio with no
+  password, Gemini, Site and Instagram OK, 150 news cards load.
+- After changing a secret, cancel the running run (it keeps the old values) or wait for the next one.
+- Watch: the Instagram state says `problem: new_token` (refresh gives a different token). On Actions, Studio cannot
+  save a new token in the secret, so in about 50 days the Instagram pill may turn red: then put a fresh token in the
+  `IG_ACCESS_TOKEN` secret of saispress-studio.
+- Not tested yet: from a phone, a real upscale or reel on the runner, and the handover between two runs.
 - Add features only when the user asks. The app must stay simple.
 
 ## Rules
