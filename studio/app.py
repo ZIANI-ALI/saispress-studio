@@ -45,7 +45,6 @@ import montage  # noqa: E402  (vendor/montage_bot/montage.py)
 from . import covermaker  # noqa: E402
 from . import social  # noqa: E402
 from . import upscale as up  # noqa: E402
-from . import viral  # noqa: E402
 
 
 # ───────────────────────── config (.env) ─────────────────────────
@@ -859,72 +858,6 @@ def api_cover_render(id: str = Form(...), title: str = Form(""), category: str =
 @app.get("/api/cover/logo")
 def api_cover_logo():
     return FileResponse(ROOT / "vendor" / "news_bot" / "assets" / "logo.png", media_type="image/png")
-
-
-# -- 6. Viral: new news for a video reel, then the full plan of the reel --
-
-VIRAL = DATA / "_viral"
-VIRAL.mkdir(exist_ok=True)
-VIRAL_ID = re.compile(r"[0-9a-f]{16}")
-
-
-def viral_list() -> dict:
-    try:
-        return json.loads((VIRAL / "list.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-
-
-@app.get("/api/viral")
-def api_viral():
-    d = viral_list()
-    for i in d.get("ideas") or []:
-        f = VIRAL / f"plan_{i['id']}.json"
-        i["has_plan"] = f.exists() and f'"v": {viral.PLAN_VERSION}' in f.read_text(encoding="utf-8")
-    return d
-
-
-@app.post("/api/viral/refresh")
-def api_viral_refresh():
-    if not GEMINI_KEY:
-        raise HTTPException(400, "GEMINI_API_KEY ma kaynch f .env")
-    jid, _ = new_job("viral")
-
-    def work():
-        update(jid, progress=0.1, message="Kanjbed l akhbar…")
-        items = viral.news()
-        update(jid, progress=0.45, message="Gemini kaykhtar l akhbar…")
-        ideas = viral.pick(GEMINI_KEY, GEMINI_MODELS, items)
-        d = {"at": time.time(), "count": len(items), "ideas": ideas}
-        (VIRAL / "list.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-        return d
-    run_job(NET_POOL, jid, work)
-    return {"job": jid}
-
-
-@app.post("/api/viral/plan")
-def api_viral_plan(id: str = Form(...), fresh: bool = Form(False)):
-    if not VIRAL_ID.fullmatch(id):
-        raise HTTPException(404, "ma kaynch")
-    path = VIRAL / f"plan_{id}.json"
-    if path.exists() and not fresh:
-        plan = json.loads(path.read_text(encoding="utf-8"))
-        if plan.get("v") == viral.PLAN_VERSION:
-            return {"plan": plan}
-    idea = next((i for i in viral_list().get("ideas") or [] if i["id"] == id), None)
-    if not idea:
-        raise HTTPException(404, "Had l khbar ma b9ach f lista: jdded")
-    if not GEMINI_KEY:
-        raise HTTPException(400, "GEMINI_API_KEY ma kaynch f .env")
-    jid, _ = new_job("viral_plan")
-
-    def work():
-        update(jid, progress=0.2, message="Gemini kaykteb l plan dyal reel…")
-        plan = viral.plan(GEMINI_KEY, GEMINI_MODELS, idea)
-        path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
-        return {"plan": plan}
-    run_job(NET_POOL, jid, work)
-    return {"job": jid}
 
 
 def main():

@@ -29,7 +29,7 @@ No PC needed. The team opens **https://saispress.com/studio** and types the Stud
   says so and reloads by itself. An open Studio tab then says to reopen it from the site (the link changes).
 - Every minute the worker sends its link to `https://saispress.com/api/studio` (Bearer `BOT_PUBLISH_SECRET`). The site
   page signs a 2-minute, one-use token with a key made from the same secret; Studio checks it at `/sso`.
-- Kept between runs (Actions cache): `_published.json`, `_ig.json`, `_viral/`. Job files (photos, videos) are not.
+- Kept between runs (Actions cache): `_published.json`, `_ig.json`. Job files (photos, videos) are not.
 - Setup, once, in the GitHub repo of Studio (must be public for free minutes; secrets stay private):
   - Secrets: `STUDIO_PASSWORD` (8+ characters), `BOT_PUBLISH_SECRET` (same as hPanel), `GEMINI_API_KEY`, `IG_ACCESS_TOKEN` (optional), `YTDLP_COOKIES` (optional, content of cookies.txt).
   - Variables: `STUDIO_ENABLED` = `true`, `IG_USER_ID` (optional), `GEMINI_MODELS` (optional).
@@ -49,11 +49,6 @@ No PC needed. The team opens **https://saispress.com/studio** and types the Stud
   The Instagram token lasts 60 days: Studio extends it by itself (checked every 6 hours while it runs, extended when
   less than 10 days are left), like the news bot. If it cannot, the Instagram pill at the top turns red: generate a new
   token on developers.facebook.com and replace `IG_ACCESS_TOKEN` in `.env`. Not running for 60 days = token expired.
-- **Viral**: "Jib akhbar jdad" reads the RSS of the news bot's Moroccan sources (`vendor/news_bot/sources.json`) and
-  Google News Maroc (last 30 hours), then Gemini keeps the 8 stories most likely to go viral as a video, each with its hook
-  (screen title in Darija + the line under it). Click a story: Gemini writes the whole reel (studio intro, each part with
-  timing, Darija script, on-screen text, shots, animations, sound, studio setup, caption, and what to check before
-  publishing). Kept in `data/_viral`. Takes about 1 minute for the list and 30 to 60 seconds for a reel.
 - **Upscale**: Real-ESRGAN x2 / x4 on CPU (same model as the news bot). Before/after slider.
 - **Reel**: link (yt-dlp) or file, title and caption from Gemini, montage from `vendor/montage_bot/montage.py`, cover JPEG.
 - **Cover**: your own photo under the news bot's cover design (`vendor/news_bot/cover.py`). Write the title (font and size

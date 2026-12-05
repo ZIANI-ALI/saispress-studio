@@ -1,7 +1,7 @@
 """Run SaisPress Studio on GitHub Actions (see .github/workflows/studio.yml).
 
 One run lasts RUN_MINUTES (about 5 h 40), then the workflow starts the next one, like the news bot:
-1. Puts back the saved state (published articles, Instagram token dates, Viral cache) from STATE_DIR.
+1. Puts back the saved state (published articles, Instagram token dates) from STATE_DIR.
 2. Starts the app on 127.0.0.1 and a Cloudflare quick tunnel (random https link).
 3. Sends the link to the site every minute (POST STUDIO_REGISTER_URL, Bearer BOT_PUBLISH_SECRET).
    saispress.com/admin/studio reads it, checks the admin login and opens Studio with a short token (/sso).
@@ -33,7 +33,7 @@ REGISTER = os.environ.get("STUDIO_REGISTER_URL", "https://saispress.com/api/stud
 RUN_MINUTES = float(os.environ.get("RUN_MINUTES") or 340)
 STATE_DIR = Path(os.environ.get("STATE_DIR") or ROOT / "state")
 # What survives from one run to the next. Job folders (photos, videos) do not.
-STATE_ITEMS = ("_published.json", "_ig.json", "_viral")
+STATE_ITEMS = ("_published.json", "_ig.json")
 
 stop = threading.Event()
 
@@ -61,12 +61,6 @@ def save_state() -> None:
             shutil.copytree(src, STATE_DIR / name, dirs_exist_ok=True)
         elif src.is_file():
             shutil.copy2(src, STATE_DIR / name)
-    # the Viral cache grows with each plan: keep the 200 newest files
-    viral = STATE_DIR / "_viral"
-    if viral.is_dir():
-        files = sorted(viral.glob("*.json"), key=lambda f: f.stat().st_mtime, reverse=True)
-        for f in files[200:]:
-            f.unlink(missing_ok=True)
     log("state saved")
 
 

@@ -189,45 +189,16 @@
   .cvempty svg { width: 44px; height: 44px; display: block; margin: 0 auto 10px; }
   input[type=range] { width: 100%; accent-color: var(--ink); }
 
-  /* ── Viral ── */
-  .vgrid { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: 16px; align-items: start; }
-  .vgrid > * { min-width: 0; }
-  .vlist { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 220px); overflow-y: auto; padding: 2px; }
-  .vitem { display: flex; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; cursor: pointer; transition: .15s; }
-  .vitem:hover { border-color: #d6d0c0; }
-  .vitem.on { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
-  .vscore { flex: 0 0 38px; height: 38px; border-radius: 10px; background: var(--ink); color: var(--yellow); display: grid; place-items: center; font-weight: 800; font-size: 17px; }
-  .vbody { flex: 1; min-width: 0; direction: rtl; text-align: right; }
-  .vhook { font-family: var(--font-ar); font-size: 17px; font-weight: 800; line-height: 1.4; }
-  .vsub { font-family: var(--font-ar); font-size: 14px; color: #4a463c; line-height: 1.5; margin-top: 3px; }
-  .vbody .m { font-size: 12px; color: var(--muted); margin-top: 8px; direction: ltr; text-align: left; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-  .vhero { background: #0B1F4D; color: #fff; border-radius: 12px; padding: 18px; direction: rtl; text-align: right; position: relative; overflow: hidden; }
-  .vhero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 4px; background: #C9A227; }
-  .vhero .h { font-family: var(--font-ar); font-size: 24px; font-weight: 800; line-height: 1.35; }
-  .vhero .s { font-family: var(--font-ar); font-size: 16px; color: #E6C65C; margin-top: 6px; line-height: 1.5; }
-  .vsrc { font-size: 13px; color: var(--muted); margin-top: 10px; }
-  .vsrc a { color: var(--ink); font-weight: 600; }
-  .vfacts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  .vfacts > div { background: #F4F2EC; border-radius: 10px; padding: 8px 12px; font-size: 13px; }
-  .vfacts b { display: block; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
-  .vblock { margin-top: 16px; }
-  .vblock h3 { font-size: 15px; margin: 0 0 8px; }
-  .ar-p { direction: rtl; text-align: right; font-family: var(--font-ar); font-size: 15px; line-height: 1.75; white-space: pre-wrap; }
-  .vpart { border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; overflow: hidden; background: #fff; }
-  .vpart .top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #FBFAF7; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  .vpart .tc { font-weight: 800; font-size: 13px; background: var(--yellow); color: var(--ink); border-radius: 6px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
-  .vpart .nm { font-family: var(--font-ar); font-weight: 700; flex: 1; direction: rtl; text-align: right; min-width: 120px; }
-  .vpart .row2 { padding: 10px 12px; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 12px; border-top: 1px solid #F1EFE8; }
-  .vpart .row2:first-of-type { border-top: 0; }
-  .vpart .lbl { font-size: 12px; font-weight: 700; color: var(--muted); padding-top: 3px; }
-  .vpart .vo { font-size: 17px; font-weight: 600; color: var(--ink); }
-  .vfact { list-style: none; padding: 0; margin: 0; }
-  .vfact li { background: var(--red-soft); color: #7a1f1f; border-radius: 8px; padding: 8px 12px; margin-top: 6px; }
-  .vwait { text-align: center; padding: 30px 10px; color: var(--muted); }
-
   /* ── mobile ── */
+  /* the page never slides sideways (wide rows scroll inside their own box) */
+  html, body { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  img, video, canvas { max-width: 100%; }
+  .msg, .muted, a { overflow-wrap: anywhere; }
+
   @media (max-width: 760px) {
     body { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
+    /* under 16px, iPhone zooms in when a field is touched and the page grows wider than the screen */
+    input, textarea, select { font-size: 16px !important; }
     .hbar { gap: 8px; padding-left: 12px; padding-right: 12px; }
     .logo span, .pills { display: none; }
     nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; border-top: 1px solid #262626; padding-bottom: env(safe-area-inset-bottom); }
@@ -248,12 +219,6 @@
     .covers img { height: 220px; }
     .mstatus { display: flex !important; }
     .cvgrid { grid-template-columns: minmax(0, 1fr); }
-    .vgrid { grid-template-columns: minmax(0, 1fr); }
-    .vlist { max-height: none; overflow: visible; }
-    .vgrid.detail .vlist { display: none; }
-    .vgrid:not(.detail) #vDetail { display: none !important; }
-    .vpart .row2 { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-    .vhero .h { font-size: 21px; }
     .cvprev { order: -1; }
   }
   .mstatus { display: none; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -275,7 +240,6 @@
   </div>
   <nav class="tabs"><div class="in">
     <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><span data-i18n="tab.news"></span></button>
-    <button data-tab="viral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg><span data-i18n="tab.viral"></span></button>
     <button data-tab="up" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span data-i18n="tab.up"></span></button>
     <button data-tab="reel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M2 8h20M8 2l3 6M14 2l3 6"/><path d="M10 12v6l5-3z"/></svg><span data-i18n="tab.reel"></span></button>
     <button data-tab="cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 14h16M8 17.5h8"/><circle cx="15.5" cy="6.5" r="1.5"/></svg><span data-i18n="tab.cover"></span></button>
@@ -367,28 +331,6 @@
         </div>
       </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- ───── Viral ───── -->
-<section id="viral">
-  <div class="head">
-    <div><h1 data-i18n="vi.h"></h1><p id="vMsg" class="muted" data-i18n="vi.sub"></p></div>
-    <button class="btn dark sm" id="vRefresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span data-i18n="vi.refresh"></span></button>
-  </div>
-  <div class="bar hidden" id="vBar"><i></i></div>
-  <div class="msg" id="vJob"></div>
-  <div class="vgrid" id="vGrid">
-    <div id="vList" class="vlist"></div>
-    <div id="vDetail" class="card hidden">
-      <button class="btn ghost sm back" id="vBack">← <span data-i18n="news.back"></span></button>
-      <div class="vhero"><div class="h" id="vHook"></div><div class="s" id="vSub"></div></div>
-      <div class="vsrc" id="vSrc"></div>
-      <div id="vWhy" class="note"></div>
-      <div class="bar hidden" id="vPBar"><i></i></div>
-      <div class="msg" id="vPMsg"></div>
-      <div id="vPlan"></div>
     </div>
   </div>
 </section>
@@ -598,15 +540,6 @@ const T = {
     'cv.empty': 'Clicki hna bach tla3 tswira', 'cv.hint': 'Jerr tswira bach tbeddel l cadrage, o jerr logo l blasa li bghiti.',
     'cv.post': 'Post 4:5', 'cv.story': 'Story 9:16',
     'news.sitepic': 'Tswira li ghatnchr f site', 'news.ownphoto': 'Tswira khra', 'news.ownx': 'Rje3 l tswira dyal bot',
-    'tab.viral': 'Viral', 'vi.h': 'Akhbar l video viral', 'vi.sub': 'Akhbar jdad (30 sa3a lkhrin) li ymkn yweliw reel viral, b l hook dyalhom.',
-    'vi.refresh': 'Jib akhbar jdad', 'vi.none': 'Mazal ma kayn walo. Brek «Jib akhbar jdad» (ta 1 d9i9a).',
-    'vi.at': '{n} akhbar mkhtarin mn {c} · {t}', 'vi.why': '3lach ghaydir buzz:', 'vi.src': 'L khbar l asli',
-    'vi.wait': 'Gemini kaykteb reel kamel (30 l 60 tanya)…', 'vi.replan': '3awed l plan', 'vi.copy': 'Copier script kamel', 'vi.dl': 'Telecharger plan (.txt)',
-    'vi.concept': 'Fikra', 'vi.dur': 'Modda', 'vi.emo': 'Ihsas', 'vi.cover': 'Cover dyal reel', 'vi.parts': 'Reel, partie b partie',
-    'vi.vo': 'Script', 'vi.screen': 'Ktaba f écran', 'vi.vis': 'Taswir', 'vi.anim': 'Animation', 'vi.sound': 'Son',
-    'vi.prod': 'Production', 'vi.studio': 'Studio', 'vi.music': 'Musique', 'vi.color': 'Alwan', 'vi.edit': 'Montage', 'vi.assets': 'Chno khass nwejdo',
-    'vi.caption': 'Caption', 'vi.fact': 'T2ked mn had chi 9bel ma tnchr', 'vi.noart': 'Nass d l article ma tjabch: l plan mbni ghir 3la titre. T2ked mn kolchi.',
-    'vi.srv1': 'Kanjbed l akhbar…', 'vi.srv2': 'Gemini kaykhtar l akhbar…', 'vi.srv3': 'Gemini kaykteb l plan dyal reel…',
     'srv.queue': 'F l queue…', 'srv.run': 'Khddam…', 'srv.done': 'Wajed', 'srv.dl': 'Tanzil dyal l video…', 'srv.gem': 'Gemini kaykteb titre…', 'srv.montage': 'Montage…', 'srv.up': 'Upscale',
   },
   ar: {
@@ -655,15 +588,6 @@ const T = {
     'cv.empty': 'اضغط هنا لرفع صورة', 'cv.hint': 'اسحب الصورة لتغيير التأطير، واسحب الشعار إلى المكان الذي تريده.',
     'cv.post': 'منشور 4:5', 'cv.story': 'ستوري 9:16',
     'news.sitepic': 'الصورة التي ستُنشر في الموقع', 'news.ownphoto': 'صورة أخرى', 'news.ownx': 'الرجوع لصورة البوت',
-    'tab.viral': 'فيرال', 'vi.h': 'أخبار لفيديو فيرال', 'vi.sub': 'أخبار جديدة (آخر 30 ساعة) يمكن أن تصبح ريل فيرال، مع الـhook الخاص بها.',
-    'vi.refresh': 'جلب أخبار جديدة', 'vi.none': 'لا شيء بعد. اضغط «جلب أخبار جديدة» (حتى دقيقة).',
-    'vi.at': '{n} أخبار مختارة من {c} · {t}', 'vi.why': 'لماذا سينتشر:', 'vi.src': 'الخبر الأصلي',
-    'vi.wait': 'Gemini يكتب الريل كاملاً (30 إلى 60 ثانية)…', 'vi.replan': 'إعادة الخطة', 'vi.copy': 'نسخ السكريبت كاملاً', 'vi.dl': 'تحميل الخطة (.txt)',
-    'vi.concept': 'الفكرة', 'vi.dur': 'المدة', 'vi.emo': 'الإحساس', 'vi.cover': 'غلاف الريل', 'vi.parts': 'الريل، جزءاً جزءاً',
-    'vi.vo': 'السكريبت', 'vi.screen': 'النص على الشاشة', 'vi.vis': 'التصوير', 'vi.anim': 'الأنيميشن', 'vi.sound': 'الصوت',
-    'vi.prod': 'الإنتاج', 'vi.studio': 'الأستوديو', 'vi.music': 'الموسيقى', 'vi.color': 'الألوان', 'vi.edit': 'المونتاج', 'vi.assets': 'ما يجب تحضيره',
-    'vi.caption': 'الوصف', 'vi.fact': 'تأكد من هذا قبل النشر', 'vi.noart': 'لم يتم جلب نص المقال: الخطة مبنية على العنوان فقط. تأكد من كل شيء.',
-    'vi.srv1': 'جلب الأخبار…', 'vi.srv2': 'Gemini يختار الأخبار…', 'vi.srv3': 'Gemini يكتب خطة الريل…',
     'srv.queue': 'في الانتظار…', 'srv.run': 'قيد المعالجة…', 'srv.done': 'جاهز', 'srv.dl': 'تحميل الفيديو…', 'srv.gem': 'Gemini يكتب العنوان…', 'srv.montage': 'المونتاج…', 'srv.up': 'تكبير',
   },
   fr: {
@@ -712,15 +636,6 @@ const T = {
     'cv.empty': 'Touchez ici pour ajouter une photo', 'cv.hint': 'Glissez la photo pour la recadrer, et glissez le logo où vous voulez.',
     'cv.post': 'Post 4:5', 'cv.story': 'Story 9:16',
     'news.sitepic': 'Photo publiée sur le site', 'news.ownphoto': 'Autre photo', 'news.ownx': 'Revenir à la photo du bot',
-    'tab.viral': 'Viral', 'vi.h': 'Actus à potentiel viral', 'vi.sub': 'Actus récentes (30 dernières heures) qui peuvent devenir un reel viral, avec leur hook.',
-    'vi.refresh': 'Nouvelles actus', 'vi.none': 'Rien pour le moment. Touchez « Nouvelles actus » (jusqu’à 1 minute).',
-    'vi.at': '{n} actus choisies parmi {c} · {t}', 'vi.why': 'Pourquoi ça peut buzzer :', 'vi.src': 'Article d’origine',
-    'vi.wait': 'Gemini écrit le reel complet (30 à 60 secondes)…', 'vi.replan': 'Refaire le plan', 'vi.copy': 'Copier tout le script', 'vi.dl': 'Télécharger le plan (.txt)',
-    'vi.concept': 'Idée', 'vi.dur': 'Durée', 'vi.emo': 'Émotion', 'vi.cover': 'Cover du reel', 'vi.parts': 'Le reel, partie par partie',
-    'vi.vo': 'Script', 'vi.screen': 'Texte à l’écran', 'vi.vis': 'Images', 'vi.anim': 'Animation', 'vi.sound': 'Son',
-    'vi.prod': 'Production', 'vi.studio': 'Studio', 'vi.music': 'Musique', 'vi.color': 'Couleurs', 'vi.edit': 'Montage', 'vi.assets': 'À préparer',
-    'vi.caption': 'Légende', 'vi.fact': 'À vérifier avant de publier', 'vi.noart': 'Texte de l’article non récupéré : le plan repose sur le titre seul. Vérifiez tout.',
-    'vi.srv1': 'Récupération des actus…', 'vi.srv2': 'Gemini choisit les actus…', 'vi.srv3': 'Gemini écrit le plan du reel…',
     'srv.queue': 'En file d’attente…', 'srv.run': 'En cours…', 'srv.done': 'Terminé', 'srv.dl': 'Téléchargement de la vidéo…', 'srv.gem': 'Gemini écrit le titre…', 'srv.montage': 'Montage…', 'srv.up': 'Upscale',
   },
 };
@@ -728,7 +643,7 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 let LANG = T[store.get('lang')] ? store.get('lang') : 'dr';
 const t = (k, vars) => { let s = (T[LANG][k] ?? T.dr[k] ?? k); if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b); return s; };
 // Server job messages are in Darija: show them in the chosen language.
-const SRV = { 'Kanjbed l akhbar…': 'vi.srv1', 'Gemini kaykhtar l akhbar…': 'vi.srv2', 'Gemini kaykteb l plan dyal reel…': 'vi.srv3', 'F l queue…': 'srv.queue', 'Khddam…': 'srv.run', 'Wajed': 'srv.done', 'Tanzil dyal l video…': 'srv.dl', 'Gemini kaykteb titre…': 'srv.gem', 'Montage…': 'srv.montage' };
+const SRV = { 'F l queue…': 'srv.queue', 'Khddam…': 'srv.run', 'Wajed': 'srv.done', 'Tanzil dyal l video…': 'srv.dl', 'Gemini kaykteb titre…': 'srv.gem', 'Montage…': 'srv.montage' };
 const srv = (m) => !m ? '' : SRV[m] ? t(SRV[m]) : m.startsWith('Upscale ') ? t('srv.up') + m.slice(7) : m;
 
 function applyLang(l) {
@@ -740,7 +655,6 @@ function applyLang(l) {
   if (upPicked) $('upDropT').textContent = upPicked.name;
   renderStatus();
   if (NEWS.length) { renderList(); if (cur) openCard(cur.id, true); } else if (newsState) newsMsg();
-  if (VI) { viList(); if (viCur && viPlans[viCur.id]) viRender(viCur, viPlans[viCur.id]); }
 }
 
 // ───────── helpers ─────────
@@ -750,8 +664,7 @@ let CFG = null, upJob = null, srcRes = null, upPicked = null, newsState = null;
 function showTab(name) {
   document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === name));
   document.querySelectorAll('main section').forEach(x => x.classList.toggle('on', x.id === name));
-  $('main').classList.toggle('wide', name === 'news' || name === 'viral');
-  if (name === 'viral' && !VI) viLoad();
+  $('main').classList.toggle('wide', name === 'news');
   store.set('tab', name);
   window.scrollTo({ top: 0 });
 }
@@ -1108,122 +1021,6 @@ $('nSiteGo').onclick = async () => {
   } catch (e) { msg($('nSiteMsg'), e.message, 'err'); }
   $('nSiteGo').disabled = false;
 };
-
-// ───────── Viral ─────────
-let VI = null, viCur = null;
-const viPlans = {};
-async function viLoad() {
-  try { VI = await api('/api/viral'); } catch (e) { VI = {}; msg($('vJob'), e.message, 'err'); }
-  viList();
-}
-function viList() {
-  const box = $('vList'); box.innerHTML = '';
-  const ideas = (VI && VI.ideas) || [];
-  $('vMsg').textContent = ideas.length ? t('vi.at', { n: ideas.length, c: VI.count || '', t: hhmm(VI.at) }) : t('vi.sub');
-  if (!ideas.length) { box.append(el('div', 'empty', t('vi.none'))); return; }
-  for (const d of ideas) {
-    const it = el('div', 'vitem' + (viCur && viCur.id === d.id ? ' on' : ''));
-    const b = el('div', 'vbody');
-    b.append(el('div', 'vhook', d.hook), el('div', 'vsub', d.sub));
-    const m = el('div', 'm');
-    if (d.angle) m.append(el('span', 'badge y', d.angle));
-    if (d.has_plan || viPlans[d.id]) m.append(el('span', 'badge', '✓ reel'));
-    m.append(document.createTextNode(`${d.source} · ${hhmm(d.ts)}`));
-    b.append(m); it.append(el('div', 'vscore', String(d.score)), b);
-    it.onclick = () => viOpen(d.id);
-    box.append(it);
-  }
-}
-$('vRefresh').onclick = async () => {
-  $('vRefresh').disabled = true;
-  try {
-    const { job } = await post('/api/viral/refresh', new FormData());
-    VI = await poll(job, $('vBar'), $('vJob'));
-    msg($('vJob'), ''); $('vBar').classList.add('hidden');
-    viCur = null; $('vGrid').classList.remove('detail'); $('vDetail').classList.add('hidden');
-    viList();
-  } catch (e) { msg($('vJob'), e.message, 'err'); }
-  $('vRefresh').disabled = false;
-};
-$('vBack').onclick = () => { $('vGrid').classList.remove('detail'); window.scrollTo({ top: 0 }); };
-async function viOpen(id, fresh) {
-  const d = ((VI && VI.ideas) || []).find(x => x.id === id); if (!d) return;
-  viCur = d; viList();
-  $('vGrid').classList.add('detail'); $('vDetail').classList.remove('hidden');
-  if (matchMedia('(max-width: 760px)').matches) window.scrollTo({ top: 0 });
-  $('vHook').textContent = d.hook; $('vSub').textContent = d.sub;
-  const src = $('vSrc'); src.innerHTML = '';
-  const a = el('a', '', `${t('vi.src')} ↗`); a.href = d.link; a.target = '_blank'; a.rel = 'noopener';
-  src.append(document.createTextNode(`${d.source} · ${hhmm(d.ts)} · ${d.title}  `), a);
-  $('vWhy').textContent = `${t('vi.why')} ${d.why}`;
-  msg($('vPMsg'), ''); $('vPBar').classList.add('hidden');
-  if (viPlans[id] && !fresh) return viRender(d, viPlans[id]);
-  $('vPlan').innerHTML = ''; $('vPlan').append(el('div', 'vwait', t('vi.wait')));
-  try {
-    const fd = new FormData(); fd.append('id', id); fd.append('fresh', !!fresh);
-    let r = await post('/api/viral/plan', fd);
-    if (r.job) r = await poll(r.job, $('vPBar'), $('vPMsg'));
-    viPlans[id] = r.plan; d.has_plan = true;
-    if (viCur !== d) return;
-    msg($('vPMsg'), ''); $('vPBar').classList.add('hidden');
-    viRender(d, r.plan); viList();
-  } catch (e) { if (viCur === d) { $('vPlan').innerHTML = ''; msg($('vPMsg'), e.message, 'err'); } }
-}
-const KIND = { studio: '🎙 Studio', broll: '🎞 B-roll', motion: '✨ Motion', mix: '🎬 Mix' };
-function viText(d, p) {
-  const L = [`${p.hook || d.hook}`, `${p.sub || d.sub}`, '', `${t('vi.concept')}: ${p.concept}`, `${t('vi.dur')}: ${p.duration}s · ${t('vi.emo')}: ${p.emotion}`,
-    `${t('vi.cover')}: ${p.cover.text} — ${p.cover.visual}`, '', `== ${t('vi.parts')} ==`];
-  for (const x of p.parts) L.push('', `[${x.start}-${x.end}s] ${x.name} (${x.kind})`, `${t('vi.vo')}: ${x.voiceover}`, `${t('vi.screen')}: ${x.on_screen}`,
-    `${t('vi.vis')}: ${x.visuals}`, `${t('vi.anim')}: ${x.animation}`, `${t('vi.sound')}: ${x.sound}`);
-  const pr = p.production;
-  L.push('', `== ${t('vi.prod')} ==`, `${t('vi.studio')}: ${pr.studio}`, `${t('vi.music')}: ${pr.music}`, `${t('vi.color')}: ${pr.color}`,
-    `${t('vi.edit')}: ${pr.editing}`, `${t('vi.assets')}:`, ...pr.assets.map(a => '- ' + a),
-    '', `== ${t('vi.caption')} ==`, p.caption, (p.hashtags || []).map(h => h.startsWith('#') ? h : '#' + h).join(' '),
-    '', `== ${t('vi.fact')} ==`, ...(p.fact_check || []).map(f => '- ' + f), '', `${t('vi.src')}: ${d.link}`);
-  return L.join('\n');
-}
-function viRender(d, p) {
-  const box = $('vPlan'); box.innerHTML = '';
-  if (p.hook) $('vHook').textContent = p.hook;
-  if (p.sub) $('vSub').textContent = p.sub;
-  const btns = el('div', 'btns');
-  const cp = el('button', 'btn sm', t('vi.copy'));
-  cp.onclick = async () => { const s = p.parts.map(x => `[${x.start}-${x.end}s] ${x.voiceover}`).join('\n\n');
-    try { await navigator.clipboard.writeText(s); cp.textContent = t('f.copied'); setTimeout(() => cp.textContent = t('vi.copy'), 1500); } catch {} };
-  const dl = el('a', 'btn ghost sm', '⬇ ' + t('vi.dl'));
-  dl.href = URL.createObjectURL(new Blob([viText(d, p)], { type: 'text/plain;charset=utf-8' })); dl.download = `saispress-reel-${d.id}.txt`;
-  const re = el('button', 'btn ghost sm', '↻ ' + t('vi.replan')); re.onclick = () => viOpen(d.id, true);
-  btns.append(cp, dl, re); box.append(btns);
-  if (!p.has_article) box.append(Object.assign(el('div', 'msg err', t('vi.noart'))));
-  const facts = el('div', 'vfacts');
-  for (const [k, v] of [['vi.dur', `${p.duration}s`], ['vi.emo', p.emotion], ['vi.concept', p.concept]]) {
-    const f = el('div'); f.append(el('b', '', t(k)), el('span', k === 'vi.dur' ? '' : 'ar-p', v)); facts.append(f);
-  }
-  box.append(facts);
-  const block = (k, ...kids) => { const b = el('div', 'vblock'); b.append(el('h3', '', t(k)), ...kids); box.append(b); return b; };
-  block('vi.cover', el('div', 'ar-p', `«${p.cover.text}»\n${p.cover.visual}`));
-  const parts = block('vi.parts');
-  for (const x of p.parts) {
-    const c = el('div', 'vpart'), top = el('div', 'top');
-    top.append(el('span', 'tc', `${x.start}–${x.end}s`), el('span', 'badge', KIND[x.kind] || x.kind), el('span', 'nm', x.name));
-    c.append(top);
-    for (const [k, v, cls] of [['vi.vo', x.voiceover, 'vo'], ['vi.screen', x.on_screen], ['vi.vis', x.visuals], ['vi.anim', x.animation], ['vi.sound', x.sound]]) {
-      if (!v) continue;
-      const r = el('div', 'row2'); r.append(el('div', 'lbl', t(k)), el('div', 'ar-p ' + (cls || ''), v)); c.append(r);
-    }
-    parts.append(c);
-  }
-  const pr = p.production, prod = el('div', 'vpart');
-  for (const [k, v] of [['vi.studio', pr.studio], ['vi.music', pr.music], ['vi.color', pr.color], ['vi.edit', pr.editing], ['vi.assets', (pr.assets || []).map(a => '• ' + a).join('\n')]]) {
-    const r = el('div', 'row2'); r.append(el('div', 'lbl', t(k)), el('div', 'ar-p', v)); prod.append(r);
-  }
-  block('vi.prod', prod);
-  const cap = el('textarea', 'ar'); cap.id = 'vCap'; cap.value = `${p.caption}\n\n${(p.hashtags || []).map(h => h.startsWith('#') ? h : '#' + h).join(' ')}`;
-  const cb = el('button', 'btn ghost sm', t('f.copy')); cb.style.marginTop = '8px';
-  cb.onclick = async () => { try { await navigator.clipboard.writeText(cap.value); cb.textContent = t('f.copied'); setTimeout(() => cb.textContent = t('f.copy'), 1500); } catch {} };
-  block('vi.caption', cap, cb);
-  if ((p.fact_check || []).length) { const ul = el('ul', 'vfact ar-p'); for (const f of p.fact_check) ul.append(el('li', '', f)); block('vi.fact', ul); }
-}
 
 // ───────── Cover ─────────
 const CV = { id: null, fx: .5, fy: .5, zoom: 1, logo: null, logos: null, lsize: [106, 70], slack: [0, 0], seq: 0, url: null, moved: false };

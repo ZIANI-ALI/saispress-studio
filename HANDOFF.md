@@ -13,20 +13,8 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
   - Instagram: publishes the cover with the Graph API (`IG_ACCESS_TOKEN`; the user ID is found by itself), then gives the 9:16 story and the sticker link.
   - Site: shows the 16:9 photo that will be published, with a "Tswira khra" button to send another photo. It publishes the article, then gives the Facebook post with the short link.
   - What was published is kept in `data/_published.json`.
-- **Viral** (new, 2026-12-01): `studio/viral.py`.
-  - `news()` reads RSS (no feedparser, plain ElementTree) from the enabled Moroccan sources and Google News MA, last 30 hours.
-  - `pick()`: Gemini keeps the 8 best stories, each with a Darija hook, the line under it, why it can go viral, and an angle.
-  - `plan()`: fetches the article text when the site allows it, then Gemini writes the full reel plan (JSON schema `PLAN_SCHEMA`).
-  - API: `GET /api/viral`, `POST /api/viral/refresh` (job), `POST /api/viral/plan` (id, fresh; returns the cached plan or a job).
-  - Cache: `data/_viral/list.json` and `plan_<id>.json`.
-  - Tested with the real Gemini: 30 to 65 s for the list, about 30 s for a plan.
-  - Everything the audience sees is in Moroccan Darija (the user insists: the whole program is in Darija, for a
-    Moroccan audience): hook, line under it, script, on-screen text, cover, caption. The `DARIJA` block in `viral.py`
-    (words to use, banned Fusha words, before/after examples) is added to both prompts. Only the technical fields
-    (visuals, animation, sound, production) may be in simple Arabic.
-  - `PLAN_VERSION` (now 2) is stored in each plan: a cached plan with an older version is written again when opened.
-  - Still a bit of Fusha in some lines under the hook (for example «على موعد»). If the user wants more, tighten the
-    `DARIJA` block or add a second Gemini pass that rewrites the texts in Darija.
+- **Viral**: removed on 2026-12-05 at the user's request (not useful). Code is in git history before that date
+  (`studio/viral.py`, commit 9763955).
 - **Upscale**: Real-ESRGAN x2 or x4.
 - **Reel**: link or file, then the montage from `vendor/montage_bot`.
 - **Cover** (new): the user's photo under the news bot cover design (`studio/covermaker.py`, which uses `vendor/news_bot/cover.py`).
@@ -38,7 +26,6 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
 - **Site**: free article, plus the Facebook post after publishing.
 
 ## Done in the last sessions
-- New Viral tab (news for viral video reels, full reel plan), then everything in Darija.
 - "Rkn" is now "Catégorie" (Arabic: التصنيف).
 - Akhbar → Site shows the photo, and you can send your own (the `photo` field in `/api/news/draft`).
 - New Cover tab.
@@ -48,7 +35,6 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
 ## Not tested yet
 - Publishing a real article from Akhbar → Site with your own photo.
 - A real Instagram publish from Studio, and a real token refresh.
-- The Viral tab through `start-online.bat` on a phone (it was tested on the test server, desktop and mobile size).
 
 ## Hosting on saispress.com (built 2026-12-03)
 User chose: the whole Python Studio runs on GitHub Actions (no rewrite in Next.js). Details in README ("24/7 on GitHub Actions").
@@ -72,6 +58,8 @@ User chose: the whole Python Studio runs on GitHub Actions (no rewrite in Next.j
 - Watch: the Instagram state says `problem: new_token` (refresh gives a different token). On Actions, Studio cannot
   save a new token in the secret, so in about 50 days the Instagram pill may turn red: then put a fresh token in the
   `IG_ACCESS_TOKEN` secret of saispress-studio.
+- Phone layout (2026-12-05): the page no longer slides sideways: fields are 16px on phones (iPhone zoomed in on
+  smaller ones) and `overflow-x: clip` on html/body. Checked at 375px on every tab, not yet on a real phone.
 - Not tested yet: from a phone, a real upscale or reel on the runner, and the handover between two runs.
 - Add features only when the user asks. The app must stay simple.
 
