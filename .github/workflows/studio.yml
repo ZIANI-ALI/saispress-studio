@@ -1,7 +1,8 @@
 name: Studio
 
 # SaisPress Studio 24/7 on GitHub Actions. Each run lasts about 5 h 30, then starts the next one.
-# The team opens it from https://saispress.com/admin/studio (admin login of the site, no other password).
+# The team opens it from https://saispress.com/studio with the Studio password (secret STUDIO_PASSWORD).
+# Site admins can also use https://saispress.com/admin/studio (no password).
 # Start: Variables > STUDIO_ENABLED = true, then Actions > Studio > Run workflow once.
 # Stop: STUDIO_ENABLED = false (the running run ends at its time, or cancel it).
 
@@ -62,6 +63,7 @@ jobs:
           STUDIO_REGISTER_URL: ${{ vars.STUDIO_REGISTER_URL || 'https://saispress.com/api/studio' }}
           SITE_PUBLISH_URL: ${{ vars.SITE_PUBLISH_URL || 'https://saispress.com/api/bot/publish' }}
           BOT_PUBLISH_SECRET: ${{ secrets.BOT_PUBLISH_SECRET }}
+          STUDIO_PASSWORD: ${{ secrets.STUDIO_PASSWORD }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
