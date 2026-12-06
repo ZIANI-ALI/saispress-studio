@@ -28,6 +28,11 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
     the audio inline writes title/body/category/unclear/image_query, then free photo search), `POST /api/article/photos`
     (q), `GET /api/article/thumb/{id}` (thumbs through Studio: Openverse refuses browsers), `photo_id` in
     `/api/site/draft` (downloads the photo, adds «الصورة: credit»). Only photos listed by Studio can be downloaded.
+  - Verify before publishing (2026-12-06, user's request, Site tab only): `POST /api/site/verify` (job) runs
+    `article.rewrite` (REWRITE_PROMPT = the news bot's article rules) and `article.check_photo` (Gemini vision + EXIF;
+    when in doubt "copyright"). The user's photo is saved in the verify job (`result.path`), and publishing sends
+    `image_job=<verify job>` or `photo_id`. The voice job no longer searches photos. Tested with the real Gemini:
+    media names and "اقرأ أيضا" removed, quote kept; an AFP watermark is flagged; a plain street photo passes.
   - Tested with a French TTS voice note and the real Gemini: faithful article. Openverse photos are generic (Flickr
     1024 px); a Pexels key would give better ones. Not tested: recording on a real phone (iPhone records mp4).
 

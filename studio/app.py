@@ -533,9 +533,49 @@ async def api_article_audio(audio: UploadFile = File(...), note: str = Form(""))
         update(jid, message="Kanwjjed sswt…", progress=0.1)
         mp3 = article.to_mp3(src)
         update(jid, message="Gemini kaysm3 o kaykteb l maqal…", progress=0.3)
-        art = article.write(GEMINI_KEY, GEMINI_MODELS, mp3, note)
-        update(jid, message="Kanqelleb 3la tswira…", progress=0.8)
-        art["photos"] = photo_list(art["queries"])
+        return article.write(GEMINI_KEY, GEMINI_MODELS, mp3, note)
+    run_job(NET_POOL, jid, work)
+    return {"job": jid}
+
+
+@app.post("/api/site/verify")
+async def api_site_verify(title: str = Form(...), body: str = Form(...), image: UploadFile | None = File(None),
+                          image_job: str = Form(""), photo_id: str = Form("")):
+    """Before "Nchr": the article rewritten with the news bot's rules, and the photo checked for copyright.
+    A photo of the user's is kept in this job (result "path"), so publishing sends image_job = this job."""
+    if not GEMINI_KEY:
+        raise HTTPException(400, "GEMINI_API_KEY ma kaynch f .env")
+    if len(title.strip()) < 5 or len(body.strip()) < 40:
+        raise HTTPException(400, "Kteb l 3onwan o n-nass 9bel")
+    jid, folder = new_job("verify")
+    src = None
+    if image is not None and image.filename:
+        src = await save_upload(image, folder, "upload")
+    elif image_job:
+        res = (JOBS.get(image_job) or {}).get("result") or {}
+        if not res.get("path"):
+            raise HTTPException(400, "Sora dyal upscale ma kaynach")
+        src = Path(res["path"])
+
+    def work():
+        update(jid, message="Kan3awed nkteb l maqal…", progress=0.15)
+        art = article.rewrite(GEMINI_KEY, GEMINI_MODELS, title, body)
+        photo = {"verdict": "none", "reason": ""}
+        if photo_id and photo_id in PHOTOS:
+            photo = {"verdict": "free", "reason": "bank", "credit": PHOTOS[photo_id]["credit"]}
+        elif src is not None:
+            update(jid, message="Kanchouf tswira (copyright)…", progress=0.6)
+            raw = Image.open(src)
+            exif = article.exif_info(raw)
+            img = ImageOps.exif_transpose(raw).convert("RGB")
+            photo = article.check_photo(GEMINI_KEY, GEMINI_MODELS, img, exif)
+            dst = folder / "checked.jpg"
+            img.save(dst, "JPEG", quality=95)
+            art["path"] = str(dst)
+        art["photo"] = photo
+        if photo["verdict"] != "free":
+            update(jid, message="Kanqelleb 3la tsawer 7orra…", progress=0.85)
+            art["photos"] = photo_list(art["queries"] or ["Morocco city street"])
         return art
     run_job(NET_POOL, jid, work)
     return {"job": jid}

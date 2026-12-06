@@ -507,11 +507,23 @@
     <label class="f" data-i18n="site.img"></label>
     <div id="sImgFromUp" class="msg ok hidden"></div>
     <input type="file" id="sImg" accept="image/*" class="plain">
-    <div class="muted" data-i18n="ar.free" style="margin-top:12px"></div>
-    <div class="phsearch"><input type="text" id="aQ" dir="ltr" placeholder="Fes medina Morocco"><button class="btn ghost sm" id="aMore" type="button" data-i18n="ar.search"></button></div>
-    <div class="phgrid" id="sPhotos"></div>
-    <div class="opts"><label class="chip"><input type="checkbox" id="sDraft"><span class="tick"></span><span data-i18n="f.draft"></span></label></div>
-    <button class="btn" id="sGo" data-i18n="f.publish"></button>
+    <button class="btn dark" id="sCheck" type="button" data-i18n="ver.go"></button>
+    <div class="bar hidden" id="sVBar"><i></i></div>
+    <div class="msg" id="sVMsg"></div>
+    <div id="sVer" class="hidden">
+      <div class="msg ok" data-i18n="ver.text"></div>
+      <div class="msg" id="sVPhoto"></div>
+      <div id="sFree" class="hidden">
+        <div class="muted" data-i18n="ar.free" style="margin-top:8px"></div>
+        <div class="phsearch"><input type="text" id="aQ" dir="ltr" placeholder="Fes medina Morocco"><button class="btn ghost sm" id="aMore" type="button" data-i18n="ar.search"></button></div>
+        <div class="phgrid" id="sPhotos"></div>
+        <button class="btn ghost sm hidden" id="sOwn" type="button" data-i18n="ver.own"></button>
+      </div>
+    </div>
+    <div id="sPub" class="hidden">
+      <div class="opts"><label class="chip"><input type="checkbox" id="sDraft"><span class="tick"></span><span data-i18n="f.draft"></span></label></div>
+      <button class="btn" id="sGo" data-i18n="f.publish"></button>
+    </div>
     <div class="msg" id="sMsg"></div>
     <div class="result hidden" id="sFbRes">
       <div class="rhead"><span class="okdot">✓</span><div><b data-i18n="site.posted"></b><div id="sLink" class="muted"></div></div></div>
@@ -558,6 +570,11 @@ const T = {
     'ar.done': 'L maqal tkteb ta7t. Raje3 l 3onwan o n-nass 9bel ma tnchr.', 'ar.unclear': 'Ma tsm3ouch mzyan, raje3hom:',
     'ar.nomic': 'Ma 9dertch nfte7 l micro. Sm7 l site b l micro f navigateur, wla sift fichier audio.',
     'ar.free': 'Bla sora dyalk: tswira 7orra (khtar wa7da). Credit kayttzad f akhir l maqal.', 'ar.search': 'Qelleb', 'ar.nophoto': 'Ma l9it ta tswira. Jreb kelmat khrin b l anglais.',
+    'ver.go': 'Verifier 9bel ma tnchr', 'ver.text': '✓ L maqal t3awed tkteb b 9wa3id dyal bot (nefs l ma3loumat, siyagha jdida, bla smiyat dyal sites). Raje3o lfo9.',
+    'ver.free': '✓ Tswira mzyana: {r}', 'ver.bank': '✓ Tswira 7orra mn bank dyal tsawer (credit kayttzad f akhir l maqal).',
+    'ver.copy': '⚠️ Tswira fiha copyright: {r}. Khtar tswira 7orra mn hado:', 'ver.none': 'Ma 3titich tswira. Khtar wa7da mn hado:',
+    'ver.own': 'Tswira dyali, ana li sowwertha', 'ver.ownq': 'Mt2ekked bli nta li sowwerti had tswira (wla 3ndek l7e9 tnchrha)?',
+    'ver.pick': 'Khtar tswira bach ytl3 bouton dyal nchr.',
     'site.h': 'Article jdid', 'site.body': 'Nass (kol fi9ra f satr)', 'site.img': 'Sora',
     'site.note': 'L article kaytnchr direct f saispress.com (b SEO automatique). Raje3 l3onwan, l3arbiya o tswira 9bel ma tbrek.',
     'site.nosecret': 'BOT_PUBLISH_SECRET ma kaynch f .env: had l partie ma ghadich tkhdem.',
@@ -611,6 +628,11 @@ const T = {
     'ar.done': 'كُتب المقال في الأسفل. راجع العنوان والنص قبل النشر.', 'ar.unclear': 'غير واضح في الصوت، راجعه:',
     'ar.nomic': 'تعذر فتح الميكروفون. اسمح للموقع باستعماله في المتصفح، أو أرسل ملفاً صوتياً.',
     'ar.free': 'بدون صورتك: صورة حرة (اختر واحدة). يُضاف مصدرها في آخر المقال.', 'ar.search': 'بحث', 'ar.nophoto': 'لم أجد صورة. جرب كلمات أخرى بالإنجليزية.',
+    'ver.go': 'تحقق قبل النشر', 'ver.text': '✓ أُعيدت كتابة المقال بقواعد البوت (نفس المعلومات، صياغة جديدة، بدون أسماء المواقع). راجعه في الأعلى.',
+    'ver.free': '✓ الصورة سليمة: {r}', 'ver.bank': '✓ صورة حرة من بنك صور (يُضاف مصدرها في آخر المقال).',
+    'ver.copy': '⚠️ الصورة عليها حقوق: {r}. اختر صورة حرة من هذه:', 'ver.none': 'لم تضف صورة. اختر واحدة من هذه:',
+    'ver.own': 'صورتي، أنا من التقطها', 'ver.ownq': 'هل أنت متأكد أنك التقطت هذه الصورة (أو لديك حق نشرها)؟',
+    'ver.pick': 'اختر صورة ليظهر زر النشر.',
     'site.h': 'مقال جديد', 'site.body': 'النص (كل فقرة في سطر)', 'site.img': 'الصورة',
     'site.note': 'يُنشر المقال مباشرة في saispress.com (مع SEO تلقائي). راجع العنوان واللغة والصورة قبل الضغط.',
     'site.nosecret': 'BOT_PUBLISH_SECRET غير موجود في .env: هذا القسم لن يعمل.',
@@ -664,6 +686,11 @@ const T = {
     'ar.done': 'L’article est écrit plus bas. Relisez le titre et le texte avant de publier.', 'ar.unclear': 'Pas clair dans l’audio, à vérifier :',
     'ar.nomic': 'Micro inaccessible. Autorisez le micro dans le navigateur, ou envoyez un fichier audio.',
     'ar.free': 'Sans votre photo : photo libre (choisissez-en une). Le crédit est ajouté à la fin de l’article.', 'ar.search': 'Chercher', 'ar.nophoto': 'Aucune photo. Essayez d’autres mots en anglais.',
+    'ver.go': 'Vérifier avant de publier', 'ver.text': '✓ Article réécrit avec les règles du bot (mêmes faits, nouvelle formulation, sans noms de médias). Relisez-le plus haut.',
+    'ver.free': '✓ Photo correcte : {r}', 'ver.bank': '✓ Photo libre d’une banque d’images (crédit ajouté à la fin de l’article).',
+    'ver.copy': '⚠️ Photo sous copyright : {r}. Choisissez une photo libre :', 'ver.none': 'Pas de photo. Choisissez-en une :',
+    'ver.own': 'C’est ma photo, je l’ai prise', 'ver.ownq': 'Vous êtes sûr d’avoir pris cette photo (ou d’avoir le droit de la publier) ?',
+    'ver.pick': 'Choisissez une photo pour afficher le bouton de publication.',
     'site.h': 'Nouvel article', 'site.body': 'Texte (un paragraphe par ligne)', 'site.img': 'Photo',
     'site.note': 'L’article est publié directement sur saispress.com (SEO automatique). Relisez le titre, la langue et la photo avant de valider.',
     'site.nosecret': 'BOT_PUBLISH_SECRET absent du .env : cette partie ne fonctionnera pas.',
@@ -820,7 +847,7 @@ $('cmpAfter').onload = () => { const r = cmp.getBoundingClientRect(); setCut(r.l
 window.addEventListener('resize', () => { if (!$('upResult').classList.contains('hidden')) $('cmpBefore').style.height = cmp.getBoundingClientRect().height + 'px'; });
 $('upToSite').onclick = () => {
   $('sImgFromUp').textContent = t('up.fromup', { d: $('upDims').textContent });
-  $('sImgFromUp').classList.remove('hidden'); pickPhoto('');
+  $('sImgFromUp').classList.remove('hidden'); verReset();
   showTab('site');
 };
 
@@ -1215,14 +1242,54 @@ $('aGo').onclick = async () => {
     msg($('aMsg'), t('ar.done'), 'ok');
     if (r.unclear && r.unclear.length) { $('aUnclear').textContent = t('ar.unclear') + ' ' + r.unclear.join('، '); $('aUnclear').classList.remove('hidden'); }
     $('aQ').value = (r.queries || [])[0] || '';
-    showPhotos(r.photos || []);
+    verReset();
   } catch (e) { msg($('aMsg'), e.message, 'err'); }
   $('aBar').classList.add('hidden'); $('aGo').disabled = false;
 };
+// Verification before publishing: the article rewritten with the bot's rules, the photo checked for copyright.
+// The publish button shows only once the photo is fine (own photo judged free, or a free photo picked).
+let ver = null;  // { job, own: bool (user's photo accepted), path: bool }
+function verReset() {
+  ver = null; sPhoto = '';
+  for (const id of ['sVer', 'sPub', 'sFree', 'sOwn']) $(id).classList.add('hidden');
+  msg($('sVMsg'), ''); $('sPhotos').innerHTML = '';
+}
+function verOk(on) { $('sPub').classList.toggle('hidden', !on); if (on) msg($('sVMsg'), ''); }
 function pickPhoto(id) {
   sPhoto = id;
   document.querySelectorAll('#sPhotos .ph').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  if (ver) { ver.own = false; verOk(!!id); }
 }
+$('sCheck').onclick = async () => {
+  const fd = new FormData();
+  fd.append('title', $('sTitle').value); fd.append('body', $('sBody').value);
+  if ($('sImg').files[0]) fd.append('image', $('sImg').files[0]);
+  else if (upJob && !$('sImgFromUp').classList.contains('hidden')) fd.append('image_job', upJob);
+  verReset(); $('sCheck').disabled = true; $('sFbRes').classList.add('hidden'); msg($('sMsg'), '');
+  try {
+    const { job } = await post('/api/site/verify', fd);
+    const r = await poll(job, $('sVBar'), $('sVMsg'));
+    $('sTitle').value = r.title; $('sBody').value = r.body; if (r.category) $('sCat').value = r.category;
+    msg($('sVMsg'), '');
+    ver = { job, own: false, path: !!r.path };
+    $('sVer').classList.remove('hidden');
+    const p = r.photo || {};
+    if (p.verdict === 'free') {
+      ver.own = !!r.path;
+      msg($('sVPhoto'), t('ver.free', { r: p.reason || '' }), 'ok'); verOk(true);
+    } else {
+      msg($('sVPhoto'), p.verdict === 'copyright' ? t('ver.copy', { r: p.reason || '' }) : t('ver.none'), 'err');
+      $('sFree').classList.remove('hidden'); $('sOwn').classList.toggle('hidden', !r.path);
+      $('aQ').value = (r.queries || [])[0] || $('aQ').value;
+      showPhotos(r.photos || []); msg($('sVMsg'), t('ver.pick'));
+    }
+  } catch (e) { msg($('sVMsg'), e.message, 'err'); }
+  $('sVBar').classList.add('hidden'); $('sCheck').disabled = false;
+};
+$('sOwn').onclick = () => {
+  if (!ver || !ver.path || !confirm(t('ver.ownq'))) return;
+  pickPhoto(''); ver.own = true; verOk(true);
+};
 function showPhotos(list) {
   const box = $('sPhotos'); box.innerHTML = ''; sPhoto = '';
   if (!list.length) { box.append(el('div', 'muted', t('ar.nophoto'))); return; }
@@ -1231,7 +1298,6 @@ function showPhotos(list) {
     const im = el('img'); im.src = p.thumb; im.loading = 'lazy'; im.alt = '';
     b.append(im, el('span', '', p.credit)); b.onclick = () => pickPhoto(p.id); box.append(b);
   }
-  if (!$('sImg').files[0] && $('sImgFromUp').classList.contains('hidden')) pickPhoto(list[0].id);  // auto pick, the user can change
 }
 $('aMore').onclick = async () => {
   const q = $('aQ').value.trim(); if (!q) return;
@@ -1240,15 +1306,16 @@ $('aMore').onclick = async () => {
   catch (e) { msg($('sMsg'), e.message, 'err'); }
   $('aMore').disabled = false;
 };
-$('sImg').onchange = () => { if ($('sImg').files[0]) { $('sImgFromUp').classList.add('hidden'); pickPhoto(''); } };
+$('sImg').onchange = () => { if ($('sImg').files[0]) $('sImgFromUp').classList.add('hidden'); verReset(); };
 $('sGo').onclick = async () => {
   if (!$('sDraft').checked && !confirm(`${t('pub.confirm')}\n\n${$('sTitle').value}`)) return;
   const fd = new FormData();
   fd.append('draft', $('sDraft').checked);
   fd.append('title', $('sTitle').value); fd.append('body', $('sBody').value); fd.append('category', $('sCat').value);
-  if ($('sImg').files[0]) fd.append('image', $('sImg').files[0]);
-  else if (upJob && !$('sImgFromUp').classList.contains('hidden')) fd.append('image_job', upJob);
-  else if (sPhoto) fd.append('photo_id', sPhoto);
+  if (!ver) return;
+  if (sPhoto) fd.append('photo_id', sPhoto);
+  else if (ver.own) fd.append('image_job', ver.job);  // the photo kept by the verification
+  else return;
   $('sGo').disabled = true; msg($('sMsg'), t('pub.sending'));
   $('sFbRes').classList.add('hidden');
   try {

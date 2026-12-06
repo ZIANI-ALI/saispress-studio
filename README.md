@@ -59,6 +59,10 @@ No PC needed. The team opens **https://saispress.com/studio** and types the Stud
   (title, text, category), and lists what was not clear. Without a photo of yours, Studio shows free photos
   (Openverse, plus Pexels / Pixabay if the secrets `PEXELS_API_KEY` / `PIXABAY_API_KEY` are set), picks the first one,
   and adds its credit («الصورة: ...») at the end of the article. Always reread before publishing.
+  **Verifier 9bel ma tnchr** (required: the "Nchr f site" button only shows after it): Gemini rewrites the article with the
+  news bot's rules (same facts, new wording, no media names, quotes kept) and looks at the photo. A photo judged under
+  copyright (watermark, media logo, TV screenshot, agency-like photo, EXIF copyright), or no photo, gives a list of free
+  photos to pick from; "Tswira dyali" lets the author keep their own photo after a confirm. Changing the photo resets the check.
   After publishing, Gemini writes the Facebook post for the groups.
 
 ## Notes
