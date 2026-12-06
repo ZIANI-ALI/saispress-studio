@@ -120,11 +120,6 @@
   .note { display: flex; gap: 10px; font-size: 13px; color: #5d584c; background: var(--yellow-soft); border: 1px solid #F5E2A8; padding: 10px 12px; border-radius: 10px; margin-top: 14px; }
   .note::before { content: "!"; flex: 0 0 20px; height: 20px; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-items: center; font-weight: 800; font-size: 12px; }
 
-  .compare { position: relative; overflow: hidden; border-radius: 10px; margin-top: 6px; user-select: none; background: #000; touch-action: pan-y; direction: ltr; }
-  .compare img { display: block; width: 100%; }
-  .compare .top { position: absolute; inset: 0; overflow: hidden; width: 50%; border-right: 2px solid var(--yellow); }
-  .compare .top img { width: auto; height: 100%; max-width: none; }
-  .compare .tag { position: absolute; top: 10px; background: rgba(0,0,0,.65); color: #fff; font-size: 12px; padding: 3px 9px; border-radius: 99px; }
   .muted { color: var(--muted); font-weight: 400; font-size: 13px; }
 
   .preview { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; margin-top: 12px; }
@@ -258,8 +253,7 @@
     </button>
   </div>
   <nav class="tabs"><div class="in">
-    <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><span data-i18n="tab.news"></span></button>
-    <button data-tab="up" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span data-i18n="tab.up"></span></button>
+    <button data-tab="news" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><span data-i18n="tab.news"></span></button>
     <button data-tab="reel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M2 8h20M8 2l3 6M14 2l3 6"/><path d="M10 12v6l5-3z"/></svg><span data-i18n="tab.reel"></span></button>
     <button data-tab="cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 14h16M8 17.5h8"/><circle cx="15.5" cy="6.5" r="1.5"/></svg><span data-i18n="tab.cover"></span></button>
     <button data-tab="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span data-i18n="tab.site"></span></button>
@@ -270,7 +264,7 @@
 <div class="mstatus"><span class="pill" id="mGemini"><i></i>Gemini</span><span class="pill" id="mSite"><i></i>Site</span><span class="pill hidden" id="mIg"><i></i>Instagram</span></div>
 
 <!-- ───── Akhbar ───── -->
-<section id="news">
+<section id="news" class="on">
   <div class="head">
     <div><h1 data-i18n="news.h"></h1><p id="nMsg" class="muted"></p></div>
     <button class="btn dark sm" id="nRefresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span data-i18n="news.refresh"></span></button>
@@ -322,11 +316,12 @@
       <label class="f" data-i18n="news.sitepic" style="margin-top:0"></label>
       <div class="sitepic" id="nSitePicBox"><img id="nSitePic" alt=""></div>
       <div class="btns">
-        <label class="btn ghost sm">📷 <span data-i18n="news.ownphoto"></span><input type="file" id="nOwn" accept="image/*"></label>
+        <label class="btn ghost sm">📷 <span data-i18n="news.ownphoto"></span><input type="file" id="nOwn" accept="image/*,.heic,.heif"></label>
         <button class="btn ghost sm hidden" id="nOwnX" data-i18n="news.ownx"></button>
         <a class="btn ghost sm" id="nDlRaw" download>⬇ <span data-i18n="news.dlraw"></span></a>
-        <button class="btn ghost sm" id="nUpBtn" data-i18n="news.upthis"></button>
+        <button class="btn ghost sm" id="nUpBtn">⬆ <span data-i18n="up.btn"></span></button>
       </div>
+      <div class="bar hidden" id="nUpBar"><i></i></div>
       <div class="msg" id="nUpMsg"></div>
       <label class="f" data-i18n="f.title"></label><input type="text" class="ar" id="nSTitle">
       <label class="f" data-i18n="f.cat"></label><select class="ar" id="nSCat"></select>
@@ -350,39 +345,6 @@
         </div>
       </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- ───── Upscale ───── -->
-<section id="up" class="on">
-  <div class="head"><div><h1 data-i18n="up.h"></h1><p data-i18n="up.sub"></p></div></div>
-  <div class="card">
-    <div class="drop" id="upDrop" role="button" tabindex="0">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-      <b id="upDropT" data-i18n="up.drop"></b><span data-i18n="up.formats"></span>
-    </div>
-    <input type="file" id="upFile" accept="image/*" class="hidden">
-    <div class="opts">
-      <label class="chip"><input type="radio" name="scale" value="2" checked><span class="tick"></span>×2</label>
-      <label class="chip"><input type="radio" name="scale" value="4"><span class="tick"></span>×4</label>
-      <label class="chip"><input type="checkbox" id="upNatural" checked><span class="tick"></span><span data-i18n="up.natural"></span></label>
-    </div>
-    <button class="btn" id="upGo" disabled data-i18n="up.go"></button>
-    <div class="bar hidden" id="upBar"><i></i></div>
-    <div class="msg" id="upMsg"></div>
-    <div class="note" data-i18n="up.note"></div>
-  </div>
-  <div class="card hidden" id="upResult">
-    <h2><span data-i18n="up.compare"></span> <small id="upDims" class="muted"></small></h2>
-    <div class="compare" id="cmp">
-      <img id="cmpAfter" alt="">
-      <div class="top"><img id="cmpBefore" alt=""></div>
-      <span class="tag" style="left:10px" data-i18n="up.before"></span><span class="tag" style="right:10px" data-i18n="up.after"></span>
-    </div>
-    <div class="btns">
-      <a class="btn" id="upDl" download>⬇ <span data-i18n="f.download"></span></a>
-      <button class="btn dark" id="upToSite" data-i18n="up.tosite"></button>
     </div>
   </div>
 </section>
@@ -446,7 +408,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
         <b id="cvDropT" data-i18n="cv.drop"></b><span data-i18n="up.formats"></span>
       </div>
-      <input type="file" id="cvFile" accept="image/*" class="hidden">
+      <input type="file" id="cvFile" accept="image/*,.heic,.heif" class="hidden">
+      <button class="btn ghost sm hidden" id="cvUp" type="button">⬆ <span data-i18n="up.btn"></span></button>
+      <div class="bar hidden" id="cvUpBar"><i></i></div>
+      <div class="msg" id="cvUpMsg"></div>
       <label class="f" data-i18n="f.title"></label>
       <textarea class="ar" id="cvTitle" style="min-height:96px"></textarea>
       <div class="muted" data-i18n="cv.autosize"></div>
@@ -508,8 +473,10 @@
     <label class="f" data-i18n="site.body"></label>
     <textarea class="ar" id="sBody" style="min-height:240px"></textarea>
     <label class="f" data-i18n="site.img"></label>
-    <div id="sImgFromUp" class="msg ok hidden"></div>
-    <input type="file" id="sImg" accept="image/*" class="plain">
+    <input type="file" id="sImg" accept="image/*,.heic,.heif" class="plain">
+    <button class="btn ghost sm hidden" id="sUp" type="button">⬆ <span data-i18n="up.btn"></span></button>
+    <div class="bar hidden" id="sUpBar"><i></i></div>
+    <div class="msg" id="sUpMsg"></div>
     <button class="btn dark" id="sCheck" type="button" data-i18n="ver.go"></button>
     <div class="bar hidden" id="sVBar"><i></i></div>
     <div class="msg" id="sVMsg"></div>
@@ -549,18 +516,14 @@ const T = {
     'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ma ytnchrch daba)', 'f.publish': 'Nchr f site',
     'f.copy': 'Copier', 'f.copied': 'Tcopiya ✓', 'f.download': 'Telecharger',
     'news.h': 'Akhbar dyal bot', 'news.refresh': 'Jdid', 'news.back': 'Rje3 l lista', 'news.dlcover': 'Cover Instagram (4:5)',
-    'news.dlraw': 'Tswira asliya', 'news.upthis': 'Upscale had tswira', 'news.siteh': 'Nchr f site', 'news.body': 'النسخة 1',
+    'news.dlraw': 'Tswira asliya', 'news.siteh': 'Nchr f site', 'news.body': 'النسخة 1',
     'news.crop': 'M9tou3a 16:9', 'news.full': 'Kamla', 'news.useup': 'B sora dyal upscale', 'news.caption': 'Caption Instagram',
     'news.loading': 'Kanjib l akhbar…', 'news.count': '{n} khbar (3 iyam lkhrin) · {t}', 'news.none': 'Mazal ma kayn ta khbar. L bot khasso SITE_CARDS_URL.',
     'news.open': 'Fte7 l khbar', 'news.srcimg': 'Tswira d source (bla cover)', 'news.free': '✅ 7orra', 'news.copyr': '⚠️ copyright',
     'news.freeL': '✅ Tswira 7orra, msmou7 tnchrha.', 'news.copyrL': '⚠️ Tswira 3endha copyright (référence): ma tnchrhach bla idn.',
-    'news.onsite': 'f site', 'news.upDone': 'Wajda: {d} (chouf avant/après f Upscale)', 'news.pick': 'Khtar khbar mn l lista.',
+    'news.onsite': 'f site', 'news.pick': 'Khtar khbar mn l lista.',
     'news.confirmCopy': 'Had tswira 3endha copyright (machi 7orra). Wach 3ndkom l idn tnchrouha?',
-    'up.h': 'Kbber sora', 'up.sub': 'AI upscale (Real-ESRGAN) ×2 wla ×4', 'up.drop': 'Jerr sora hna wla clicki bach tkhtar', 'up.formats': 'JPG, PNG, WebP',
-    'up.natural': 'Tabi3i (wjouh bla «plastique»)', 'up.go': 'Upscale', 'up.compare': 'Avant / Après', 'up.before': 'Avant', 'up.after': 'Après',
-    'up.tosite': 'Sta3melha f article d site', 'up.done': 'Wajda.',
-    'up.note': 'Upscale kayzid l pixels, ma kaybeddelch chno f sora. Walakin chouf l wjouh o l ktaba f «Avant / Après» 9bel ma tnchr.',
-    'up.fromup': 'Sora: mn upscale ({d}). Ila khtariti fichier, ghadi yt3wwed.',
+    'up.formats': 'JPG, PNG, WebP', 'up.btn': 'Upscale ×2', 'up.ok': 'Tswira tkbbrat: {d}',
     'reel.h': 'Reel', 'reel.sub': 'Mn lien wla fichier: titre, montage o cover', 'reel.s1': 'L video', 'reel.link': 'Lien (Instagram, TikTok, X, Facebook, YouTube…)',
     'reel.fetch': 'Jib', 'reel.file': 'Wla fichier mn telephone / PC', 'reel.s2': 'Titre o options', 'reel.title': 'Titre (f l video)',
     'reel.nocat': '— bla catégorie —', 'reel.format': 'Format', 'reel.auto': 'Automatique', 'reel.zoom': 'Zoom (version 9dima)',
@@ -607,18 +570,14 @@ const T = {
     'f.title': 'العنوان', 'f.cat': 'التصنيف', 'f.draft': 'مسودة (لا يُنشر الآن)', 'f.publish': 'انشر في الموقع',
     'f.copy': 'نسخ', 'f.copied': 'تم النسخ ✓', 'f.download': 'تحميل',
     'news.h': 'أخبار البوت', 'news.refresh': 'تحديث', 'news.back': 'رجوع إلى القائمة', 'news.dlcover': 'غلاف إنستغرام (4:5)',
-    'news.dlraw': 'الصورة الأصلية', 'news.upthis': 'تكبير هذه الصورة', 'news.siteh': 'النشر في الموقع', 'news.body': 'النسخة 1',
+    'news.dlraw': 'الصورة الأصلية', 'news.siteh': 'النشر في الموقع', 'news.body': 'النسخة 1',
     'news.crop': 'مقصوصة 16:9', 'news.full': 'كاملة', 'news.useup': 'بالصورة المكبّرة', 'news.caption': 'وصف إنستغرام',
     'news.loading': 'جارٍ جلب الأخبار…', 'news.count': '{n} خبر (آخر 3 أيام) · {t}', 'news.none': 'لا توجد أخبار بعد. البوت يحتاج SITE_CARDS_URL.',
     'news.open': 'فتح الخبر', 'news.srcimg': 'صورة المصدر (بدون غلاف)', 'news.free': '✅ حرة', 'news.copyr': '⚠️ حقوق محفوظة',
     'news.freeL': '✅ صورة حرة، يمكن نشرها.', 'news.copyrL': '⚠️ صورة بحقوق محفوظة (مرجع): لا تُنشر بدون إذن.',
-    'news.onsite': 'في الموقع', 'news.upDone': 'تم: {d} (شاهد قبل/بعد في تكبير الصور)', 'news.pick': 'اختر خبراً من القائمة.',
+    'news.onsite': 'في الموقع', 'news.pick': 'اختر خبراً من القائمة.',
     'news.confirmCopy': 'هذه الصورة محمية بحقوق (ليست حرة). هل لديكم إذن بنشرها؟',
-    'up.h': 'تكبير صورة', 'up.sub': 'تكبير بالذكاء الاصطناعي (Real-ESRGAN) ×2 أو ×4', 'up.drop': 'اسحب صورة هنا أو اضغط للاختيار', 'up.formats': 'JPG, PNG, WebP',
-    'up.natural': 'طبيعي (وجوه بدون مظهر «بلاستيكي»)', 'up.go': 'تكبير', 'up.compare': 'قبل / بعد', 'up.before': 'قبل', 'up.after': 'بعد',
-    'up.tosite': 'استعملها في مقال بالموقع', 'up.done': 'تم.',
-    'up.note': 'التكبير يزيد عدد البكسلات ولا يغيّر محتوى الصورة. لكن راجع الوجوه والكتابة في «قبل / بعد» قبل النشر.',
-    'up.fromup': 'الصورة: من التكبير ({d}). إذا اخترت ملفاً سيعوّضها.',
+    'up.formats': 'JPG, PNG, WebP', 'up.btn': 'تكبير ×2', 'up.ok': 'تم تكبير الصورة: {d}',
     'reel.h': 'ريل', 'reel.sub': 'من رابط أو ملف: عنوان، مونتاج وغلاف', 'reel.s1': 'الفيديو', 'reel.link': 'رابط (إنستغرام، تيك توك، X، فيسبوك، يوتيوب…)',
     'reel.fetch': 'جلب', 'reel.file': 'أو ملف من الهاتف / الحاسوب', 'reel.s2': 'العنوان والخيارات', 'reel.title': 'العنوان (داخل الفيديو)',
     'reel.nocat': '— بدون تصنيف —', 'reel.format': 'الشكل', 'reel.auto': 'تلقائي', 'reel.zoom': 'تكبير (النسخة القديمة)',
@@ -665,18 +624,14 @@ const T = {
     'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ne pas publier maintenant)', 'f.publish': 'Publier sur le site',
     'f.copy': 'Copier', 'f.copied': 'Copié ✓', 'f.download': 'Télécharger',
     'news.h': 'Actus du bot', 'news.refresh': 'Actualiser', 'news.back': 'Retour à la liste', 'news.dlcover': 'Cover Instagram (4:5)',
-    'news.dlraw': 'Photo originale', 'news.upthis': 'Upscale cette photo', 'news.siteh': 'Publier sur le site', 'news.body': 'Version 1 (النسخة 1)',
+    'news.dlraw': 'Photo originale', 'news.siteh': 'Publier sur le site', 'news.body': 'Version 1 (النسخة 1)',
     'news.crop': 'Recadrée 16:9', 'news.full': 'Entière', 'news.useup': 'Avec la photo upscalée', 'news.caption': 'Légende Instagram',
     'news.loading': 'Chargement des actus…', 'news.count': '{n} actus (3 derniers jours) · {t}', 'news.none': 'Aucune actu pour le moment. Le bot a besoin de SITE_CARDS_URL.',
     'news.open': 'Ouvrir l’actu', 'news.srcimg': 'Photo de la source (sans cover)', 'news.free': '✅ Libre', 'news.copyr': '⚠️ copyright',
     'news.freeL': '✅ Photo libre, publication autorisée.', 'news.copyrL': '⚠️ Photo sous copyright (référence) : ne pas publier sans autorisation.',
-    'news.onsite': 'sur le site', 'news.upDone': 'Prête : {d} (voir avant/après dans Upscale)', 'news.pick': 'Choisissez une actu dans la liste.',
+    'news.onsite': 'sur le site', 'news.pick': 'Choisissez une actu dans la liste.',
     'news.confirmCopy': 'Cette photo est sous copyright (pas libre). Avez-vous l’autorisation de la publier ?',
-    'up.h': 'Agrandir une photo', 'up.sub': 'Upscale IA (Real-ESRGAN) ×2 ou ×4', 'up.drop': 'Glissez une photo ici ou touchez pour choisir', 'up.formats': 'JPG, PNG, WebP',
-    'up.natural': 'Naturel (visages sans effet « plastique »)', 'up.go': 'Upscale', 'up.compare': 'Avant / Après', 'up.before': 'Avant', 'up.after': 'Après',
-    'up.tosite': 'Utiliser dans un article', 'up.done': 'Prête.',
-    'up.note': 'L’upscale ajoute des pixels sans changer le contenu. Vérifiez quand même les visages et le texte dans « Avant / Après » avant de publier.',
-    'up.fromup': 'Photo : issue de l’upscale ({d}). Un fichier choisi la remplacera.',
+    'up.formats': 'JPG, PNG, WebP', 'up.btn': 'Upscale ×2', 'up.ok': 'Photo agrandie : {d}',
     'reel.h': 'Reel', 'reel.sub': 'Depuis un lien ou un fichier : titre, montage et cover', 'reel.s1': 'La vidéo', 'reel.link': 'Lien (Instagram, TikTok, X, Facebook, YouTube…)',
     'reel.fetch': 'Récupérer', 'reel.file': 'Ou un fichier du téléphone / PC', 'reel.s2': 'Titre et options', 'reel.title': 'Titre (dans la vidéo)',
     'reel.nocat': '— sans catégorie —', 'reel.format': 'Format', 'reel.auto': 'Automatique', 'reel.zoom': 'Zoom (ancienne version)',
@@ -731,14 +686,13 @@ function applyLang(l) {
   document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
-  if (upPicked) $('upDropT').textContent = upPicked.name;
   renderStatus();
   if (NEWS.length) { renderList(); if (cur) openCard(cur.id, true); } else if (newsState) newsMsg();
 }
 
 // ───────── helpers ─────────
 const $ = (id) => document.getElementById(id);
-let CFG = null, upJob = null, srcRes = null, upPicked = null, newsState = null;
+let CFG = null, srcRes = null, newsState = null;
 
 function showTab(name) {
   document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === name));
@@ -808,51 +762,20 @@ api('/api/config').then(c => {
 }).catch(() => {});
 $('logout').onclick = async () => { await fetch('/logout', { method: 'POST' }); location.href = '/login'; };
 
-// ───────── Upscale ─────────
-const drop = $('upDrop');
-drop.onclick = () => $('upFile').click();
-drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('upFile').click(); } };
-drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
-drop.ondragleave = () => drop.classList.remove('over');
-drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) pickUp(e.dataTransfer.files[0]); };
-$('upFile').onchange = e => e.target.files[0] && pickUp(e.target.files[0]);
-function pickUp(f) { upPicked = f; $('upDropT').textContent = f.name; drop.classList.add('picked'); $('upGo').disabled = false; }
-function showUp(r, job) {
-  upJob = job;
-  $('cmpAfter').src = r.output; $('cmpBefore').src = r.original;
-  $('upDl').href = r.output;
-  $('upDims').textContent = `${r.before.join('×')} → ${r.after.join('×')}`;
-  $('upResult').classList.remove('hidden');
-}
-$('upGo').onclick = async () => {
-  const fd = new FormData();
-  fd.append('file', upPicked);
-  fd.append('scale', document.querySelector('[name=scale]:checked').value);
-  fd.append('natural', $('upNatural').checked);
-  $('upGo').disabled = true; $('upResult').classList.add('hidden');
+// ───────── Upscale ×2 (button next to each photo) ─────────
+// Sends the photo, waits, and gives back the bigger photo as a file.
+async function upscaleFile(f, btn, barEl, msgEl) {
+  const fd = new FormData(); fd.append('file', f); fd.append('scale', 2); fd.append('natural', true);
+  btn.disabled = true;
   try {
     const { job } = await post('/api/upscale', fd);
-    showUp(await poll(job, $('upBar'), $('upMsg')), job);
-    msg($('upMsg'), t('up.done'), 'ok');
-  } catch (e) { msg($('upMsg'), e.message, 'err'); }
-  $('upGo').disabled = false;
-};
-const cmp = $('cmp');
-function setCut(x) {
-  const r = cmp.getBoundingClientRect(), k = Math.min(1, Math.max(0, (x - r.left) / r.width));
-  cmp.querySelector('.top').style.width = (k * 100) + '%';
-  $('cmpBefore').style.height = r.height + 'px';
+    const r = await poll(job, barEl, msgEl);
+    const b = await (await fetch(r.output)).blob();
+    msg(msgEl, t('up.ok', { d: `${r.before.join('×')} → ${r.after.join('×')}` }), 'ok');
+    return new File([b], (f.name || 'sora').replace(/\.[^.]*$/, '') + '_x2.jpg', { type: 'image/jpeg' });
+  } catch (e) { msg(msgEl, e.message, 'err'); return null; }
+  finally { barEl.classList.add('hidden'); btn.disabled = false; }
 }
-cmp.onpointermove = e => setCut(e.clientX);
-cmp.onpointerdown = e => setCut(e.clientX);
-cmp.ontouchmove = e => setCut(e.touches[0].clientX);
-$('cmpAfter').onload = () => { const r = cmp.getBoundingClientRect(); setCut(r.left + r.width / 2); };
-window.addEventListener('resize', () => { if (!$('upResult').classList.contains('hidden')) $('cmpBefore').style.height = cmp.getBoundingClientRect().height + 'px'; });
-$('upToSite').onclick = () => {
-  $('sImgFromUp').textContent = t('up.fromup', { d: $('upDims').textContent });
-  $('sImgFromUp').classList.remove('hidden'); verReset();
-  showTab('site');
-};
 
 // ───────── Reel ─────────
 function showSource(r) {
@@ -862,7 +785,7 @@ function showSource(r) {
   $('rSrc').classList.remove('hidden'); $('rForm').classList.remove('hidden');
   $('rFillWrap').classList.toggle('hidden', !r.fill_choice);
   $('rPlat').value = r.platform || '';
-  $('rPage').value = r.page || '';
+  $('rPage').value = '';  // user's choice (2026-12-06): never filled by itself, empty = no source
   if (r.post) {
     $('rTitle').value = r.post.title; $('rCat').value = r.post.category || '';
     $('rCaption').value = r.post.caption; $('rCaptionWrap').classList.remove('hidden');
@@ -1029,7 +952,7 @@ function renderCovers() {
   $('nDlFbImg').classList.toggle('hidden', !e); if (e) { $('nDlFbImg').href = img(cur, e.cover); $('nDlFbImg').download = `saispress-${cur.id}-facebook.jpg`; }
   $('nIgGo').disabled = !e;
   $('nDlRaw').classList.toggle('hidden', !rawName); if (rawName) { $('nDlRaw').href = img(cur, rawName); $('nDlRaw').download = `saispress-${cur.id}-photo.jpg`; }
-  $('nUpBtn').classList.toggle('hidden', !rawName); $('nUpBtn').dataset.file = rawName || '';
+   $('nUpBtn').dataset.file = rawName || '';
   $('nSiteGo').dataset.file = rawName || '';
   sitePic();
 }
@@ -1040,6 +963,7 @@ function sitePic() {
   if (src && $('nSitePic').getAttribute('src') !== src) $('nSitePic').src = src;
   $('nSitePicBox').classList.toggle('fit', document.querySelector('[name=nfit]:checked').value === '1');
   $('nOwnX').classList.toggle('hidden', !nOwn);
+  $('nUpBtn').classList.toggle('hidden', !src);
   $('nUseUpWrap').classList.toggle('hidden', !nUpJob || !!nOwn);
   $('nSiteGo').disabled = !src;
 }
@@ -1047,6 +971,7 @@ function setOwn(f) {
   if (nOwnUrl) URL.revokeObjectURL(nOwnUrl);
   nOwn = f || null; nOwnUrl = f ? URL.createObjectURL(f) : null;
   if (!f) $('nOwn').value = '';
+  msg($('nUpMsg'), '');
   if (cur) sitePic();
 }
 $('nOwn').onchange = () => setOwn($('nOwn').files[0]);
@@ -1055,17 +980,20 @@ document.querySelectorAll('[name=nfit]').forEach(r => r.onchange = sitePic);
 $('nRefresh').onclick = () => CFG && CFG.site && loadNews();
 setInterval(() => { if ($('news').classList.contains('on') && CFG && CFG.site) loadNews(); }, 120000);
 $('nUpBtn').onclick = async () => {
+  if (nOwn) {
+    const f = await upscaleFile(nOwn, $('nUpBtn'), $('nUpBar'), $('nUpMsg'));
+    if (f) { const done = $('nUpMsg').textContent; setOwn(f); msg($('nUpMsg'), done, 'ok'); }
+    return;
+  }
   const fd = new FormData(); fd.append('cid', cur.id); fd.append('image', $('nUpBtn').dataset.file); fd.append('scale', 2);
   $('nUpBtn').disabled = true;
   try {
     const { job } = await post('/api/news/upscale', fd);
-    const r = await poll(job, $('upBar'), $('nUpMsg'));
+    const r = await poll(job, $('nUpBar'), $('nUpMsg'));
     nUpJob = job; $('nUseUpWrap').classList.remove('hidden');
-    $('nUpMsg').innerHTML = ''; const a = el('a', '', t('news.upDone', { d: `${r.before.join('×')} → ${r.after.join('×')}` })); a.href = '#';
-    a.onclick = ev => { ev.preventDefault(); showUp(r, job); showTab('up'); };
-    $('nUpMsg').append(a); $('nUpMsg').className = 'msg ok';
+    msg($('nUpMsg'), t('up.ok', { d: `${r.before.join('×')} → ${r.after.join('×')}` }), 'ok');
   } catch (e) { msg($('nUpMsg'), e.message, 'err'); }
-  $('nUpBtn').disabled = false;
+  $('nUpBar').classList.add('hidden'); $('nUpBtn').disabled = false;
 };
 $('nIgGo').onclick = async () => {
   const e = (cur.entries || []).find(x => x.n === curK); if (!e) return;
@@ -1142,6 +1070,7 @@ function cvPlaceLogo() {
 function cvDefaultLogo() { if (CV.logos && !CV.moved) { CV.logo = [...CV.logos[cvLayout()]]; cvPlaceLogo(); } }
 async function cvPick(f) {
   if (!f) return;
+  CV.file = f; $('cvUp').classList.remove('hidden');
   const fd = new FormData(); fd.append('image', f);
   msg($('cvMsg'), t('reel.uploading'));
   $('cvDropT').textContent = f.name; $('cvDrop').classList.add('picked');
@@ -1170,8 +1099,10 @@ $('cvZoom').oninput = () => { CV.zoom = +$('cvZoom').value; cvRender(120); };
 $('cvReset').onclick = () => { CV.fx = CV.fy = .5; CV.zoom = 1; $('cvZoom').value = 1; CV.moved = false; cvDefaultLogo(); cvRender(0); };
 // drag the logo (moves at once) or the photo (framing, drawn again on release)
 let cvDrag = null;
+// no photo yet: a tap opens the file picker (on a click: phones refuse it on pointerdown)
+$('cvStage').addEventListener('click', () => { if (!CV.id) $('cvFile').click(); });
 $('cvStage').addEventListener('pointerdown', e => {
-  if (!CV.id) { $('cvFile').click(); return; }
+  if (!CV.id) return;
   e.preventDefault();
   cvDrag = { logo: e.target === $('cvLogo'), x: e.clientX, y: e.clientY, k: 1080 / $('cvStage').clientWidth, fx: CV.fx, fy: CV.fy, l: CV.logo && [...CV.logo] };
   $('cvStage').setPointerCapture(e.pointerId);
@@ -1201,6 +1132,11 @@ async function cvSave(kind, btn) {
   } catch (e) { msg($('cvMsg'), e.message, 'err'); }
   btn.disabled = false;
 }
+$('cvUp').onclick = async () => {
+  if (!CV.file) return;
+  const f = await upscaleFile(CV.file, $('cvUp'), $('cvUpBar'), $('cvUpMsg'));
+  if (f) await cvPick(f);
+};
 $('cvDl').onclick = () => cvSave('post', $('cvDl'));
 $('cvDlStory').onclick = () => cvSave('story', $('cvDlStory'));
 
@@ -1267,7 +1203,6 @@ $('sCheck').onclick = async () => {
   const fd = new FormData();
   fd.append('title', $('sTitle').value); fd.append('body', $('sBody').value);
   if ($('sImg').files[0]) fd.append('image', $('sImg').files[0]);
-  else if (upJob && !$('sImgFromUp').classList.contains('hidden')) fd.append('image_job', upJob);
   verReset(); $('sCheck').disabled = true; $('sFbRes').classList.add('hidden'); msg($('sMsg'), '');
   try {
     const { job } = await post('/api/site/verify', fd);
@@ -1309,7 +1244,13 @@ $('aMore').onclick = async () => {
   catch (e) { msg($('sMsg'), e.message, 'err'); }
   $('aMore').disabled = false;
 };
-$('sImg').onchange = () => { if ($('sImg').files[0]) $('sImgFromUp').classList.add('hidden'); verReset(); };
+$('sImg').onchange = () => { $('sUp').classList.toggle('hidden', !$('sImg').files[0]); msg($('sUpMsg'), ''); verReset(); };
+$('sUp').onclick = async () => {
+  const f0 = $('sImg').files[0]; if (!f0) return;
+  const f = await upscaleFile(f0, $('sUp'), $('sUpBar'), $('sUpMsg'));
+  if (!f) return;
+  const dt = new DataTransfer(); dt.items.add(f); $('sImg').files = dt.files; verReset();
+};
 $('sGo').onclick = async () => {
   if (!$('sDraft').checked && !confirm(`${t('pub.confirm')}\n\n${$('sTitle').value}`)) return;
   const fd = new FormData();

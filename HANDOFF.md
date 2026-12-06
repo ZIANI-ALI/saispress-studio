@@ -16,12 +16,17 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
   - What was published is kept in `data/_published.json`.
 - **Viral**: removed on 2026-12-05 at the user's request (not useful). Code is in git history before that date
   (`studio/viral.py`, commit 9763955).
-- **Upscale**: Real-ESRGAN x2 or x4.
+- **Upscale**: tab removed on 2026-12-06 (user's request). Now a button «Upscale ×2» next to each photo upload:
+  Akhbar > Site (own photo, or the card photo through `/api/news/upscale`), Site (`sImg`) and Cover. The page sends the
+  photo to `/api/upscale`, gets the bigger JPEG back and uses it in place of the first one (`upscaleFile` in index.html).
+  Photos over 2 MP are refused (`MAX_INPUT_PIXELS`). Tested on the PC in the three places.
 - **Reel**: link or file, then the montage from `vendor/montage_bot`.
   - Checked 2026-12-06 against the bot repo `ZIANI-ALI/Saispress_montage_bot`: `montage.py` is the same file
     (1706 lines), the Gemini prompt (`POST_PROMPT` in app.py) is the same text, assets and yt-dlp options match. So the
     video is the same as the bot's. Only the way to choose differs (page instead of Telegram buttons). The vendored
     `bot.py` is ahead of the repo (it sends a cover JPEG); Studio does not use `bot.py`.
+  - Page name of the source (2026-12-06, user's choice): no longer filled by itself, it stays empty (= no source)
+    unless the user types it. The platform is still chosen by itself.
   - No Instagram publish for reels (the bot has none either): the user downloads reel.mp4 and cover.jpg.
   - Risk on GitHub Actions: Instagram, TikTok and Facebook often refuse downloads from server IPs without cookies.
     The secret `YTDLP_COOKIES` is not set in saispress-studio. If a link fails, upload the file instead, or set
@@ -31,6 +36,10 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
   - Choices: form A (photo on top) or D (whole photo), category, عاجل, صورة تعبيرية.
   - Drag the photo to frame it. Drag the logo anywhere.
   - Downloads: post 4:5 and story 9:16.
+  - 2026-12-06, user said "the photo does not go up": the API works live (checked from Chrome with a JPG up to
+    4032x3024). Two fixes: a tap on the empty preview now opens the file picker on `click` (phones refuse it on
+    `pointerdown`), and HEIC/HEIF photos (iPhone, some Samsung) are read with `pillow-heif` (new in requirements; file
+    fields accept .heic). Not checked on a real phone yet.
   - API: `/api/cover/photo`, `/api/cover/render` (kind = preview, post or story), `/api/cover/logo`. Photos are kept 2 days in `data/_cover`.
 - **Site**: free article, plus the Facebook post after publishing.
   - Voice article (2026-12-06): `studio/article.py`. `POST /api/article/audio` (job: ffmpeg to mono mp3, Gemini with

@@ -1,6 +1,6 @@
 # SaisPress Studio
 
-Page for the team: upscale photos, make reels, send articles to saispress.com.
+Page for the team: make reels and covers, send articles to saispress.com, upscale photos.
 Works on PC and phone, in Darija, Arabic or French (buttons at the top right).
 
 ## Start on this PC only
@@ -55,7 +55,8 @@ https://saispress.com/admin/studio (menu «الاستوديو»), with no passwo
   The Instagram token lasts 60 days: Studio extends it by itself (checked every 6 hours while it runs, extended when
   less than 10 days are left), like the news bot. If it cannot, the Instagram pill at the top turns red: generate a new
   token on developers.facebook.com and replace `IG_ACCESS_TOKEN` in `.env`. Not running for 60 days = token expired.
-- **Upscale**: Real-ESRGAN x2 / x4 on CPU (same model as the news bot). Before/after slider.
+- **Upscale ×2**: no tab of its own. A button next to each photo you send (Akhbar > Site, Site, Cover) makes it twice
+  bigger with Real-ESRGAN on CPU (same model as the news bot), then uses the bigger photo. Only for photos under 2 MP.
 - **Reel**: link (yt-dlp) or file, title and caption from Gemini, montage from `vendor/montage_bot/montage.py`, cover JPEG.
 - **Cover**: your own photo under the news bot's cover design (`vendor/news_bot/cover.py`). Write the title (font and size
   come from the bot, the size follows the length), pick the category, form (photo on top / whole photo), عاجل, صورة تعبيرية.

@@ -40,6 +40,12 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from PIL import Image, ImageOps  # noqa: E402
 
+try:  # HEIC / HEIF photos from iPhones and some Android phones
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+except ImportError:
+    pass
+
 import montage  # noqa: E402  (vendor/montage_bot/montage.py)
 
 from . import article  # noqa: E402
