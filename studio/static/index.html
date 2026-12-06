@@ -190,6 +190,22 @@
   input[type=range] { width: 100%; accent-color: var(--ink); }
 
   /* ── mobile ── */
+  /* ── Site: article from a voice note ── */
+  .voice { background: var(--yellow-soft); border: 1px solid #F5E2A8; border-radius: 12px; padding: 14px; margin-bottom: 6px; }
+  .voice h3 { margin: 0 0 4px; font-size: 16px; }
+  .voice .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .voice .btn { margin-top: 0; }
+  .btn.rec { background: #d93025; color: #fff; animation: recpulse 1.2s infinite; }
+  @keyframes recpulse { 50% { filter: brightness(1.25); } }
+  .voice audio { width: 100%; margin-top: 10px; }
+  .phsearch { display: flex; gap: 8px; margin-top: 8px; }
+  .phsearch input { flex: 1; min-width: 0; }
+  .phgrid { display: flex; gap: 10px; overflow-x: auto; padding: 8px 0 6px; direction: ltr; }
+  .phgrid .ph { flex: 0 0 auto; width: 180px; padding: 0; border: 3px solid transparent; border-radius: 10px; background: none; cursor: pointer; text-align: left; }
+  .phgrid .ph img { width: 100%; height: 110px; object-fit: cover; border-radius: 7px; display: block; }
+  .phgrid .ph span { display: block; font-size: 11px; color: var(--muted); padding: 3px 2px 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .phgrid .ph.on { border-color: var(--yellow); }
+
   /* the page never slides sideways (wide rows scroll inside their own box) */
   html, body { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   img, video, canvas { max-width: 100%; }
@@ -467,7 +483,22 @@
   <div class="head"><div><h1 data-i18n="site.h"></h1><p>saispress.com</p></div></div>
   <div class="card">
     <div class="msg" id="sCfg"></div>
-    <label class="f" data-i18n="f.title" style="margin-top:0"></label>
+    <div class="voice">
+      <h3 data-i18n="ar.h"></h3>
+      <div class="muted" data-i18n="ar.sub"></div>
+      <div class="row">
+        <button class="btn dark" id="aRec" type="button">🎙 <span id="aRecT" data-i18n="ar.rec"></span></button>
+        <label class="btn ghost sm" for="aFile" data-i18n="ar.file"></label>
+        <input type="file" id="aFile" accept="audio/*" class="hidden">
+        <span id="aTime" class="muted"></span>
+      </div>
+      <audio id="aPlay" controls class="hidden"></audio>
+      <button class="btn" id="aGo" type="button" disabled data-i18n="ar.go"></button>
+      <div class="bar hidden" id="aBar"><i></i></div>
+      <div class="msg" id="aMsg"></div>
+      <div class="msg err hidden" id="aUnclear"></div>
+    </div>
+    <label class="f" data-i18n="f.title"></label>
     <input type="text" class="ar" id="sTitle">
     <label class="f" data-i18n="f.cat"></label>
     <select class="ar" id="sCat"></select>
@@ -476,6 +507,9 @@
     <label class="f" data-i18n="site.img"></label>
     <div id="sImgFromUp" class="msg ok hidden"></div>
     <input type="file" id="sImg" accept="image/*" class="plain">
+    <div class="muted" data-i18n="ar.free" style="margin-top:12px"></div>
+    <div class="phsearch"><input type="text" id="aQ" dir="ltr" placeholder="Fes medina Morocco"><button class="btn ghost sm" id="aMore" type="button" data-i18n="ar.search"></button></div>
+    <div class="phgrid" id="sPhotos"></div>
     <div class="opts"><label class="chip"><input type="checkbox" id="sDraft"><span class="tick"></span><span data-i18n="f.draft"></span></label></div>
     <button class="btn" id="sGo" data-i18n="f.publish"></button>
     <div class="msg" id="sMsg"></div>
@@ -519,6 +553,11 @@ const T = {
     'reel.page': 'Smiyt l page (khawya = bla source)', 'reel.caption': 'Description Instagram (Gemini)', 'reel.go': 'Dir l montage',
     'reel.s3': 'Reel wajed', 'reel.dlvideo': 'Video', 'reel.ok': 'Video wajda.', 'reel.done': 'Reel wajed.', 'reel.uploading': 'Kaytla3…',
     'reel.nogemini': 'Gemini ma ktebch titre: ktbo nta.',
+    'ar.h': 'Golha b sswt', 'ar.sub': 'Sjjel l mawdou3 (b darija, 3arbiya wla français): Gemini kaykteb l maqal o kaykhtar tswira ila ma 3titihach.',
+    'ar.rec': 'Sjjel', 'ar.stop': 'Wa9ef', 'ar.again': '3awed sjjel', 'ar.file': 'Fichier audio', 'ar.go': 'Kteb l maqal',
+    'ar.done': 'L maqal tkteb ta7t. Raje3 l 3onwan o n-nass 9bel ma tnchr.', 'ar.unclear': 'Ma tsm3ouch mzyan, raje3hom:',
+    'ar.nomic': 'Ma 9dertch nfte7 l micro. Sm7 l site b l micro f navigateur, wla sift fichier audio.',
+    'ar.free': 'Bla sora dyalk: tswira 7orra (khtar wa7da). Credit kayttzad f akhir l maqal.', 'ar.search': 'Qelleb', 'ar.nophoto': 'Ma l9it ta tswira. Jreb kelmat khrin b l anglais.',
     'site.h': 'Article jdid', 'site.body': 'Nass (kol fi9ra f satr)', 'site.img': 'Sora',
     'site.note': 'L article kaytnchr direct f saispress.com (b SEO automatique). Raje3 l3onwan, l3arbiya o tswira 9bel ma tbrek.',
     'site.nosecret': 'BOT_PUBLISH_SECRET ma kaynch f .env: had l partie ma ghadich tkhdem.',
@@ -567,6 +606,11 @@ const T = {
     'reel.page': 'اسم الصفحة (فارغ = بدون مصدر)', 'reel.caption': 'وصف إنستغرام (Gemini)', 'reel.go': 'إنجاز المونتاج',
     'reel.s3': 'الريل جاهز', 'reel.dlvideo': 'الفيديو', 'reel.ok': 'الفيديو جاهز.', 'reel.done': 'الريل جاهز.', 'reel.uploading': 'جارٍ الرفع…',
     'reel.nogemini': 'لم يكتب Gemini عنواناً: اكتبه أنت.',
+    'ar.h': 'قلها بالصوت', 'ar.sub': 'سجّل الموضوع (بالدارجة أو العربية أو الفرنسية): Gemini يكتب المقال ويختار صورة إن لم تضف صورتك.',
+    'ar.rec': 'سجّل', 'ar.stop': 'توقف', 'ar.again': 'أعد التسجيل', 'ar.file': 'ملف صوتي', 'ar.go': 'اكتب المقال',
+    'ar.done': 'كُتب المقال في الأسفل. راجع العنوان والنص قبل النشر.', 'ar.unclear': 'غير واضح في الصوت، راجعه:',
+    'ar.nomic': 'تعذر فتح الميكروفون. اسمح للموقع باستعماله في المتصفح، أو أرسل ملفاً صوتياً.',
+    'ar.free': 'بدون صورتك: صورة حرة (اختر واحدة). يُضاف مصدرها في آخر المقال.', 'ar.search': 'بحث', 'ar.nophoto': 'لم أجد صورة. جرب كلمات أخرى بالإنجليزية.',
     'site.h': 'مقال جديد', 'site.body': 'النص (كل فقرة في سطر)', 'site.img': 'الصورة',
     'site.note': 'يُنشر المقال مباشرة في saispress.com (مع SEO تلقائي). راجع العنوان واللغة والصورة قبل الضغط.',
     'site.nosecret': 'BOT_PUBLISH_SECRET غير موجود في .env: هذا القسم لن يعمل.',
@@ -615,6 +659,11 @@ const T = {
     'reel.page': 'Nom de la page (vide = sans source)', 'reel.caption': 'Description Instagram (Gemini)', 'reel.go': 'Lancer le montage',
     'reel.s3': 'Reel prêt', 'reel.dlvideo': 'Vidéo', 'reel.ok': 'Vidéo prête.', 'reel.done': 'Reel prêt.', 'reel.uploading': 'Envoi…',
     'reel.nogemini': 'Gemini n’a pas écrit de titre : écrivez-le.',
+    'ar.h': 'Dites-le à voix haute', 'ar.sub': 'Enregistrez le sujet (darija, arabe ou français) : Gemini écrit l’article et choisit une photo si vous n’en donnez pas.',
+    'ar.rec': 'Enregistrer', 'ar.stop': 'Arrêter', 'ar.again': 'Réenregistrer', 'ar.file': 'Fichier audio', 'ar.go': 'Écrire l’article',
+    'ar.done': 'L’article est écrit plus bas. Relisez le titre et le texte avant de publier.', 'ar.unclear': 'Pas clair dans l’audio, à vérifier :',
+    'ar.nomic': 'Micro inaccessible. Autorisez le micro dans le navigateur, ou envoyez un fichier audio.',
+    'ar.free': 'Sans votre photo : photo libre (choisissez-en une). Le crédit est ajouté à la fin de l’article.', 'ar.search': 'Chercher', 'ar.nophoto': 'Aucune photo. Essayez d’autres mots en anglais.',
     'site.h': 'Nouvel article', 'site.body': 'Texte (un paragraphe par ligne)', 'site.img': 'Photo',
     'site.note': 'L’article est publié directement sur saispress.com (SEO automatique). Relisez le titre, la langue et la photo avant de valider.',
     'site.nosecret': 'BOT_PUBLISH_SECRET absent du .env : cette partie ne fonctionnera pas.',
@@ -771,7 +820,7 @@ $('cmpAfter').onload = () => { const r = cmp.getBoundingClientRect(); setCut(r.l
 window.addEventListener('resize', () => { if (!$('upResult').classList.contains('hidden')) $('cmpBefore').style.height = cmp.getBoundingClientRect().height + 'px'; });
 $('upToSite').onclick = () => {
   $('sImgFromUp').textContent = t('up.fromup', { d: $('upDims').textContent });
-  $('sImgFromUp').classList.remove('hidden');
+  $('sImgFromUp').classList.remove('hidden'); pickPhoto('');
   showTab('site');
 };
 
@@ -1126,7 +1175,72 @@ $('cvDl').onclick = () => cvSave('post', $('cvDl'));
 $('cvDlStory').onclick = () => cvSave('story', $('cvDlStory'));
 
 // ───────── Site ─────────
-$('sImg').onchange = () => { if ($('sImg').files[0]) $('sImgFromUp').classList.add('hidden'); };
+let aBlob = null, aRecObj = null, aTimer = null, sPhoto = '';
+function aSet(blob) {
+  aBlob = blob; $('aPlay').src = URL.createObjectURL(blob); $('aPlay').classList.remove('hidden');
+  $('aGo').disabled = false; $('aTime').textContent = '';
+}
+$('aRec').onclick = async () => {
+  if (aRecObj && aRecObj.state === 'recording') { aRecObj.stop(); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { msg($('aMsg'), t('ar.nomic'), 'err'); return; }
+  const chunks = [];
+  aRecObj = new MediaRecorder(stream);
+  aRecObj.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  aRecObj.onstop = () => {
+    stream.getTracks().forEach(x => x.stop()); clearInterval(aTimer);
+    aSet(new Blob(chunks, { type: aRecObj.mimeType || 'audio/webm' }));
+    $('aRec').classList.remove('rec'); $('aRecT').textContent = t('ar.again');
+  };
+  aRecObj.start(); const t0 = Date.now();
+  $('aRec').classList.add('rec'); $('aRecT').textContent = t('ar.stop'); msg($('aMsg'), '');
+  aTimer = setInterval(() => {
+    const s = Math.round((Date.now() - t0) / 1000);
+    $('aTime').textContent = `● ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (s >= 600) aRecObj.stop();  // 10 minutes at most
+  }, 500);
+};
+$('aFile').onchange = () => { if ($('aFile').files[0]) aSet($('aFile').files[0]); };
+$('aGo').onclick = async () => {
+  if (!aBlob) return;
+  const ty = aBlob.type || '';
+  const ext = ty.includes('mp4') || ty.includes('m4a') ? 'm4a' : ty.includes('ogg') ? 'ogg' : ty.includes('mpeg') ? 'mp3' : ty.includes('wav') ? 'wav' : 'webm';
+  const fd = new FormData(); fd.append('audio', aBlob, aBlob.name || ('voice.' + ext));
+  $('aGo').disabled = true; $('aUnclear').classList.add('hidden');
+  try {
+    const { job } = await post('/api/article/audio', fd);
+    const r = await poll(job, $('aBar'), $('aMsg'));
+    $('sTitle').value = r.title; $('sBody').value = r.body; $('sCat').value = r.category;
+    msg($('aMsg'), t('ar.done'), 'ok');
+    if (r.unclear && r.unclear.length) { $('aUnclear').textContent = t('ar.unclear') + ' ' + r.unclear.join('، '); $('aUnclear').classList.remove('hidden'); }
+    $('aQ').value = (r.queries || [])[0] || '';
+    showPhotos(r.photos || []);
+  } catch (e) { msg($('aMsg'), e.message, 'err'); }
+  $('aBar').classList.add('hidden'); $('aGo').disabled = false;
+};
+function pickPhoto(id) {
+  sPhoto = id;
+  document.querySelectorAll('#sPhotos .ph').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+}
+function showPhotos(list) {
+  const box = $('sPhotos'); box.innerHTML = ''; sPhoto = '';
+  if (!list.length) { box.append(el('div', 'muted', t('ar.nophoto'))); return; }
+  for (const p of list) {
+    const b = el('button', 'ph'); b.type = 'button'; b.dataset.id = p.id; b.title = p.credit;
+    const im = el('img'); im.src = p.thumb; im.loading = 'lazy'; im.alt = '';
+    b.append(im, el('span', '', p.credit)); b.onclick = () => pickPhoto(p.id); box.append(b);
+  }
+  if (!$('sImg').files[0] && $('sImgFromUp').classList.contains('hidden')) pickPhoto(list[0].id);  // auto pick, the user can change
+}
+$('aMore').onclick = async () => {
+  const q = $('aQ').value.trim(); if (!q) return;
+  $('aMore').disabled = true;
+  try { const fd = new FormData(); fd.append('q', q); showPhotos((await post('/api/article/photos', fd)).photos); }
+  catch (e) { msg($('sMsg'), e.message, 'err'); }
+  $('aMore').disabled = false;
+};
+$('sImg').onchange = () => { if ($('sImg').files[0]) { $('sImgFromUp').classList.add('hidden'); pickPhoto(''); } };
 $('sGo').onclick = async () => {
   if (!$('sDraft').checked && !confirm(`${t('pub.confirm')}\n\n${$('sTitle').value}`)) return;
   const fd = new FormData();
@@ -1134,6 +1248,7 @@ $('sGo').onclick = async () => {
   fd.append('title', $('sTitle').value); fd.append('body', $('sBody').value); fd.append('category', $('sCat').value);
   if ($('sImg').files[0]) fd.append('image', $('sImg').files[0]);
   else if (upJob && !$('sImgFromUp').classList.contains('hidden')) fd.append('image_job', upJob);
+  else if (sPhoto) fd.append('photo_id', sPhoto);
   $('sGo').disabled = true; msg($('sMsg'), t('pub.sending'));
   $('sFbRes').classList.add('hidden');
   try {

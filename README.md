@@ -55,6 +55,10 @@ No PC needed. The team opens **https://saispress.com/studio** and types the Stud
   come from the bot, the size follows the length), pick the category, form (photo on top / whole photo), عاجل, صورة تعبيرية.
   Drag the photo to frame it, drag the logo where you want. Downloads the post 4:5 and the story 9:16. Photos are kept 2 days in `data/_cover`.
 - **Site**: publishes title, text, category and photo through `/api/bot/publish` (SEO auto), after a confirm. Tick "Brouillon" to send a draft instead.
+  **Golha b sswt**: record the topic (or send an audio file, 10 min max). Gemini listens and writes the article in Arabic
+  (title, text, category), and lists what was not clear. Without a photo of yours, Studio shows free photos
+  (Openverse, plus Pexels / Pixabay if the secrets `PEXELS_API_KEY` / `PIXABAY_API_KEY` are set), picks the first one,
+  and adds its credit («الصورة: ...») at the end of the article. Always reread before publishing.
   After publishing, Gemini writes the Facebook post for the groups.
 
 ## Notes

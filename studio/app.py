@@ -42,6 +42,7 @@ from PIL import Image, ImageOps  # noqa: E402
 
 import montage  # noqa: E402  (vendor/montage_bot/montage.py)
 
+from . import article  # noqa: E402
 from . import covermaker  # noqa: E402
 from . import social  # noqa: E402
 from . import upscale as up  # noqa: E402
@@ -61,7 +62,7 @@ def load_env(path: Path) -> dict:
 
 
 CFG = {**load_env(ROOT / ".env"), **{k: v for k, v in os.environ.items()
-                                     if k.startswith(("SAIS_", "GEMINI", "BOT_", "SITE_", "STUDIO_", "HOST", "PORT", "IG_", "YTDLP_"))}}
+                                     if k.startswith(("SAIS_", "GEMINI", "BOT_", "SITE_", "STUDIO_", "HOST", "PORT", "IG_", "YTDLP_", "PEXELS_", "PIXABAY_"))}}
 GEMINI_KEY = CFG.get("GEMINI_API_KEY", "")
 GEMINI_MODELS = [m.strip() for m in (CFG.get("GEMINI_MODELS") or
                  "gemini-3.5-flash,gemini-3.1-flash,gemini-2.5-flash,gemini-3.5-flash-lite,gemini-2.5-flash-lite").split(",") if m.strip()]
@@ -486,19 +487,91 @@ def api_reel_render(source_job: str = Form(...), file: str = Form(...), title: s
 
 # ── 3. Site (publish, or draft) ──
 
+# -- Site: article from a voice note (studio/article.py) --
+
+PHOTOS: dict[str, dict] = {}  # free photos shown to the user, by id: only these can be downloaded
+MAX_AUDIO = 25 * 1024 * 1024
+
+
+def photo_list(queries: list[str]) -> list[dict]:
+    found = article.photos(queries, CFG.get("PEXELS_API_KEY", ""), CFG.get("PIXABAY_API_KEY", ""))
+    for c in found:
+        PHOTOS[c["id"]] = c
+    return [{"id": c["id"], "thumb": f"/api/article/thumb/{c['id']}", "credit": c["credit"]} for c in found]
+
+
+@app.get("/api/article/thumb/{pid}")
+def api_article_thumb(pid: str):
+    """Small preview through Studio: some banks refuse browsers (Openverse answers 403) or are slow."""
+    cand = PHOTOS.get(pid)
+    if not cand:
+        raise HTTPException(404, "ma kaynach")
+    if "thumb_jpg" not in cand:
+        try:
+            img = article.download({"full": [cand["thumb"]] + cand["full"][-1:]}, min_bytes=2000)
+        except RuntimeError:
+            raise HTTPException(502, "tswira ma tjabtch")
+        img.thumbnail((480, 480))
+        buf = BytesIO()
+        img.save(buf, "JPEG", quality=82)
+        cand["thumb_jpg"] = buf.getvalue()
+    return Response(cand["thumb_jpg"], media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.post("/api/article/audio")
+async def api_article_audio(audio: UploadFile = File(...), note: str = Form("")):
+    if not GEMINI_KEY:
+        raise HTTPException(400, "GEMINI_API_KEY ma kaynch f .env")
+    jid, folder = new_job("article")
+    src = await save_upload(audio, folder, "voice")
+    if src.stat().st_size > MAX_AUDIO:
+        raise HTTPException(413, "Sswt twil bzaf (25 Mo max)")
+    if src.stat().st_size < 2000:
+        raise HTTPException(400, "Sswt khawi")
+
+    def work():
+        update(jid, message="Kanwjjed sswt…", progress=0.1)
+        mp3 = article.to_mp3(src)
+        update(jid, message="Gemini kaysm3 o kaykteb l maqal…", progress=0.3)
+        art = article.write(GEMINI_KEY, GEMINI_MODELS, mp3, note)
+        update(jid, message="Kanqelleb 3la tswira…", progress=0.8)
+        art["photos"] = photo_list(art["queries"])
+        return art
+    run_job(NET_POOL, jid, work)
+    return {"job": jid}
+
+
+@app.post("/api/article/photos")
+def api_article_photos(q: str = Form(...)):
+    q = re.sub(r"\s+", " ", q).strip()[:100]
+    if not q:
+        raise HTTPException(400, "Kteb chno tqelleb 3lih")
+    return {"photos": photo_list([q])}
+
+
 @app.post("/api/site/draft")
 def api_site_draft(title: str = Form(...), body: str = Form(...), category: str = Form(...),
-                         image: UploadFile | None = File(None), image_job: str = Form(""), draft: bool = Form(False)):
+                         image: UploadFile | None = File(None), image_job: str = Form(""), photo_id: str = Form(""),
+                         draft: bool = Form(False)):
     if not SITE_SECRET:
         raise HTTPException(400, "BOT_PUBLISH_SECRET ma kaynch f .env")
-    if image_job:
+    if not image_job and image is None and photo_id:  # free photo picked in Studio: credit at the end
+        cand = PHOTOS.get(photo_id)
+        if not cand:
+            raise HTTPException(400, "Tswira ma b9atch, 3awed khtar wa7da")
+        try:
+            img = article.download(cand)
+        except RuntimeError as e:
+            raise HTTPException(502, str(e))
+        body = body.rstrip() + f"\n\nالصورة: {cand['credit']}"
+    elif image_job:
         res = (JOBS.get(image_job) or {}).get("result") or {}
         if not res.get("path"):
             raise HTTPException(400, "Sora dyal upscale ma kaynach")
         img = Image.open(res["path"]).convert("RGB")
     elif image is not None:
         img = ImageOps.exif_transpose(Image.open(image.file)).convert("RGB")
-    else:
+    if not (image_job or image is not None or photo_id):
         raise HTTPException(400, "Zid sora")
     data = site_post(title, body, category, img, draft)
     if not draft and data.get("url"):

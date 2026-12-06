@@ -24,6 +24,12 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
   - Downloads: post 4:5 and story 9:16.
   - API: `/api/cover/photo`, `/api/cover/render` (kind = preview, post or story), `/api/cover/logo`. Photos are kept 2 days in `data/_cover`.
 - **Site**: free article, plus the Facebook post after publishing.
+  - Voice article (2026-12-06): `studio/article.py`. `POST /api/article/audio` (job: ffmpeg to mono mp3, Gemini with
+    the audio inline writes title/body/category/unclear/image_query, then free photo search), `POST /api/article/photos`
+    (q), `GET /api/article/thumb/{id}` (thumbs through Studio: Openverse refuses browsers), `photo_id` in
+    `/api/site/draft` (downloads the photo, adds «الصورة: credit»). Only photos listed by Studio can be downloaded.
+  - Tested with a French TTS voice note and the real Gemini: faithful article. Openverse photos are generic (Flickr
+    1024 px); a Pexels key would give better ones. Not tested: recording on a real phone (iPhone records mp4).
 
 ## Done in the last sessions
 - "Rkn" is now "Catégorie" (Arabic: التصنيف).
