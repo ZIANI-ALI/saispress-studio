@@ -18,6 +18,14 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
   (`studio/viral.py`, commit 9763955).
 - **Upscale**: Real-ESRGAN x2 or x4.
 - **Reel**: link or file, then the montage from `vendor/montage_bot`.
+  - Checked 2026-12-06 against the bot repo `ZIANI-ALI/Saispress_montage_bot`: `montage.py` is the same file
+    (1706 lines), the Gemini prompt (`POST_PROMPT` in app.py) is the same text, assets and yt-dlp options match. So the
+    video is the same as the bot's. Only the way to choose differs (page instead of Telegram buttons). The vendored
+    `bot.py` is ahead of the repo (it sends a cover JPEG); Studio does not use `bot.py`.
+  - No Instagram publish for reels (the bot has none either): the user downloads reel.mp4 and cover.jpg.
+  - Risk on GitHub Actions: Instagram, TikTok and Facebook often refuse downloads from server IPs without cookies.
+    The secret `YTDLP_COOKIES` is not set in saispress-studio. If a link fails, upload the file instead, or set
+    the secret (content of a cookies.txt). Not tested yet: a real link on the runner.
 - **Cover** (new): the user's photo under the news bot cover design (`studio/covermaker.py`, which uses `vendor/news_bot/cover.py`).
   - Title size fits by itself.
   - Choices: form A (photo on top) or D (whole photo), category, عاجل, صورة تعبيرية.
@@ -91,7 +99,11 @@ User chose: the whole Python Studio runs on GitHub Actions (no rewrite in Next.j
     server stops and the app comes back by itself.
   - Site: `STUDIO_URL_RE` accepts `https://studio.saispress.com` (commit 5a14145, merged 0adc551, deployed as v79).
     saispress.com/studio redirects to studio.saispress.com/login. Checked live 2026-12-06.
-- Not tested yet: install on a real phone, a real upscale or reel on the runner, and the handover between two runs.
+  - First open on a phone failed with ERR_NAME_NOT_RESOLVED: the Wi-Fi DNS had cached "no such name" from before
+    the record existed (about 30 min). Fix: mobile data, wait, or DNS 1.1.1.1. After that the user opened it on the
+    phone (2026-12-06).
+- Not tested yet: install as an app on a real phone, a real upscale or reel on the runner, and the handover between
+  two runs.
 - Add features only when the user asks. The app must stay simple.
 
 ## Rules
