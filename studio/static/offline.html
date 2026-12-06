@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex, nofollow">
+<title>SaisPress Studio</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee; font-family: Tajawal, Arial, sans-serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; box-sizing: border-box; text-align: center; }
+  img { width: 72px; height: 72px; }
+  h1 { font-size: 20px; margin: 0; }
+  p { margin: 0; color: #aaa; font-size: 15px; line-height: 1.6; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #FFC21A; animation: b 1s infinite alternate; }
+  @keyframes b { to { opacity: .2; } }
+  button { margin-top: 8px; background: #FFC21A; color: #111; border: 0; border-radius: 10px; padding: 10px 22px; font-size: 16px; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/static/icon-192.png" alt="">
+  <h1>الاستوديو كيتعاود يشعل</h1>
+  <p>غادي يرجع بوحدو من هنا شي دقيقتين.<br>Le Studio redémarre, il revient dans 2 minutes.</p>
+  <div class="dot"></div>
+  <button onclick="location.reload()">عاود / Réessayer</button>
+</main>
+<script>
+  // try again every 20 s, go back to the app once it answers
+  setInterval(() => fetch("/healthz", { cache: "no-store" }).then((r) => r.ok && location.replace("/")).catch(() => {}), 20000);
+</script>
+</body>
+</html>

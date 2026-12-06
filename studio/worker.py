@@ -2,7 +2,8 @@
 
 One run lasts RUN_MINUTES (about 5 h 40), then the workflow starts the next one, like the news bot:
 1. Puts back the saved state (published articles, Instagram token dates) from STATE_DIR.
-2. Starts the app on 127.0.0.1 and a Cloudflare quick tunnel (random https link).
+2. Starts the app on 127.0.0.1 and a Cloudflare tunnel: the named tunnel of CLOUDFLARE_TUNNEL_TOKEN
+   (fixed link STUDIO_PUBLIC_URL, e.g. https://studio.saispress.com), else a quick tunnel (random link).
 3. Sends the link to the site every minute (POST STUDIO_REGISTER_URL, Bearer BOT_PUBLISH_SECRET).
    saispress.com/admin/studio reads it, checks the admin login and opens Studio with a short token (/sso).
 4. At the end: waits for running jobs (10 min at most), tells the site a new run is starting, saves the state.
@@ -34,6 +35,9 @@ RUN_MINUTES = float(os.environ.get("RUN_MINUTES") or 340)
 STATE_DIR = Path(os.environ.get("STATE_DIR") or ROOT / "state")
 # What survives from one run to the next. Job folders (photos, videos) do not.
 STATE_ITEMS = ("_published.json", "_ig.json")
+# Named tunnel (Cloudflare account, saispress.com on Cloudflare DNS): fixed link, installable app.
+TUNNEL_TOKEN = os.environ.get("CLOUDFLARE_TUNNEL_TOKEN", "").strip()
+PUBLIC_URL = os.environ.get("STUDIO_PUBLIC_URL", "").strip().rstrip("/")
 
 stop = threading.Event()
 
@@ -83,8 +87,14 @@ def health(base: str, timeout: float = 10) -> dict | None:
 
 
 def start_tunnel() -> tuple[subprocess.Popen, str]:
-    """Quick tunnel (no Cloudflare account). Returns the process and its https link once it answers."""
+    """Returns the cloudflared process and the https link once it answers."""
     cf = shutil.which("cloudflared") or str(ROOT / "bin" / "cloudflared")
+    if TUNNEL_TOKEN and PUBLIC_URL:
+        # the token goes by env (TUNNEL_TOKEN), not on the command line
+        tun = subprocess.Popen([cf, "tunnel", "--no-autoupdate", "run"], env={**os.environ, "TUNNEL_TOKEN": TUNNEL_TOKEN},
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+        threading.Thread(target=lambda: [None for _ in tun.stdout], daemon=True).start()
+        return tun, wait_answer(tun, PUBLIC_URL)
     tun = subprocess.Popen([cf, "tunnel", "--no-autoupdate", "--url", LOCAL],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
     url = ""
@@ -101,10 +111,14 @@ def start_tunnel() -> tuple[subprocess.Popen, str]:
         raise RuntimeError("cloudflared did not give a link")
     # keep reading its logs, or the pipe fills up and cloudflared blocks
     threading.Thread(target=lambda: [None for _ in tun.stdout], daemon=True).start()
-    for _ in range(60):  # the new name takes a few seconds to answer
+    return tun, wait_answer(tun, url)
+
+
+def wait_answer(tun: subprocess.Popen, url: str) -> str:
+    for _ in range(60):  # the link takes a few seconds to answer
         if health(url):
             log("tunnel:", url)
-            return tun, url
+            return url
         time.sleep(3)
     tun.kill()
     raise RuntimeError("tunnel link does not answer: " + url)

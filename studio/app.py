@@ -170,8 +170,12 @@ def _session_key() -> bytes:
     return hashlib.sha256((f.read_text(encoding="utf-8").strip() + PASSWORD).encode()).digest()
 
 
-# Site login only: a new key at each start (the link changes at each start anyway).
-SESSION_KEY = _session_key() if PASSWORD else (secrets.token_bytes(32) if SSO_KEY else b"")
+# Online (GitHub Actions) there is no disk kept between runs: the key comes from the secrets,
+# so a login lasts SESSION_DAYS across runs. Changing the password or BOT_PUBLISH_SECRET logs everyone out.
+if ONLINE and len(SITE_SECRET.strip()) >= 32:
+    SESSION_KEY = hashlib.sha256(("studio-session|" + SITE_SECRET.strip() + "|" + PASSWORD).encode()).digest()
+else:
+    SESSION_KEY = _session_key() if PASSWORD else (secrets.token_bytes(32) if SSO_KEY else b"")
 
 
 def make_token() -> str:
@@ -188,7 +192,7 @@ def token_ok(tok: str | None) -> bool:
     return hmac.compare_digest(sig, hmac.new(SESSION_KEY, exp.encode(), hashlib.sha256).hexdigest())
 
 
-OPEN_PATHS = ("/login", "/static/", "/sso", "/healthz")
+OPEN_PATHS = ("/login", "/static/", "/sso", "/healthz", "/sw.js", "/offline")
 _fails: dict[str, list[float]] = {}
 
 
@@ -277,6 +281,18 @@ def logout():
     resp = JSONResponse({"ok": True})
     resp.delete_cookie(COOKIE)
     return resp
+
+
+@app.get("/sw.js")
+def service_worker():
+    # served from / so it covers the whole app (needed to install it on phones)
+    return FileResponse(STATIC / "sw.js", media_type="text/javascript",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+
+@app.get("/offline")
+def offline():
+    return FileResponse(STATIC / "offline.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/")
