@@ -1,11 +1,12 @@
 # SaisPress Studio: handoff
 
-Last update: 2026-12-03. Read this first in a new conversation, then `README.md`.
+Last update: 2026-12-06. Read this first in a new conversation, then `README.md`.
 
 ## What the app is
 Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, Arabic and French.
 - Start on the PC: `start.bat` (http://127.0.0.1:8765).
-- Online: `start-online.bat` starts the app and a Cloudflare quick tunnel. The link is random at each start and is saved in `ONLINE-URL.txt`. A login with `STUDIO_PASSWORD` from `.env` is required (8+ characters).
+- Live for the team: https://studio.saispress.com (GitHub Actions, see "Hosting on saispress.com" below).
+- Online from the PC: `start-online.bat` starts the app and a Cloudflare quick tunnel. The link is random at each start and is saved in `ONLINE-URL.txt`. A login with `STUDIO_PASSWORD` from `.env` is required (8+ characters).
 - After any code change, close the `start-online.bat` window and start it again.
 
 ## Tabs
@@ -63,15 +64,34 @@ User chose: the whole Python Studio runs on GitHub Actions (no rewrite in Next.j
   password, Gemini, Site and Instagram OK, 150 news cards load.
 - 2026-12-05, user's choice: the team opens **https://saispress.com/studio** (public fixed link, site commit
   4da7c98, deployed as v72) and types the Studio password (secret `STUDIO_PASSWORD` in saispress-studio, set by the
-  user). No site login needed. /admin/studio still works for site admins with no password. The login cookie belongs
-  to the run's link, so the password is asked again after each new run (~5 h 30).
+  user). No site login needed. /admin/studio still works for site admins with no password. (Until 2026-12-06 the
+  link changed at each run, so the password was asked again; see the fixed link below.)
 - After changing a secret, cancel the running run (it keeps the old values) or wait for the next one.
 - Watch: the Instagram state says `problem: new_token` (refresh gives a different token). On Actions, Studio cannot
   save a new token in the secret, so in about 50 days the Instagram pill may turn red: then put a fresh token in the
   `IG_ACCESS_TOKEN` secret of saispress-studio.
 - Phone layout (2026-12-05): the page no longer slides sideways: fields are 16px on phones (iPhone zoomed in on
   smaller ones) and `overflow-x: clip` on html/body. Checked at 375px on every tab, not yet on a real phone.
-- Not tested yet: from a phone, a real upscale or reel on the runner, and the handover between two runs.
+- 2026-12-06, fixed link and installable app (user's request): **https://studio.saispress.com**.
+  - DNS of saispress.com moved to Cloudflare (free account, zone saispress.com, nameservers
+    `delilah.ns.cloudflare.com` and `mark.ns.cloudflare.com`, set in hPanel). Records before the move are in
+    `dns-before-cloudflare.txt` (not in git). All site and mail records are **DNS only** (grey cloud), so traffic still
+    goes straight to Hostinger. `@` and `staging` are CNAMEs to `saispress.com.cdn.hstgr.net` and
+    `staging.saispress.com.cdn.hstgr.net` (Hostinger CDN IPs change, fixed A records would break). MX, SPF, DKIM
+    (hostingermail-a/b/c, brevo1/2) and DMARC are unchanged.
+  - From now on DNS is edited in Cloudflare, not in hPanel. Never press "use Hostinger nameservers" in hPanel: it
+    would cut studio.saispress.com.
+  - Named tunnel `saispress-studio` (Cloudflare > Networking > Tunnels), route `studio.saispress.com` ->
+    `http://127.0.0.1:8765`. Secret `CLOUDFLARE_TUNNEL_TOKEN` (set by the user) and variable `STUDIO_PUBLIC_URL` in
+    saispress-studio. `worker.py` runs `cloudflared tunnel run` with the token in env `TUNNEL_TOKEN`.
+  - Session key online = sha256("studio-session|" + BOT_PUBLISH_SECRET + "|" + STUDIO_PASSWORD): login lasts 14 days
+    across runs.
+  - PWA: `sw.js` served at `/sw.js` (network only, offline page on failed page loads or 502-504), `/offline`, PNG
+    icons (192, 512, maskable, apple-touch), manifest. Checked in Chrome: SW registers, offline page shows when the
+    server stops and the app comes back by itself.
+  - Site: `STUDIO_URL_RE` accepts `https://studio.saispress.com` (commit 5a14145, merged 0adc551, deployed as v79).
+    saispress.com/studio redirects to studio.saispress.com/login. Checked live 2026-12-06.
+- Not tested yet: install on a real phone, a real upscale or reel on the runner, and the handover between two runs.
 - Add features only when the user asks. The app must stay simple.
 
 ## Rules
