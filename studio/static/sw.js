@@ -23,3 +23,22 @@ self.addEventListener("fetch", (e) => {
       .catch(() => caches.match("/offline"))
   );
 });
+
+// Push from Studio (Events tab): new event from the mail or added by a teammate.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "SaisPress Studio", {
+    body: d.body || "", icon: "/static/icon-192.png", badge: "/static/icon-192.png",
+    tag: d.tag || undefined, data: { url: d.url || "/?tab=events" },
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/?tab=events";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) if ("focus" in c) { c.postMessage({ tab: "events" }); return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
+});

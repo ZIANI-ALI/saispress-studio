@@ -235,6 +235,29 @@
     .cvgrid { grid-template-columns: minmax(0, 1fr); }
     .cvprev { order: -1; }
   }
+  /* ── Events ── */
+  input[type=date], input[type=time] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: #fff; font-family: inherit; }
+  nav.tabs button { position: relative; }
+  .tabbadge { position: absolute; top: 5px; inset-inline-end: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--red); color: #fff; font-size: 11px; font-weight: 800; font-style: normal; display: grid; place-items: center; line-height: 1; }
+  .evgrp { margin: 18px 2px 8px; font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .evitem { display: flex; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+  .evitem.fresh { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
+  .evitem.st-skip, .evitem.st-done { opacity: .62; }
+  .evdate { flex: 0 0 58px; text-align: center; background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 4px; align-self: flex-start; }
+  .evdate b { display: block; font-size: 22px; line-height: 1; color: var(--yellow); }
+  .evdate span { display: block; font-size: 12px; margin-top: 3px; }
+  .evdate i { display: block; font-style: normal; font-size: 12px; margin-top: 5px; color: #ddd; }
+  .evbody { flex: 1; min-width: 0; }
+  .evtop { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px; color: var(--muted); }
+  .evtop .badge.y { background: var(--yellow); color: var(--ink); }
+  .evtop .badge.g { background: var(--green); }
+  .evbody .t { font-family: var(--font-ar); font-size: 17px; font-weight: 700; line-height: 1.45; direction: rtl; text-align: right; margin-top: 6px; }
+  .evbody .pl { direction: rtl; text-align: right; font-size: 14px; margin-top: 4px; }
+  .evbody .sm2 { direction: rtl; text-align: right; font-size: 14px; color: #4a463d; margin-top: 6px; line-height: 1.6; white-space: pre-wrap; }
+  .evbody .from { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .evbody .btns { margin-top: 10px; gap: 6px; }
+  .evbody .btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  details.evpast summary { cursor: pointer; }
   .mstatus { display: none; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .mstatus .pill { background: #fff; color: var(--muted); border-color: var(--line); }
 </style>
@@ -254,6 +277,7 @@
   </div>
   <nav class="tabs"><div class="in">
     <button data-tab="news" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><span data-i18n="tab.news"></span></button>
+    <button data-tab="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 15h2v2H8z"/></svg><span data-i18n="tab.events"></span><i class="tabbadge hidden" id="evBadge"></i></button>
     <button data-tab="reel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M2 8h20M8 2l3 6M14 2l3 6"/><path d="M10 12v6l5-3z"/></svg><span data-i18n="tab.reel"></span></button>
     <button data-tab="cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 14h16M8 17.5h8"/><circle cx="15.5" cy="6.5" r="1.5"/></svg><span data-i18n="tab.cover"></span></button>
     <button data-tab="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span data-i18n="tab.site"></span></button>
@@ -446,6 +470,58 @@
   </div>
 </section>
 
+<!-- ───── Events ───── -->
+<section id="events">
+  <div class="head">
+    <div><h1 data-i18n="ev.h"></h1><p id="evSrcSt" class="muted"></p></div>
+    <div class="btns" style="margin-top:0">
+      <button class="btn ghost sm hidden" id="evCheck" type="button">↻ <span data-i18n="ev.check"></span></button>
+      <button class="btn dark sm" id="evAddBtn" type="button">+ <span data-i18n="ev.add"></span></button>
+    </div>
+  </div>
+  <div class="bar hidden" id="evBar"><i></i></div>
+  <div class="msg" id="evMsg"></div>
+
+  <div class="card">
+    <h2>🔔 <span data-i18n="ev.pushH"></span></h2>
+    <div class="muted" id="evPushSt"></div>
+    <div class="btns">
+      <button class="btn sm hidden" id="evPushOn" type="button" data-i18n="ev.pushBtn"></button>
+      <button class="btn ghost sm hidden" id="evPushTest" type="button" data-i18n="ev.pushTest"></button>
+      <button class="btn ghost sm hidden" id="evPushOff" type="button" data-i18n="ev.pushStop"></button>
+    </div>
+    <div class="msg" id="evPushMsg"></div>
+  </div>
+
+  <div class="card hidden" id="evForm">
+    <label class="f" data-i18n="ev.type"></label>
+    <select id="evType">
+      <option value="event" data-i18n="ev.t.event"></option><option value="greve" data-i18n="ev.t.greve"></option>
+      <option value="manif" data-i18n="ev.t.manif"></option><option value="nadwa" data-i18n="ev.t.nadwa"></option>
+      <option value="autre" data-i18n="ev.t.autre"></option>
+    </select>
+    <label class="f" data-i18n="f.title"></label>
+    <input type="text" class="ar" id="evTitle">
+    <div class="row">
+      <div><label class="f" data-i18n="ev.date"></label><input type="date" id="evDate"></div>
+      <div><label class="f" data-i18n="ev.time"></label><input type="time" id="evTime"></div>
+    </div>
+    <label class="f" data-i18n="ev.place"></label>
+    <input type="text" class="ar" id="evPlace">
+    <label class="f" data-i18n="ev.org"></label>
+    <input type="text" class="ar" id="evOrg">
+    <label class="f" data-i18n="ev.sum"></label>
+    <textarea class="ar" id="evSum" style="min-height:90px"></textarea>
+    <div class="btns">
+      <button class="btn" id="evSave" type="button" style="margin-top:0" data-i18n="ev.save"></button>
+      <button class="btn ghost" id="evCancel" type="button" style="margin-top:0" data-i18n="ev.cancel"></button>
+    </div>
+    <div class="msg" id="evFormMsg"></div>
+  </div>
+
+  <div id="evList"></div>
+</section>
+
 <!-- ───── Site ───── -->
 <section id="site">
   <div class="head"><div><h1 data-i18n="site.h"></h1><p>saispress.com</p></div></div>
@@ -511,6 +587,7 @@
 // ───────── i18n ─────────
 const T = {
   dr: {
+    'tab.events': 'Events', 'ev.h': 'Events li ghadi nghttiw', 'ev.check': 'Qelleb daba', 'ev.add': 'Zid event', 'ev.checked': '{n} khbar tqraw, {k} event jdid.', 'ev.never': 'mazal', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications mcha3lin f had l appareil: kol event jdid kaywslek.', 'ev.pushOff': 'Ch3el notifications bach ywslek kol event jdid f telephone, 7ta ila kan Studio msdod.', 'ev.pushBtn': 'Ch3el notifications', 'ev.pushStop': 'Tfi', 'ev.pushTest': 'Jerreb', 'ev.pushDenied': 'Notifications mamnou3in f navigateur: 7ellhom mn réglages dyal site (cadenas 7da l lien).', 'ev.pushIos': "F iPhone: zid Studio l écran d'accueil (Partager > Sur l'écran d'accueil), 7ellou mn tma, 3ad ch3el notifications.", 'ev.pushNo': 'Had navigateur ma kay9belch notifications.', 'ev.pushSrv': 'Notifications ma khddaminch f server.', 'ev.pushSent': 'Notification tsiftat ✓', 'ev.type': 'Naw3', 'ev.t.event': 'Nachat', 'ev.t.greve': 'Idrab', 'ev.t.manif': 'Wa9fa / htijaj', 'ev.t.nadwa': 'Nadwa', 'ev.t.autre': 'Khra', 'ev.date': 'Nhar', 'ev.time': 'Sa3a', 'ev.place': 'Blasa', 'ev.org': 'Chkoun mnaddem', 'ev.sum': 'Tafasil', 'ev.save': 'Sjjel', 'ev.cancel': 'Lgha', 'ev.today': 'Lyoum', 'ev.tomorrow': 'Ghedda', 'ev.next': 'Jayin', 'ev.nodate': 'Bla tarikh', 'ev.past': 'Fatou ({n})', 'ev.empty': 'Ma kayn hta event. Zid wa7ed b lyed, wla tsenna l qlba jayya (kol 30 d9i9a).', 'ev.st.cover': 'Ghadi nmchiw', 'ev.st.done': 'Tghtta ✓', 'ev.st.skip': 'Ma n7tajouch', 'ev.new': 'Jdid', 'ev.edit': 'Bddel', 'ev.del': 'Ms7', 'ev.delQ': 'Nms7o had event?', 'ev.hand': 'B lyed', 'ev.notitle': 'Kteb titre dyal event.', 'ev.srcOk': 'Sources: {s} · akhir qlba: {t}', 'ev.srcNo': 'Gemini ma mrbotch: events kayzadou ghir b lyed.', 'ev.srcErr': 'Mochkil f sources: {e}', 'ev.web': 'Akhbar', 'ev.read': '9ra l khbar',
     'tab.news': 'Akhbar', 'tab.up': 'Upscale', 'tab.reel': 'Reel', 'tab.site': 'Site',
     'net.moved': 'Studio t3awed tbda (lien jdid). 7ell mn saispress.com/studio',
     'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ma ytnchrch daba)', 'f.publish': 'Nchr f site',
@@ -565,6 +642,7 @@ const T = {
     'srv.queue': 'F l queue…', 'srv.run': 'Khddam…', 'srv.done': 'Wajed', 'srv.dl': 'Tanzil dyal l video…', 'srv.gem': 'Gemini kaykteb titre…', 'srv.montage': 'Montage…', 'srv.up': 'Upscale',
   },
   ar: {
+    'tab.events': 'الأحداث', 'ev.h': 'أحداث للتغطية', 'ev.check': 'بحث الآن', 'ev.add': 'إضافة حدث', 'ev.checked': 'تمت قراءة {n} خبر، {k} حدث جديد.', 'ev.never': 'لم يتم بعد', 'ev.pushH': 'الإشعارات', 'ev.pushOn': 'الإشعارات مفعلة على هذا الجهاز: يصلك كل حدث جديد.', 'ev.pushOff': 'فعّل الإشعارات ليصلك كل حدث جديد على الهاتف، حتى والتطبيق مغلق.', 'ev.pushBtn': 'تفعيل الإشعارات', 'ev.pushStop': 'إيقاف', 'ev.pushTest': 'تجربة', 'ev.pushDenied': 'الإشعارات ممنوعة في المتصفح: فعّلها من إعدادات الموقع (القفل بجانب الرابط).', 'ev.pushIos': 'في آيفون: أضف الاستوديو إلى الشاشة الرئيسية (مشاركة > إضافة إلى الشاشة الرئيسية)، افتحه من هناك، ثم فعّل الإشعارات.', 'ev.pushNo': 'هذا المتصفح لا يدعم الإشعارات.', 'ev.pushSrv': 'الإشعارات غير مفعلة في الخادم.', 'ev.pushSent': 'تم إرسال الإشعار ✓', 'ev.type': 'النوع', 'ev.t.event': 'نشاط', 'ev.t.greve': 'إضراب', 'ev.t.manif': 'وقفة / احتجاج', 'ev.t.nadwa': 'ندوة', 'ev.t.autre': 'أخرى', 'ev.date': 'التاريخ', 'ev.time': 'الساعة', 'ev.place': 'المكان', 'ev.org': 'الجهة المنظمة', 'ev.sum': 'تفاصيل', 'ev.save': 'حفظ', 'ev.cancel': 'إلغاء', 'ev.today': 'اليوم', 'ev.tomorrow': 'غدا', 'ev.next': 'قادمة', 'ev.nodate': 'بدون تاريخ', 'ev.past': 'سابقة ({n})', 'ev.empty': 'لا توجد أحداث. أضف حدثا يدويا أو انتظر البحث القادم (كل 30 دقيقة).', 'ev.st.cover': 'سنغطيه', 'ev.st.done': 'تمت التغطية ✓', 'ev.st.skip': 'لا داعي', 'ev.new': 'جديد', 'ev.edit': 'تعديل', 'ev.del': 'حذف', 'ev.delQ': 'حذف هذا الحدث؟', 'ev.hand': 'يدوي', 'ev.notitle': 'اكتب عنوان الحدث.', 'ev.srcOk': 'المصادر: {s} · آخر بحث: {t}', 'ev.srcNo': 'Gemini غير مربوط: الأحداث تضاف يدويا فقط.', 'ev.srcErr': 'مشكل في المصادر: {e}', 'ev.web': 'أخبار', 'ev.read': 'قراءة الخبر',
     'tab.news': 'الأخبار', 'tab.up': 'تكبير الصور', 'tab.reel': 'ريل', 'tab.site': 'الموقع',
     'net.moved': 'أُعيد تشغيل الاستوديو برابط جديد. افتحه من saispress.com/studio',
     'f.title': 'العنوان', 'f.cat': 'التصنيف', 'f.draft': 'مسودة (لا يُنشر الآن)', 'f.publish': 'انشر في الموقع',
@@ -619,6 +697,7 @@ const T = {
     'srv.queue': 'في الانتظار…', 'srv.run': 'قيد المعالجة…', 'srv.done': 'جاهز', 'srv.dl': 'تحميل الفيديو…', 'srv.gem': 'Gemini يكتب العنوان…', 'srv.montage': 'المونتاج…', 'srv.up': 'تكبير',
   },
   fr: {
+    'tab.events': 'Événements', 'ev.h': 'Événements à couvrir', 'ev.check': 'Chercher', 'ev.add': 'Ajouter', 'ev.checked': '{n} article(s) lu(s), {k} nouvel(s) événement(s).', 'ev.never': 'jamais', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications activées sur cet appareil : chaque nouvel événement arrive ici.', 'ev.pushOff': 'Activez les notifications pour recevoir chaque nouvel événement sur le téléphone, même app fermée.', 'ev.pushBtn': 'Activer les notifications', 'ev.pushStop': 'Désactiver', 'ev.pushTest': 'Tester', 'ev.pushDenied': 'Notifications bloquées : autorisez-les dans les réglages du site (cadenas près du lien).', 'ev.pushIos': "Sur iPhone : ajoutez Studio à l'écran d'accueil (Partager > Sur l'écran d'accueil), ouvrez-le de là, puis activez.", 'ev.pushNo': 'Ce navigateur ne gère pas les notifications.', 'ev.pushSrv': 'Notifications non disponibles sur le serveur.', 'ev.pushSent': 'Notification envoyée ✓', 'ev.type': 'Type', 'ev.t.event': 'Activité', 'ev.t.greve': 'Grève', 'ev.t.manif': 'Sit-in / manif', 'ev.t.nadwa': 'Conférence', 'ev.t.autre': 'Autre', 'ev.date': 'Date', 'ev.time': 'Heure', 'ev.place': 'Lieu', 'ev.org': 'Organisateur', 'ev.sum': 'Détails', 'ev.save': 'Enregistrer', 'ev.cancel': 'Annuler', 'ev.today': "Aujourd'hui", 'ev.tomorrow': 'Demain', 'ev.next': 'À venir', 'ev.nodate': 'Sans date', 'ev.past': 'Passés ({n})', 'ev.empty': 'Aucun événement. Ajoutez-en un ou attendez la prochaine recherche (toutes les 30 min).', 'ev.st.cover': 'On couvre', 'ev.st.done': 'Couvert ✓', 'ev.st.skip': 'Ignorer', 'ev.new': 'Nouveau', 'ev.edit': 'Modifier', 'ev.del': 'Supprimer', 'ev.delQ': 'Supprimer cet événement ?', 'ev.hand': 'À la main', 'ev.notitle': "Écrivez le titre de l'événement.", 'ev.srcOk': 'Sources : {s} · dernière recherche : {t}', 'ev.srcNo': 'Gemini non relié : ajout à la main seulement.', 'ev.srcErr': 'Problème sources : {e}', 'ev.web': 'Presse', 'ev.read': "Lire l'article",
     'tab.news': 'Actus', 'tab.up': 'Upscale', 'tab.reel': 'Reel', 'tab.site': 'Site',
     'net.moved': 'Studio a redémarré avec un nouveau lien. Rouvrez-le depuis saispress.com/studio',
     'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ne pas publier maintenant)', 'f.publish': 'Publier sur le site',
@@ -687,6 +766,7 @@ function applyLang(l) {
   document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
   renderStatus();
+  if (typeof evRender === 'function' && EV.length) evRender();
   if (NEWS.length) { renderList(); if (cur) openCard(cur.id, true); } else if (newsState) newsMsg();
 }
 
@@ -700,6 +780,8 @@ function showTab(name) {
   $('main').classList.toggle('wide', name === 'news');
   store.set('tab', name);
   window.scrollTo({ top: 0 });
+  if (name === 'events') { evOpenSeen = evSeen; evRender(); }
+  evBadge();
 }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => applyLang(b.dataset.lang));
@@ -1271,10 +1353,186 @@ $('sGo').onclick = async () => {
   $('sGo').disabled = false;
 };
 
+// ───────── Events ─────────
+let EV = [], evEdit = null, evSeen = +(store.get('evSeen') || 0), evOpenSeen = evSeen, evPushEp = '', evKey = '';
+const evToday = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const evLoc = () => LANG === 'fr' ? 'fr-FR' : 'ar-MA';
+
+async function evLoad() {
+  try {
+    const r = await api('/api/events');
+    EV = r.items || []; evKey = r.push_key || '';
+    const m = r.scan;
+    $('evCheck').classList.toggle('hidden', !m.ready);
+    $('evSrcSt').textContent = !m.ready ? t('ev.srcNo')
+      : m.error ? t('ev.srcErr', { e: m.error })
+      : t('ev.srcOk', { s: m.sources.join(', '), t: m.checked ? new Date(m.checked * 1000).toLocaleString(evLoc(), { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) : t('ev.never') });
+    $('evSrcSt').style.color = m.ready && m.error ? 'var(--red)' : '';
+    evRender(); evBadge();
+  } catch (e) { msg($('evMsg'), e.message, 'err'); }
+}
+
+function evBadge() {
+  const n = EV.filter(x => x.created > evSeen && x.status === 'new').length;
+  const on = document.querySelector('nav.tabs button[data-tab=events]').classList.contains('on');
+  $('evBadge').textContent = n > 9 ? '9+' : n;
+  $('evBadge').classList.toggle('hidden', !n || on);
+  if (on && n) { evSeen = Math.max(...EV.map(x => x.created)); store.set('evSeen', evSeen); }
+}
+
+function evItem(x) {
+  const el = document.createElement('div');
+  el.className = 'evitem st-' + x.status + (x.created > evOpenSeen && x.status === 'new' ? ' fresh' : '');
+  const d = document.createElement('div'); d.className = 'evdate';
+  if (x.date) {
+    const dt = new Date(x.date + 'T12:00:00');
+    d.innerHTML = '<b></b><span></span>';
+    d.firstChild.textContent = dt.getDate();
+    d.children[1].textContent = dt.toLocaleDateString(evLoc(), { month: 'short' }) + (dt.getFullYear() !== new Date().getFullYear() ? ' ' + dt.getFullYear() : '');
+  } else d.innerHTML = '<b>?</b>';
+  if (x.time) { const i = document.createElement('i'); i.textContent = x.time; d.append(i); }
+  const b = document.createElement('div'); b.className = 'evbody';
+  const top = document.createElement('div'); top.className = 'evtop';
+  const badge = (txt, cls = '') => { const s = document.createElement('span'); s.className = 'badge ' + cls; s.textContent = txt; top.append(s); };
+  badge(t('ev.t.' + x.type));
+  if (x.status === 'new' && x.created > evOpenSeen) badge(t('ev.new'), 'y');
+  if (x.status === 'cover') badge(t('ev.st.cover'), 'g');
+  const src = document.createElement('span'); src.textContent = x.source === 'web' ? '🌐 ' + (x.from || t('ev.web')) : '✍ ' + t('ev.hand'); top.append(src);
+  const add = (cls, txt) => { if (!txt) return; const e = document.createElement('div'); e.className = cls; e.textContent = txt; b.append(e); };
+  b.append(top);
+  add('t', x.title);
+  add('pl', [x.place && '📍 ' + x.place, x.organizer && '👥 ' + x.organizer].filter(Boolean).join('   '));
+  add('sm2', x.summary);
+  if (x.source === 'web' && x.subject) add('from', '📰 ' + x.subject);
+  if (x.link) { const a = document.createElement('a'); a.className = 'btn ghost sm'; a.style.marginTop = '8px'; a.href = x.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('ev.read') + ' ↗'; b.append(a); }
+  const btns = document.createElement('div'); btns.className = 'btns';
+  for (const st of ['cover', 'done', 'skip']) {
+    const k = document.createElement('button'); k.type = 'button'; k.className = 'btn ghost sm' + (x.status === st ? ' on' : '');
+    k.textContent = t('ev.st.' + st);
+    k.onclick = () => evSet(x.id, { status: x.status === st ? 'new' : st });
+    btns.append(k);
+  }
+  const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'btn ghost sm'; ed.textContent = '✎ ' + t('ev.edit'); ed.onclick = () => evFormOpen(x);
+  const del = document.createElement('button'); del.type = 'button'; del.className = 'btn ghost sm'; del.textContent = '🗑'; del.title = t('ev.del');
+  del.onclick = async () => { if (!confirm(t('ev.delQ'))) return; try { await api('/api/events/' + x.id, { method: 'DELETE' }); await evLoad(); } catch (e) { msg($('evMsg'), e.message, 'err'); } };
+  btns.append(ed, del); b.append(btns);
+  el.append(d, b);
+  return el;
+}
+
+function evRender() {
+  const L = $('evList'); L.innerHTML = '';
+  if (!EV.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = t('ev.empty'); L.append(p); return; }
+  const today = evToday(), tm = new Date(Date.now() + 86400000), tomorrow = new Date(tm - tm.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const key = x => (x.date || '9999') + (x.time || '99:99');
+  const groups = [
+    ['ev.today', EV.filter(x => x.date === today)],
+    ['ev.tomorrow', EV.filter(x => x.date === tomorrow)],
+    ['ev.next', EV.filter(x => x.date > tomorrow)],
+    ['ev.nodate', EV.filter(x => !x.date).sort((a, b) => b.created - a.created)],
+  ];
+  for (const [k, list] of groups) {
+    if (!list.length) continue;
+    const h = document.createElement('div'); h.className = 'evgrp'; h.textContent = t(k); L.append(h);
+    (k === 'ev.nodate' ? list : list.sort((a, b) => key(a) < key(b) ? -1 : 1)).forEach(x => L.append(evItem(x)));
+  }
+  const past = EV.filter(x => x.date && x.date < today).sort((a, b) => key(a) < key(b) ? 1 : -1);
+  if (past.length) {
+    const dd = document.createElement('details'); dd.className = 'evpast';
+    const sm = document.createElement('summary'); sm.className = 'evgrp'; sm.textContent = t('ev.past', { n: past.length });
+    dd.append(sm); past.forEach(x => dd.append(evItem(x))); L.append(dd);
+  }
+}
+
+async function evSet(id, fields) {
+  const fd = new FormData(); for (const [k, v] of Object.entries(fields)) fd.append(k, v);
+  try { await post('/api/events/' + id, fd); await evLoad(); } catch (e) { msg($('evMsg'), e.message, 'err'); }
+}
+
+function evFormOpen(x) {
+  evEdit = x ? x.id : null;
+  $('evType').value = x ? x.type : 'event'; $('evTitle').value = x ? x.title : ''; $('evDate').value = x ? x.date : '';
+  $('evTime').value = x ? x.time : ''; $('evPlace').value = x ? x.place : ''; $('evOrg').value = x ? x.organizer : '';
+  $('evSum').value = x ? x.summary : ''; msg($('evFormMsg'), '');
+  $('evForm').classList.remove('hidden'); $('evForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('evTitle').focus();
+}
+$('evAddBtn').onclick = () => evFormOpen(null);
+$('evCancel').onclick = () => { $('evForm').classList.add('hidden'); evEdit = null; };
+$('evSave').onclick = async () => {
+  if (!$('evTitle').value.trim()) return msg($('evFormMsg'), t('ev.notitle'), 'err');
+  const fd = new FormData();
+  fd.append('type', $('evType').value); fd.append('title', $('evTitle').value); fd.append('date', $('evDate').value);
+  fd.append('time', $('evTime').value); fd.append('place', $('evPlace').value); fd.append('organizer', $('evOrg').value);
+  fd.append('summary', $('evSum').value);
+  if (!evEdit) fd.append('endpoint', evPushEp);
+  $('evSave').disabled = true;
+  try {
+    const it = await post('/api/events' + (evEdit ? '/' + evEdit : ''), fd);
+    if (!evEdit) { evSeen = Math.max(evSeen, it.created); store.set('evSeen', evSeen); }
+    $('evForm').classList.add('hidden'); evEdit = null; await evLoad();
+  } catch (e) { msg($('evFormMsg'), e.message, 'err'); }
+  $('evSave').disabled = false;
+};
+$('evCheck').onclick = async () => {
+  $('evCheck').disabled = true;
+  try {
+    const { job } = await post('/api/events-check', new FormData());
+    const r = await poll(job, $('evBar'), $('evMsg'));
+    msg($('evMsg'), t('ev.checked', { n: r.seen, k: r.new }), 'ok');
+  } catch (e) { msg($('evMsg'), e.message, 'err'); }
+  $('evBar').classList.add('hidden'); $('evCheck').disabled = false; evLoad();
+};
+
+// push: one subscription per phone / browser, sent to Studio
+const evB64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function evPushState() {
+  const show = (txt, on, off) => { $('evPushSt').textContent = txt; $('evPushOn').classList.toggle('hidden', !on); $('evPushOff').classList.toggle('hidden', !off); $('evPushTest').classList.toggle('hidden', !off); };
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return show(t(ios ? 'ev.pushIos' : 'ev.pushNo'));
+  if (!evKey) return show(t('ev.pushSrv'));
+  if (Notification.permission === 'denied') return show(t('ev.pushDenied'));
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && sub.options && sub.options.applicationServerKey) {  // server key changed: subscribe again
+    const k = new Uint8Array(sub.options.applicationServerKey), w = evB64(evKey);
+    if (k.length !== w.length || k.some((v, i) => v !== w[i])) { await sub.unsubscribe().catch(() => {}); sub = null; }
+  }
+  if (sub) {
+    evPushEp = sub.endpoint;
+    api('/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub) }).catch(() => {});
+    show(t('ev.pushOn'), false, true);
+  } else { evPushEp = ''; show(t('ev.pushOff'), true, false); }
+}
+$('evPushOn').onclick = async () => {
+  msg($('evPushMsg'), '');
+  try {
+    if (await Notification.requestPermission() !== 'granted') return evPushState();
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: evB64(evKey) });
+    await api('/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub) });
+  } catch (e) { msg($('evPushMsg'), e.message, 'err'); }
+  evPushState();
+};
+$('evPushOff').onclick = async () => {
+  try {
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (sub) { const fd = new FormData(); fd.append('endpoint', sub.endpoint); await post('/api/push/unsubscribe', fd).catch(() => {}); await sub.unsubscribe(); }
+  } catch (e) { msg($('evPushMsg'), e.message, 'err'); }
+  evPushState();
+};
+$('evPushTest').onclick = async () => {
+  const fd = new FormData(); fd.append('endpoint', evPushEp);
+  try { await post('/api/push/test', fd); msg($('evPushMsg'), t('ev.pushSent'), 'ok'); } catch (e) { msg($('evPushMsg'), e.message, 'err'); }
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.tab) showTab(e.data.tab); });
+
 // ───────── start ─────────
 applyLang(LANG);
-const lastTab = store.get('tab');
+const lastTab = new URLSearchParams(location.search).get('tab') || store.get('tab');
 if (lastTab && $(lastTab)) showTab(lastTab);
+if (location.search) history.replaceState(null, '', '/');
+evLoad().then(evPushState);
+setInterval(evLoad, 120000);
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});</script>
 </body>

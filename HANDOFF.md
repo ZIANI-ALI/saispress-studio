@@ -41,6 +41,22 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
     `pointerdown`), and HEIC/HEIF photos (iPhone, some Samsung) are read with `pillow-heif` (new in requirements; file
     fields accept .heic). Not checked on a real phone yet.
   - API: `/api/cover/photo`, `/api/cover/render` (kind = preview, post or story), `/api/cover/logo`. Photos are kept 2 days in `data/_cover`.
+- **Events** (2026-12-06, user's request): events to cover in the region, found in the news or added by hand, with
+  phone notifications (user's choice: number on the tab + push). The first version read the mailbox
+  journal.sais.akhbar@gmail.com over IMAP; the user then asked to drop the mail and use other sources.
+  - `studio/events.py`: `SOURCES` = 4 Google News RSS searches (`when:2d`, cities of the region OR event words, ar + fr)
+    + RSS of Hespress régions, FesNews, MAP Express. Every 30 min (and at start), articles of the last 3 days not read
+    yet go to Gemini by 40; it returns only upcoming events in the region (PROMPT/SCHEMA; all schema fields must stay
+    `required`, else Gemini leaves them out). Read links are kept in `_events.json` "seen" (6000 max).
+  - Checked from the PC: the 7 sources answer (about 200 articles), 6 real events kept (e.g. the HR forum at Fès on
+    2026-12-17, sit-in at Bouadel/Taounate), 82 s. Some events dated "today" may be reports of the same day.
+  - Sites that did not answer from the PC: fes24.ma, mapfes.ma, region-fes-meknes.ma, fes.ma (503). Facebook pages
+    cannot be read without an account.
+  - API: `GET/POST /api/events`, `POST /api/events/{id}` (edit, status new/cover/done/skip), `DELETE /api/events/{id}`,
+    `POST /api/events-check` (job), `/api/push/subscribe|unsubscribe|test`.
+  - Push: pywebpush, VAPID key derived from BOT_PUBLISH_SECRET (`_vapid`), the same on every run. `sw.js` shows the
+    notification and opens `/?tab=events`. Checked: payload encrypted and decrypted with a local endpoint, VAPID
+    claims OK. Not tested: a real notification on a phone, the sources from the GitHub runner.
 - **Site**: free article, plus the Facebook post after publishing.
   - Voice article (2026-12-06): `studio/article.py`. `POST /api/article/audio` (job: ffmpeg to mono mp3, Gemini with
     the audio inline writes title/body/category/unclear/image_query, then free photo search), `POST /api/article/photos`

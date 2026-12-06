@@ -50,6 +50,7 @@ import montage  # noqa: E402  (vendor/montage_bot/montage.py)
 
 from . import article  # noqa: E402
 from . import covermaker  # noqa: E402
+from . import events as ev  # noqa: E402
 from . import social  # noqa: E402
 from . import upscale as up  # noqa: E402
 
@@ -993,6 +994,108 @@ def api_cover_render(id: str = Form(...), title: str = Form(""), category: str =
 @app.get("/api/cover/logo")
 def api_cover_logo():
     return FileResponse(ROOT / "vendor" / "news_bot" / "assets" / "logo.png", media_type="image/png")
+
+
+# ───────────────────────── Events (news sources + by hand, push to phones) ─────────────────────────
+
+EVENTS = ev.Events(DATA, CFG, GEMINI_KEY, GEMINI_MODELS, SITE_SECRET)
+EVENT_ID = re.compile(r"[0-9a-f]{10}")
+
+
+def events_check() -> dict:
+    out = EVENTS.check()
+    for it in out["new"]:
+        EVENTS.notify_event(it)
+    return {"new": len(out["new"]), "seen": out["seen"]}
+
+
+def _events_loop() -> None:
+    while True:
+        try:
+            EVENTS.cleanup()
+            if EVENTS.ready():
+                events_check()
+        except Exception:  # shown in the tab (scan.error); never stop the app for this
+            traceback.print_exc()
+        time.sleep(1800)
+
+
+@app.on_event("startup")
+def _start_events() -> None:
+    threading.Thread(target=_events_loop, daemon=True, name="events-mail").start()
+
+
+def event_form(type, title, date, time_, place, organizer, summary) -> dict:
+    return {"type": type, "title": title, "date": date, "time": time_, "place": place, "organizer": organizer, "summary": summary}
+
+
+@app.get("/api/events")
+def api_events():
+    return EVENTS.listing()
+
+
+@app.post("/api/events")
+def api_event_add(title: str = Form(...), type: str = Form("event"), date: str = Form(""), time_: str = Form("", alias="time"),
+                  place: str = Form(""), organizer: str = Form(""), summary: str = Form(""), endpoint: str = Form("")):
+    if not title.strip():
+        raise HTTPException(400, "Titre khawi")
+    it = EVENTS.add(event_form(type, title, date, time_, place, organizer, summary))
+    NET_POOL.submit(EVENTS.notify_event, it, endpoint)  # everyone else gets it on the phone
+    return it
+
+
+@app.post("/api/events/{eid}")
+def api_event_edit(eid: str, title: str = Form(None), type: str = Form(None), date: str = Form(None),
+                   time_: str = Form(None, alias="time"), place: str = Form(None), organizer: str = Form(None),
+                   summary: str = Form(None), status: str = Form(None)):
+    if not EVENT_ID.fullmatch(eid):
+        raise HTTPException(400, "id")
+    fields = {k: v for k, v in {**event_form(type, title, date, time_, place, organizer, summary), "status": status}.items()
+              if v is not None}
+    try:
+        return EVENTS.edit(eid, fields)
+    except KeyError:
+        raise HTTPException(404, "Event ma kaynch")
+
+
+@app.delete("/api/events/{eid}")
+def api_event_delete(eid: str):
+    if not EVENT_ID.fullmatch(eid):
+        raise HTTPException(400, "id")
+    EVENTS.delete(eid)
+    return {"ok": True}
+
+
+@app.post("/api/events-check")
+def api_events_check():
+    if not EVENTS.ready():
+        raise HTTPException(400, "Gemini ma mrbotch (GEMINI_API_KEY).")
+    jid, _ = new_job("events")
+    run_job(NET_POOL, jid, events_check)
+    return {"job": jid}
+
+
+@app.post("/api/push/subscribe")
+async def api_push_subscribe(req: Request):
+    try:
+        EVENTS.subscribe(await req.json())
+    except (ValueError, TypeError):
+        raise HTTPException(400, "subscription ghalta")
+    return {"ok": True}
+
+
+@app.post("/api/push/unsubscribe")
+def api_push_unsubscribe(endpoint: str = Form(...)):
+    EVENTS.unsubscribe(endpoint)
+    return {"ok": True}
+
+
+@app.post("/api/push/test")
+def api_push_test(endpoint: str = Form(...)):
+    n = EVENTS.notify("SaisPress Studio", "Notifications khddamin ✓", only=endpoint)
+    if not n:
+        raise HTTPException(400, "Notification ma wsltch")
+    return {"ok": True}
 
 
 def main():

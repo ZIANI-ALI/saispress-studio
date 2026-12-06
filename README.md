@@ -1,6 +1,6 @@
 # SaisPress Studio
 
-Page for the team: make reels and covers, send articles to saispress.com, upscale photos.
+Page for the team: make reels and covers, send articles to saispress.com, upscale photos, follow the events to cover.
 Works on PC and phone, in Darija, Arabic or French (buttons at the top right).
 
 ## Start on this PC only
@@ -35,7 +35,7 @@ https://saispress.com/admin/studio (menu «الاستوديو»), with no passwo
 - Do not run `start-online.bat` with the same tunnel token while the Actions run is on: both would answer the same link.
 - Every minute the worker sends its link to `https://saispress.com/api/studio` (Bearer `BOT_PUBLISH_SECRET`). The site
   page signs a 2-minute, one-use token with a key made from the same secret; Studio checks it at `/sso`.
-- Kept between runs (Actions cache): `_published.json`, `_ig.json`. Job files (photos, videos) are not.
+- Kept between runs (Actions cache): `_published.json`, `_ig.json`, `_events.json`, `_push.json`. Job files (photos, videos) are not.
 - Setup, once, in the GitHub repo of Studio (must be public for free minutes; secrets stay private):
   - Secrets: `STUDIO_PASSWORD` (8+ characters), `BOT_PUBLISH_SECRET` (same as hPanel), `GEMINI_API_KEY`, `CLOUDFLARE_TUNNEL_TOKEN`, `IG_ACCESS_TOKEN` (optional), `YTDLP_COOKIES` (optional, content of cookies.txt).
   - Variables: `STUDIO_ENABLED` = `true`, `STUDIO_PUBLIC_URL` = `https://studio.saispress.com`, `IG_USER_ID` (optional), `GEMINI_MODELS` (optional).
@@ -55,6 +55,16 @@ https://saispress.com/admin/studio (menu «الاستوديو»), with no passwo
   The Instagram token lasts 60 days: Studio extends it by itself (checked every 6 hours while it runs, extended when
   less than 10 days are left), like the news bot. If it cannot, the Instagram pill at the top turns red: generate a new
   token on developers.facebook.com and replace `IG_ACCESS_TOKEN` in `.env`. Not running for 60 days = token expired.
+- **Events**: events to cover in the Fès-Meknès region (activities, strikes, sit-ins, press conferences...). Two sources:
+  - News: every 30 minutes Studio reads Google News searches (cities of the region + event words, Arabic and French)
+    and the RSS of Hespress régions, FesNews and MAP Express (list `SOURCES` in `studio/events.py`). Gemini keeps only
+    the announcements of an event still to come in the region (title, date, time, place, organizer) with the link to the
+    article. Each article is read once. "Qelleb daba" searches at once. Needs only the Gemini key.
+  - By hand: "Zid event" (type, title, date, time, place, organizer, details).
+  - Each event: "Ghadi nmchiw", "Tghtta", "Ma n7tajouch", edit, delete. Events dated more than 30 days ago are removed.
+  - Notifications: "Ch3el notifications" in the tab, on each phone or PC. A new event (news, or added by a teammate)
+    arrives as a notification, even with Studio closed. iPhone: only from the app added to the home screen (iOS 16.4+).
+    The push key is made from `BOT_PUBLISH_SECRET` (no new secret).
 - **Upscale ×2**: no tab of its own. A button next to each photo you send (Akhbar > Site, Site, Cover) makes it twice
   bigger with Real-ESRGAN on CPU (same model as the news bot), then uses the bigger photo. Only for photos under 2 MP.
 - **Reel**: link (yt-dlp) or file, title and caption from Gemini, montage from `vendor/montage_bot/montage.py`, cover JPEG.

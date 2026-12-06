@@ -7,3 +7,4 @@ pillow-heif>=0.18
 numpy>=1.26
 onnxruntime>=1.17
 yt-dlp>=2025.1
+pywebpush>=2.0

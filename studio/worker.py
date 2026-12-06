@@ -34,7 +34,7 @@ REGISTER = os.environ.get("STUDIO_REGISTER_URL", "https://saispress.com/api/stud
 RUN_MINUTES = float(os.environ.get("RUN_MINUTES") or 340)
 STATE_DIR = Path(os.environ.get("STATE_DIR") or ROOT / "state")
 # What survives from one run to the next. Job folders (photos, videos) do not.
-STATE_ITEMS = ("_published.json", "_ig.json")
+STATE_ITEMS = ("_published.json", "_ig.json", "_events.json", "_push.json")
 # Named tunnel (Cloudflare account, saispress.com on Cloudflare DNS): fixed link, installable app.
 TUNNEL_TOKEN = os.environ.get("CLOUDFLARE_TUNNEL_TOKEN", "").strip()
 PUBLIC_URL = os.environ.get("STUDIO_PUBLIC_URL", "").strip().rstrip("/")
@@ -61,8 +61,9 @@ def save_state() -> None:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     for name in STATE_ITEMS:
         src = DATA / name
-        if src.is_dir():
-            shutil.copytree(src, STATE_DIR / name, dirs_exist_ok=True)
+        if src.is_dir():  # replaced, so removed files (deleted events) do not come back
+            shutil.rmtree(STATE_DIR / name, ignore_errors=True)
+            shutil.copytree(src, STATE_DIR / name)
         elif src.is_file():
             shutil.copy2(src, STATE_DIR / name)
     log("state saved")
