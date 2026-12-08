@@ -56,7 +56,32 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
     `POST /api/events-check` (job), `/api/push/subscribe|unsubscribe|test`.
   - Push: pywebpush, VAPID key derived from BOT_PUBLISH_SECRET (`_vapid`), the same on every run. `sw.js` shows the
     notification and opens `/?tab=events`. Checked: payload encrypted and decrypted with a local endpoint, VAPID
-    claims OK. Not tested: a real notification on a phone, the sources from the GitHub runner.
+    claims OK.
+  - Live (2026-12-06): commit cf19651 pushed, the old run was cancelled and run #20 started with it. On
+    studio.saispress.com the tab shows, the first scan from the runner had no error (sources FesNews, Google News,
+    Hespress, MAP) and kept 4 events (Aero Industry Connect at Fès on 2026-12-08, HR forum on 2026-12-17, Bouadel
+    sit-in, Loukili nadwa at Meknès). Not tested yet: a real notification on a phone (from the app installed on the
+    home screen; on iPhone not from Safari).
+- **Info** (2026-12-06, user's request): a news show in Darija by our presenter, like the Instagram pages
+  `inidnews` (449k: presenter on camera, 1 or 2 stories per reel, caption = title AR/FR/EN + "المصادر: ...") and
+  `hamza.elouali.elalami` (116k: face cam, short hook captions with 🚨, crime/security, Fès, prices). The tab gives the
+  presenter each story with its details before he records, and fast (before those pages).
+  - `studio/info.py`: `SOURCES` = 11 RSS (checked from the PC; Le360, Alyaoum24, SNRTnews, Medias24, Le Desk, Chouftv
+    refuse or have no feed) + 4 Google News feeds. Every 10 min (loop starts 60 s after the app), articles of the last
+    24 h not read yet go to Gemini by 60 (`PICK`): it groups them by story, gives `score` 1-10, `scope` fes/maroc/monde,
+    `cat`, and `match` = id of a story already kept (then only the sources are added). Kept: score >= 7 (6 for fes).
+  - Sheet (`WRITE`, `write()`): reads up to 4 article pages (`page_text`: the `<p>` of the page; Google News links are
+    not read, only their title), Gemini writes hook, Darija script, facts, context, unclear, official, title_ar/fr/en.
+    `thin` = less than 500 characters of text (only titles): the page tells the presenter to read the article.
+    12 sheets per scan at most (new ones first, then those left).
+  - API: `GET /api/info`, `POST /api/info` (link/text, job), `POST /api/info/{id}` (status new/pick/done/skip, script...),
+    `POST /api/info/{id}/write` (job), `DELETE /api/info/{id}`, `POST /api/info-check` (job). Push for score >= 8 with
+    `EVENTS.notify(..., url="/?tab=info")` (same subscriptions as Events). `_info.json` added to the worker state.
+  - Tested on the PC with the real Gemini: first scan kept 33 stories (e.g. Sidi Ifni bus 10/10 with 9 sources,
+    script in Darija, the gap between 9 and 10 dead noted in "unclear"); second scan 25 min later read 30 articles in
+    69 s and made 1 new story, the others were merged. A Hespress link added by hand gave a full sheet. Page checked at
+    375 px (no sideways scroll) and on desktop. Not pushed yet. Not tested: on the runner, a real push on a phone.
+  - The first prompt gave scripts in fus7a: the WRITE prompt now has Darija words, banned fus7a phrases and an example.
 - **Site**: free article, plus the Facebook post after publishing.
   - Voice article (2026-12-06): `studio/article.py`. `POST /api/article/audio` (job: ffmpeg to mono mp3, Gemini with
     the audio inline writes title/body/category/unclear/image_query, then free photo search), `POST /api/article/photos`
@@ -77,7 +102,13 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
 - News bot (`ZIANI-ALI/saispresse-news-bot`): commit a868e15 on main sends cards to the site (`web_card`, variable `SITE_CARDS_URL`). The cards now arrive: 6 seen on 2026-11-30.
 - Instagram token: Studio extends it every 6 hours when less than 10 days are left. Its state is in `data/_ig.json`; the token itself is never stored there.
 
+- Team codes (2026-12-06): the user asked for 3 codes, each opening some tabs (1 = Site, 2 = all, 3 = Events + Site).
+  It was built and tested locally, then the user asked to drop it and keep one code that opens every tab. That code
+  is the existing secret `STUDIO_PASSWORD`, so the change was reverted and nothing was pushed. If per-tab codes come
+  back: role in the cookie ("<exp>.<role>.<hmac>"), `tabs` in `/api/config`, 403 on the other tabs' APIs.
+
 ## Not tested yet
+- A real Events notification on a phone.
 - Publishing a real article from Akhbar → Site with your own photo.
 - A real Instagram publish from Studio, and a real token refresh.
 

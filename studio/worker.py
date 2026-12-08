@@ -34,7 +34,7 @@ REGISTER = os.environ.get("STUDIO_REGISTER_URL", "https://saispress.com/api/stud
 RUN_MINUTES = float(os.environ.get("RUN_MINUTES") or 340)
 STATE_DIR = Path(os.environ.get("STATE_DIR") or ROOT / "state")
 # What survives from one run to the next. Job folders (photos, videos) do not.
-STATE_ITEMS = ("_published.json", "_ig.json", "_events.json", "_push.json")
+STATE_ITEMS = ("_published.json", "_ig.json", "_events.json", "_push.json", "_info.json")
 # Named tunnel (Cloudflare account, saispress.com on Cloudflare DNS): fixed link, installable app.
 TUNNEL_TOKEN = os.environ.get("CLOUDFLARE_TUNNEL_TOKEN", "").strip()
 PUBLIC_URL = os.environ.get("STUDIO_PUBLIC_URL", "").strip().rstrip("/")

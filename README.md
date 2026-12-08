@@ -65,6 +65,18 @@ https://saispress.com/admin/studio (menu «الاستوديو»), with no passwo
   - Notifications: "Ch3el notifications" in the tab, on each phone or PC. A new event (news, or added by a teammate)
     arrives as a notification, even with Studio closed. iPhone: only from the app added to the home screen (iOS 16.4+).
     The push key is made from `BOT_PUBLISH_SECRET` (no new secret).
+- **Info**: the news our presenter tells on camera (daily news show in Darija on Instagram).
+  - Every 10 minutes Studio reads the RSS of Moroccan news sites (Hespress, Hespress FR, MAP, Madar21, Barlamane,
+    Hibapress, Kifache, Febrayer, Assabah, Lakome, FesNews) and Google News (Morocco top news + Fès-Meknès), list
+    `SOURCES` in `studio/info.py`. Gemini groups the articles by story, keeps the ones that work for the show with a
+    score out of 10 (7 and more, 6 for Fès-Meknès) and adds new outlets to a story already kept.
+  - For each story Studio reads the article pages and Gemini writes the presenter's sheet: hook, Darija script
+    (30-50 s), key facts, why it matters, what is not confirmed, the official source, titles in Arabic, French and
+    English, and the sources. "Copy caption" gives the caption: the three titles and the sources.
+  - "Zid khbar": a link (the page is read) or a pasted text, the sheet is written at once.
+  - Each story: "F l7al9a" (for the next show), "Tsowwer", "Ma n7tajouch", edit the script, rewrite, delete.
+    Stories are removed after 72 hours, except those marked "F l7al9a".
+  - Stories with 8/10 and more go to the phones that turned on notifications in the Events tab.
 - **Upscale ×2**: no tab of its own. A button next to each photo you send (Akhbar > Site, Site, Cover) makes it twice
   bigger with Real-ESRGAN on CPU (same model as the news bot), then uses the bigger photo. Only for photos under 2 MP.
 - **Reel**: link (yt-dlp) or file, title and caption from Gemini, montage from `vendor/montage_bot/montage.py`, cover JPEG.

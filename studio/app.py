@@ -51,6 +51,7 @@ import montage  # noqa: E402  (vendor/montage_bot/montage.py)
 from . import article  # noqa: E402
 from . import covermaker  # noqa: E402
 from . import events as ev  # noqa: E402
+from . import info as inf  # noqa: E402
 from . import social  # noqa: E402
 from . import upscale as up  # noqa: E402
 
@@ -1072,6 +1073,97 @@ def api_events_check():
         raise HTTPException(400, "Gemini ma mrbotch (GEMINI_API_KEY).")
     jid, _ = new_job("events")
     run_job(NET_POOL, jid, events_check)
+    return {"job": jid}
+
+
+# ───────────────────────── Info (stories for the presenter's news show) ─────────────────────────
+
+INFO = inf.Info(DATA, GEMINI_KEY, GEMINI_MODELS, notify=EVENTS.notify)
+
+
+def info_check() -> dict:
+    out = INFO.check()
+    for it in out["new"]:
+        if it["score"] >= inf.PUSH_SCORE and it.get("written"):
+            INFO.notify_story(it)
+    return {"new": len(out["new"]), "seen": out["seen"]}
+
+
+def _info_loop() -> None:
+    time.sleep(60)  # after the first Events scan
+    while True:
+        try:
+            INFO.cleanup()
+            if INFO.ready():
+                info_check()
+        except Exception:  # shown in the tab (scan.error); never stop the app for this
+            traceback.print_exc()
+        time.sleep(600)
+
+
+@app.on_event("startup")
+def _start_info() -> None:
+    threading.Thread(target=_info_loop, daemon=True, name="info").start()
+
+
+@app.get("/api/info")
+def api_info():
+    return INFO.listing()
+
+
+@app.post("/api/info")
+def api_info_add(link: str = Form(""), text: str = Form(""), endpoint: str = Form("")):
+    if not INFO.ready():
+        raise HTTPException(400, "Gemini ma mrbotch (GEMINI_API_KEY).")
+    if not link.strip() and not text.strip():
+        raise HTTPException(400, "7tt lien wla nass")
+
+    def job():
+        it = INFO.add(link, text)
+        INFO.notify_story(it, skip=endpoint)  # everyone else gets it on the phone
+        return it
+    jid, _ = new_job("info")
+    run_job(NET_POOL, jid, job)
+    return {"job": jid}
+
+
+@app.post("/api/info/{iid}")
+def api_info_edit(iid: str, status: str = Form(None), title_ar: str = Form(None), title_fr: str = Form(None),
+                  title_en: str = Form(None), hook: str = Form(None), script: str = Form(None), facts: str = Form(None),
+                  context: str = Form(None), unclear: str = Form(None)):
+    if not EVENT_ID.fullmatch(iid):
+        raise HTTPException(400, "id")
+    fields = {k: v for k, v in dict(status=status, title_ar=title_ar, title_fr=title_fr, title_en=title_en, hook=hook,
+                                    script=script, facts=facts, context=context, unclear=unclear).items() if v is not None}
+    try:
+        return INFO.edit(iid, fields)
+    except KeyError:
+        raise HTTPException(404, "Khbar ma kaynch")
+
+
+@app.post("/api/info/{iid}/write")
+def api_info_write(iid: str):
+    if not EVENT_ID.fullmatch(iid):
+        raise HTTPException(400, "id")
+    jid, _ = new_job("info")
+    run_job(NET_POOL, jid, lambda: INFO.write(iid))
+    return {"job": jid}
+
+
+@app.delete("/api/info/{iid}")
+def api_info_delete(iid: str):
+    if not EVENT_ID.fullmatch(iid):
+        raise HTTPException(400, "id")
+    INFO.delete(iid)
+    return {"ok": True}
+
+
+@app.post("/api/info-check")
+def api_info_check():
+    if not INFO.ready():
+        raise HTTPException(400, "Gemini ma mrbotch (GEMINI_API_KEY).")
+    jid, _ = new_job("info")
+    run_job(NET_POOL, jid, info_check)
     return {"job": jid}
 
 

@@ -259,6 +259,30 @@
   .evbody .btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
   details.evpast summary { cursor: pointer; }
   .mstatus { display: none; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  /* ── Info ── */
+  .infilter { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 6px; }
+  .infilter .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .initem { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+  .initem.fresh { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
+  .initem.st-skip, .initem.st-done { opacity: .62; }
+  .initem > .sum { display: flex; gap: 12px; padding: 12px; cursor: pointer; }
+  .inscore { flex: 0 0 46px; height: 46px; border-radius: 10px; background: var(--ink); color: var(--yellow); display: grid; place-items: center; font-size: 20px; font-weight: 800; line-height: 1; }
+  .inscore.hot { background: var(--red); color: #fff; }
+  .inscore small { display: block; font-size: 10px; font-weight: 600; color: #ddd; }
+  .inbody { flex: 1; min-width: 0; }
+  .inbody .t { font-family: var(--font-ar); font-size: 17px; font-weight: 700; line-height: 1.45; direction: rtl; text-align: right; margin-top: 4px; }
+  .inbody .hk { direction: rtl; text-align: right; font-size: 14px; color: #4a463d; margin-top: 4px; }
+  .indet { border-top: 1px solid var(--line); padding: 12px 14px 14px; }
+  .indet h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+  .indet h4:first-child { margin-top: 2px; }
+  .indet .ar { direction: rtl; text-align: right; }
+  .indet ul { margin: 0; padding: 0 20px 0 0; direction: rtl; text-align: right; line-height: 1.7; }
+  .indet .warn { background: var(--red-soft); color: var(--red); border-radius: 8px; padding: 8px 12px; direction: rtl; text-align: right; font-size: 14px; }
+  .indet .langs div { margin-bottom: 4px; font-size: 14px; }
+  .indet .srcs a { display: block; font-size: 13px; margin-bottom: 4px; color: var(--ink); }
+  .indet .srcs a b { color: var(--muted); font-weight: 600; }
+  .indet textarea { min-height: 200px; font-size: 16px; line-height: 1.8; }
+  .indet .btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
   .mstatus .pill { background: #fff; color: var(--muted); border-color: var(--line); }
 </style>
 </head>
@@ -278,6 +302,7 @@
   <nav class="tabs"><div class="in">
     <button data-tab="news" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><span data-i18n="tab.news"></span></button>
     <button data-tab="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 15h2v2H8z"/></svg><span data-i18n="tab.events"></span><i class="tabbadge hidden" id="evBadge"></i></button>
+    <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg><span data-i18n="tab.info"></span><i class="tabbadge hidden" id="inBadge"></i></button>
     <button data-tab="reel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M2 8h20M8 2l3 6M14 2l3 6"/><path d="M10 12v6l5-3z"/></svg><span data-i18n="tab.reel"></span></button>
     <button data-tab="cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 14h16M8 17.5h8"/><circle cx="15.5" cy="6.5" r="1.5"/></svg><span data-i18n="tab.cover"></span></button>
     <button data-tab="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span data-i18n="tab.site"></span></button>
@@ -522,6 +547,36 @@
   <div id="evList"></div>
 </section>
 
+<!-- ───── Info ───── -->
+<section id="info">
+  <div class="head">
+    <div><h1 data-i18n="in.h"></h1><p id="inSrcSt" class="muted"></p></div>
+    <div class="btns" style="margin-top:0">
+      <button class="btn ghost sm hidden" id="inCheck" type="button">↻ <span data-i18n="ev.check"></span></button>
+      <button class="btn dark sm" id="inAddBtn" type="button">+ <span data-i18n="in.add"></span></button>
+    </div>
+  </div>
+  <div class="bar hidden" id="inBar"><i></i></div>
+  <div class="msg" id="inMsg"></div>
+
+  <div class="card hidden" id="inForm">
+    <label class="f" data-i18n="in.link"></label>
+    <input type="url" id="inLink" placeholder="https://...">
+    <label class="f" data-i18n="in.text"></label>
+    <textarea class="ar" id="inText" style="min-height:90px"></textarea>
+    <div class="btns">
+      <button class="btn" id="inSave" type="button" style="margin-top:0" data-i18n="in.go"></button>
+      <button class="btn ghost" id="inCancel" type="button" style="margin-top:0" data-i18n="ev.cancel"></button>
+    </div>
+    <div class="bar hidden" id="inFormBar"><i></i></div>
+    <div class="msg" id="inFormMsg"></div>
+  </div>
+
+  <p class="muted" data-i18n="in.push"></p>
+  <div class="infilter" id="inFilter"></div>
+  <div id="inList"></div>
+</section>
+
 <!-- ───── Site ───── -->
 <section id="site">
   <div class="head"><div><h1 data-i18n="site.h"></h1><p>saispress.com</p></div></div>
@@ -588,6 +643,7 @@
 const T = {
   dr: {
     'tab.events': 'Events', 'ev.h': 'Events li ghadi nghttiw', 'ev.check': 'Qelleb daba', 'ev.add': 'Zid event', 'ev.checked': '{n} khbar tqraw, {k} event jdid.', 'ev.never': 'mazal', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications mcha3lin f had l appareil: kol event jdid kaywslek.', 'ev.pushOff': 'Ch3el notifications bach ywslek kol event jdid f telephone, 7ta ila kan Studio msdod.', 'ev.pushBtn': 'Ch3el notifications', 'ev.pushStop': 'Tfi', 'ev.pushTest': 'Jerreb', 'ev.pushDenied': 'Notifications mamnou3in f navigateur: 7ellhom mn réglages dyal site (cadenas 7da l lien).', 'ev.pushIos': "F iPhone: zid Studio l écran d'accueil (Partager > Sur l'écran d'accueil), 7ellou mn tma, 3ad ch3el notifications.", 'ev.pushNo': 'Had navigateur ma kay9belch notifications.', 'ev.pushSrv': 'Notifications ma khddaminch f server.', 'ev.pushSent': 'Notification tsiftat ✓', 'ev.type': 'Naw3', 'ev.t.event': 'Nachat', 'ev.t.greve': 'Idrab', 'ev.t.manif': 'Wa9fa / htijaj', 'ev.t.nadwa': 'Nadwa', 'ev.t.autre': 'Khra', 'ev.date': 'Nhar', 'ev.time': 'Sa3a', 'ev.place': 'Blasa', 'ev.org': 'Chkoun mnaddem', 'ev.sum': 'Tafasil', 'ev.save': 'Sjjel', 'ev.cancel': 'Lgha', 'ev.today': 'Lyoum', 'ev.tomorrow': 'Ghedda', 'ev.next': 'Jayin', 'ev.nodate': 'Bla tarikh', 'ev.past': 'Fatou ({n})', 'ev.empty': 'Ma kayn hta event. Zid wa7ed b lyed, wla tsenna l qlba jayya (kol 30 d9i9a).', 'ev.st.cover': 'Ghadi nmchiw', 'ev.st.done': 'Tghtta ✓', 'ev.st.skip': 'Ma n7tajouch', 'ev.new': 'Jdid', 'ev.edit': 'Bddel', 'ev.del': 'Ms7', 'ev.delQ': 'Nms7o had event?', 'ev.hand': 'B lyed', 'ev.notitle': 'Kteb titre dyal event.', 'ev.srcOk': 'Sources: {s} · akhir qlba: {t}', 'ev.srcNo': 'Gemini ma mrbotch: events kayzadou ghir b lyed.', 'ev.srcErr': 'Mochkil f sources: {e}', 'ev.web': 'Akhbar', 'ev.read': '9ra l khbar',
+    'tab.info': 'Info', 'in.h': 'Akhbar l moqadim', 'in.add': 'Zid khbar', 'in.link': 'Lien dyal l khbar', 'in.text': 'Wla 7tt nass l khbar', 'in.go': 'Wjjed l wr9a', 'in.need': '7tt lien wla nass.', 'in.checked': '{n} khbar tqraw, {k} jdid l l moqadim.', 'in.empty': 'Mazal ma kayn hta khbar. Studio kayqelleb kol 10 d9aye9.', 'in.push': '🔔 L akhbar l9wiyin (8/10 o kter) kaywslo f telephone: ch3el notifications f tab Events.', 'in.all': 'Kolchi', 'in.fes': 'Fès-Meknès', 'in.maroc': 'Lmghrib', 'in.monde': "L3alam", 'in.pick': 'F l7al9a', 'in.done': 'Tsowwer ✓', 'in.skip': 'Ma n7tajouch', 'in.g.pick': 'F l7al9a', 'in.g.new': 'Jdad', 'in.g.old': 'Fatou / ma n7tajouch ({n})', 'in.hook': 'Bdya (hook)', 'in.script': 'Script (darija)', 'in.facts': 'L ma3loumat', 'in.ctx': '3lach mohim', 'in.unclear': 'Ma mt2kdch', 'in.official': 'Rasmi', 'in.titles': 'Titres', 'in.sources': 'Sources ({n})', 'in.copyScript': 'Copy script', 'in.copyCap': 'Copy caption', 'in.save': 'Sjjel', 'in.saved': 'Tsjjel ✓', 'in.write': 'Kteb tafasil', 'in.rewrite': '3awed kteb', 'in.nowrite': 'Mazal ma tketbatch l wr9a dyal had l khbar.', 'in.delQ': 'Nms7o had l khbar?', 'in.ago': '9bel {t}', 'in.src': 'sources', 'in.hand': 'B lyed', 'in.c.politique': 'Siyasa', 'in.c.societe': 'Mojtama3', 'in.c.faits': 'Amn / 7awadit', 'in.c.economie': 'Iqtisad', 'in.c.sport': 'Sport', 'in.c.monde': '3alam', 'in.c.autre': 'Khra', 'in.thin': 'Tafasil 9lal: 9ra l khbar 9bel ma tgoulou.',
     'tab.news': 'Akhbar', 'tab.up': 'Upscale', 'tab.reel': 'Reel', 'tab.site': 'Site',
     'net.moved': 'Studio t3awed tbda (lien jdid). 7ell mn saispress.com/studio',
     'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ma ytnchrch daba)', 'f.publish': 'Nchr f site',
@@ -643,6 +699,7 @@ const T = {
   },
   ar: {
     'tab.events': 'الأحداث', 'ev.h': 'أحداث للتغطية', 'ev.check': 'بحث الآن', 'ev.add': 'إضافة حدث', 'ev.checked': 'تمت قراءة {n} خبر، {k} حدث جديد.', 'ev.never': 'لم يتم بعد', 'ev.pushH': 'الإشعارات', 'ev.pushOn': 'الإشعارات مفعلة على هذا الجهاز: يصلك كل حدث جديد.', 'ev.pushOff': 'فعّل الإشعارات ليصلك كل حدث جديد على الهاتف، حتى والتطبيق مغلق.', 'ev.pushBtn': 'تفعيل الإشعارات', 'ev.pushStop': 'إيقاف', 'ev.pushTest': 'تجربة', 'ev.pushDenied': 'الإشعارات ممنوعة في المتصفح: فعّلها من إعدادات الموقع (القفل بجانب الرابط).', 'ev.pushIos': 'في آيفون: أضف الاستوديو إلى الشاشة الرئيسية (مشاركة > إضافة إلى الشاشة الرئيسية)، افتحه من هناك، ثم فعّل الإشعارات.', 'ev.pushNo': 'هذا المتصفح لا يدعم الإشعارات.', 'ev.pushSrv': 'الإشعارات غير مفعلة في الخادم.', 'ev.pushSent': 'تم إرسال الإشعار ✓', 'ev.type': 'النوع', 'ev.t.event': 'نشاط', 'ev.t.greve': 'إضراب', 'ev.t.manif': 'وقفة / احتجاج', 'ev.t.nadwa': 'ندوة', 'ev.t.autre': 'أخرى', 'ev.date': 'التاريخ', 'ev.time': 'الساعة', 'ev.place': 'المكان', 'ev.org': 'الجهة المنظمة', 'ev.sum': 'تفاصيل', 'ev.save': 'حفظ', 'ev.cancel': 'إلغاء', 'ev.today': 'اليوم', 'ev.tomorrow': 'غدا', 'ev.next': 'قادمة', 'ev.nodate': 'بدون تاريخ', 'ev.past': 'سابقة ({n})', 'ev.empty': 'لا توجد أحداث. أضف حدثا يدويا أو انتظر البحث القادم (كل 30 دقيقة).', 'ev.st.cover': 'سنغطيه', 'ev.st.done': 'تمت التغطية ✓', 'ev.st.skip': 'لا داعي', 'ev.new': 'جديد', 'ev.edit': 'تعديل', 'ev.del': 'حذف', 'ev.delQ': 'حذف هذا الحدث؟', 'ev.hand': 'يدوي', 'ev.notitle': 'اكتب عنوان الحدث.', 'ev.srcOk': 'المصادر: {s} · آخر بحث: {t}', 'ev.srcNo': 'Gemini غير مربوط: الأحداث تضاف يدويا فقط.', 'ev.srcErr': 'مشكل في المصادر: {e}', 'ev.web': 'أخبار', 'ev.read': 'قراءة الخبر',
+    'tab.info': 'إنفو', 'in.h': 'أخبار المقدم', 'in.add': 'إضافة خبر', 'in.link': 'رابط الخبر', 'in.text': 'أو الصق نص الخبر', 'in.go': 'تحضير الورقة', 'in.need': 'ضع رابطا أو نصا.', 'in.checked': 'تمت قراءة {n} خبر، {k} جديد للمقدم.', 'in.empty': 'لا توجد أخبار بعد. الاستوديو يبحث كل 10 دقائق.', 'in.push': '🔔 الأخبار القوية (8/10 فما فوق) تصل إلى الهاتف: فعّل الإشعارات في تبويب الأحداث.', 'in.all': 'الكل', 'in.fes': 'فاس مكناس', 'in.maroc': 'المغرب', 'in.monde': 'العالم', 'in.pick': 'في الحلقة', 'in.done': 'تم التصوير ✓', 'in.skip': 'لا داعي', 'in.g.pick': 'في الحلقة', 'in.g.new': 'جديدة', 'in.g.old': 'سابقة / مستبعدة ({n})', 'in.hook': 'البداية', 'in.script': 'السكريبت (دارجة)', 'in.facts': 'المعلومات', 'in.ctx': 'لماذا يهم', 'in.unclear': 'غير مؤكد', 'in.official': 'المصدر الرسمي', 'in.titles': 'العناوين', 'in.sources': 'المصادر ({n})', 'in.copyScript': 'نسخ السكريبت', 'in.copyCap': 'نسخ الوصف', 'in.save': 'حفظ', 'in.saved': 'تم الحفظ ✓', 'in.write': 'كتابة التفاصيل', 'in.rewrite': 'إعادة الكتابة', 'in.nowrite': 'لم تكتب ورقة هذا الخبر بعد.', 'in.delQ': 'حذف هذا الخبر؟', 'in.ago': 'منذ {t}', 'in.src': 'مصادر', 'in.hand': 'يدوي', 'in.c.politique': 'سياسة', 'in.c.societe': 'مجتمع', 'in.c.faits': 'أمن وحوادث', 'in.c.economie': 'اقتصاد', 'in.c.sport': 'رياضة', 'in.c.monde': 'دولي', 'in.c.autre': 'أخرى', 'in.thin': 'التفاصيل قليلة: اقرأ الخبر قبل تقديمه.',
     'tab.news': 'الأخبار', 'tab.up': 'تكبير الصور', 'tab.reel': 'ريل', 'tab.site': 'الموقع',
     'net.moved': 'أُعيد تشغيل الاستوديو برابط جديد. افتحه من saispress.com/studio',
     'f.title': 'العنوان', 'f.cat': 'التصنيف', 'f.draft': 'مسودة (لا يُنشر الآن)', 'f.publish': 'انشر في الموقع',
@@ -698,6 +755,7 @@ const T = {
   },
   fr: {
     'tab.events': 'Événements', 'ev.h': 'Événements à couvrir', 'ev.check': 'Chercher', 'ev.add': 'Ajouter', 'ev.checked': '{n} article(s) lu(s), {k} nouvel(s) événement(s).', 'ev.never': 'jamais', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications activées sur cet appareil : chaque nouvel événement arrive ici.', 'ev.pushOff': 'Activez les notifications pour recevoir chaque nouvel événement sur le téléphone, même app fermée.', 'ev.pushBtn': 'Activer les notifications', 'ev.pushStop': 'Désactiver', 'ev.pushTest': 'Tester', 'ev.pushDenied': 'Notifications bloquées : autorisez-les dans les réglages du site (cadenas près du lien).', 'ev.pushIos': "Sur iPhone : ajoutez Studio à l'écran d'accueil (Partager > Sur l'écran d'accueil), ouvrez-le de là, puis activez.", 'ev.pushNo': 'Ce navigateur ne gère pas les notifications.', 'ev.pushSrv': 'Notifications non disponibles sur le serveur.', 'ev.pushSent': 'Notification envoyée ✓', 'ev.type': 'Type', 'ev.t.event': 'Activité', 'ev.t.greve': 'Grève', 'ev.t.manif': 'Sit-in / manif', 'ev.t.nadwa': 'Conférence', 'ev.t.autre': 'Autre', 'ev.date': 'Date', 'ev.time': 'Heure', 'ev.place': 'Lieu', 'ev.org': 'Organisateur', 'ev.sum': 'Détails', 'ev.save': 'Enregistrer', 'ev.cancel': 'Annuler', 'ev.today': "Aujourd'hui", 'ev.tomorrow': 'Demain', 'ev.next': 'À venir', 'ev.nodate': 'Sans date', 'ev.past': 'Passés ({n})', 'ev.empty': 'Aucun événement. Ajoutez-en un ou attendez la prochaine recherche (toutes les 30 min).', 'ev.st.cover': 'On couvre', 'ev.st.done': 'Couvert ✓', 'ev.st.skip': 'Ignorer', 'ev.new': 'Nouveau', 'ev.edit': 'Modifier', 'ev.del': 'Supprimer', 'ev.delQ': 'Supprimer cet événement ?', 'ev.hand': 'À la main', 'ev.notitle': "Écrivez le titre de l'événement.", 'ev.srcOk': 'Sources : {s} · dernière recherche : {t}', 'ev.srcNo': 'Gemini non relié : ajout à la main seulement.', 'ev.srcErr': 'Problème sources : {e}', 'ev.web': 'Presse', 'ev.read': "Lire l'article",
+    'tab.info': 'Info', 'in.h': 'Infos du présentateur', 'in.add': 'Ajouter', 'in.link': "Lien de l'article", 'in.text': "Ou collez le texte", 'in.go': 'Préparer la fiche', 'in.need': 'Mettez un lien ou un texte.', 'in.checked': '{n} article(s) lu(s), {k} nouvelle(s) info(s).', 'in.empty': 'Aucune info pour le moment. Studio cherche toutes les 10 min.', 'in.push': '🔔 Les infos fortes (8/10 et plus) arrivent sur le téléphone : activez les notifications dans l’onglet Événements.', 'in.all': 'Tout', 'in.fes': 'Fès-Meknès', 'in.maroc': 'Maroc', 'in.monde': 'Monde', 'in.pick': "Dans l'émission", 'in.done': 'Tourné ✓', 'in.skip': 'Ignorer', 'in.g.pick': "Dans l'émission", 'in.g.new': 'Nouvelles', 'in.g.old': 'Passées / ignorées ({n})', 'in.hook': 'Accroche', 'in.script': 'Script (darija)', 'in.facts': 'Les faits', 'in.ctx': 'Pourquoi c’est important', 'in.unclear': 'Non confirmé', 'in.official': 'Source officielle', 'in.titles': 'Titres', 'in.sources': 'Sources ({n})', 'in.copyScript': 'Copier le script', 'in.copyCap': 'Copier la légende', 'in.save': 'Enregistrer', 'in.saved': 'Enregistré ✓', 'in.write': 'Écrire la fiche', 'in.rewrite': 'Réécrire', 'in.nowrite': "La fiche de cette info n'est pas encore écrite.", 'in.delQ': 'Supprimer cette info ?', 'in.ago': 'il y a {t}', 'in.src': 'sources', 'in.hand': 'À la main', 'in.c.politique': 'Politique', 'in.c.societe': 'Société', 'in.c.faits': 'Faits divers', 'in.c.economie': 'Économie', 'in.c.sport': 'Sport', 'in.c.monde': 'Monde', 'in.c.autre': 'Autre', 'in.thin': "Peu de détails : lisez l'article avant de le présenter.",
     'tab.news': 'Actus', 'tab.up': 'Upscale', 'tab.reel': 'Reel', 'tab.site': 'Site',
     'net.moved': 'Studio a redémarré avec un nouveau lien. Rouvrez-le depuis saispress.com/studio',
     'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ne pas publier maintenant)', 'f.publish': 'Publier sur le site',
@@ -767,6 +825,7 @@ function applyLang(l) {
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
   renderStatus();
   if (typeof evRender === 'function' && EV.length) evRender();
+  if (typeof inRender === 'function') inRender();
   if (NEWS.length) { renderList(); if (cur) openCard(cur.id, true); } else if (newsState) newsMsg();
 }
 
@@ -781,7 +840,8 @@ function showTab(name) {
   store.set('tab', name);
   window.scrollTo({ top: 0 });
   if (name === 'events') { evOpenSeen = evSeen; evRender(); }
-  evBadge();
+  if (name === 'info') { inOpenSeen = inSeen; inRender(); }
+  evBadge(); if (typeof inBadge === 'function') inBadge();
 }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => applyLang(b.dataset.lang));
@@ -1526,13 +1586,198 @@ $('evPushTest').onclick = async () => {
 };
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.tab) showTab(e.data.tab); });
 
+// ───────── Info (stories for the presenter) ─────────
+let INF = [], inSeen = +(store.get('inSeen') || 0), inOpenSeen = inSeen, inScope = store.get('inScope') || '', inOpen = new Set();
+
+async function inLoad() {
+  try {
+    const r = await api('/api/info');
+    INF = r.items || [];
+    const m = r.scan;
+    $('inCheck').classList.toggle('hidden', !m.ready);
+    $('inSrcSt').textContent = !m.ready ? t('ev.srcNo')
+      : m.error ? t('ev.srcErr', { e: m.error })
+      : t('ev.srcOk', { s: m.sources.join(', '), t: m.checked ? new Date(m.checked * 1000).toLocaleString(evLoc(), { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) : t('ev.never') });
+    $('inSrcSt').style.color = m.ready && m.error ? 'var(--red)' : '';
+    inRender(); inBadge();
+  } catch (e) { msg($('inMsg'), e.message, 'err'); }
+}
+
+function inBadge() {
+  const n = INF.filter(x => x.created > inSeen && x.status === 'new' && x.score >= 8).length;
+  const on = document.querySelector('nav.tabs button[data-tab=info]').classList.contains('on');
+  $('inBadge').textContent = n > 9 ? '9+' : n;
+  $('inBadge').classList.toggle('hidden', !n || on);
+  if (on && INF.length) { inSeen = Math.max(inSeen, ...INF.map(x => x.created)); store.set('inSeen', inSeen); }
+}
+
+function inAgo(ts) {
+  const m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
+  const v = m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' j';
+  return t('in.ago', { t: v });
+}
+const inNames = x => [...new Set(x.sources.map(s => s.name))];
+const inCaption = x => [x.title_ar, x.title_fr, x.title_en].filter(Boolean).join('\n.\n') + '\n.\n' + 'المصادر: ' + inNames(x).join('، ');
+
+async function inCopy(btn, text) {
+  try { await navigator.clipboard.writeText(text); } catch { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  const old = btn.textContent; btn.textContent = t('f.copied'); setTimeout(() => btn.textContent = old, 1500);
+}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function btn(text, cls, fn) { const b = el('button', 'btn sm ' + (cls || 'ghost'), text); b.type = 'button'; b.onclick = fn; return b; }
+
+function inItem(x) {
+  const d = el('div', 'initem st-' + x.status + (x.status === 'new' && x.created > inOpenSeen ? ' fresh' : ''));
+  const sum = el('div', 'sum');
+  const sc = el('div', 'inscore' + (x.score >= 8 ? ' hot' : ''));
+  sc.textContent = x.source === 'hand' ? '✍' : x.score;
+  const b = el('div', 'inbody');
+  const top = el('div', 'evtop');
+  const badge = (txt, c) => top.append(el('span', 'badge' + (c ? ' ' + c : ''), txt));
+  badge(t('in.' + x.scope) || x.scope, x.scope === 'fes' ? 'y' : '');
+  badge(t('in.c.' + x.cat));
+  if (x.status === 'pick') badge(t('in.pick'), 'g');
+  if (x.status === 'done') badge(t('in.done'), 'g');
+  top.append(el('span', '', inAgo(x.first || x.created) + ' · ' + inNames(x).length + ' ' + t('in.src')));
+  b.append(top, el('div', 't', x.title_ar || x.title));
+  if (x.hook) b.append(el('div', 'hk', x.hook));
+  sum.append(sc, b);
+  sum.onclick = () => { inOpen.has(x.id) ? inOpen.delete(x.id) : inOpen.add(x.id); inRender(); };
+  d.append(sum);
+  if (inOpen.has(x.id)) d.append(inDetail(x));
+  return d;
+}
+
+function inDetail(x) {
+  const D = el('div', 'indet');
+  const st = el('div', 'btns'); st.style.marginTop = '0';
+  for (const k of ['pick', 'done', 'skip']) {
+    const on = x.status === k;
+    st.append(btn(t('in.' + k), on ? 'on' : 'ghost', () => inSet(x.id, { status: on ? 'new' : k })));
+  }
+  D.append(st);
+  if (!x.written) {
+    D.append(el('p', 'muted', t('in.nowrite')));
+    const w = btn(t('in.write'), 'dark', () => inWrite(x.id, w)); D.append(w);
+  } else {
+    if (x.hook) { D.append(el('h4', '', t('in.hook'))); D.append(el('div', 'ar', x.hook)); }
+    D.append(el('h4', '', t('in.script')));
+    const ta = el('textarea', 'ar'); ta.value = x.script; D.append(ta);
+    const bs = el('div', 'btns');
+    const cs = btn('📋 ' + t('in.copyScript'), 'dark', () => inCopy(cs, ta.value));
+    const sv = btn(t('in.save'), 'ghost', async () => { await inSet(x.id, { script: ta.value }, true); sv.textContent = t('in.saved'); });
+    bs.append(cs, sv); D.append(bs);
+    if (x.facts && x.facts.length) {
+      D.append(el('h4', '', t('in.facts')));
+      const ul = el('ul'); x.facts.forEach(f => ul.append(el('li', '', f))); D.append(ul);
+    }
+    if (x.context) { D.append(el('h4', '', t('in.ctx'))); D.append(el('div', 'ar', x.context)); }
+    if (x.official) { D.append(el('h4', '', t('in.official'))); D.append(el('div', 'ar', x.official)); }
+    if (x.unclear) { D.append(el('h4', '', t('in.unclear'))); D.append(el('div', 'warn', x.unclear)); }
+    if (x.thin) D.append(el('div', 'msg err', t('in.thin')));
+    D.append(el('h4', '', t('in.titles')));
+    const L = el('div', 'langs');
+    if (x.title_ar) L.append(el('div', 'ar', x.title_ar));
+    if (x.title_fr) { const f = el('div', '', x.title_fr); f.dir = 'ltr'; L.append(f); }
+    if (x.title_en) { const f = el('div', '', x.title_en); f.dir = 'ltr'; L.append(f); }
+    D.append(L);
+    const cc = btn('📋 ' + t('in.copyCap'), 'ghost', () => inCopy(cc, inCaption(x)));
+    const bc = el('div', 'btns'); bc.append(cc); D.append(bc);
+  }
+  D.append(el('h4', '', t('in.sources', { n: x.sources.length })));
+  const S = el('div', 'srcs');
+  x.sources.forEach(s => {
+    if (!s.link) return;
+    const a = el('a'); a.href = s.link; a.target = '_blank'; a.rel = 'noopener';
+    const nm = el('b', '', s.name + ' · '); a.append(nm, document.createTextNode((s.title || s.link) + ' ↗')); S.append(a);
+  });
+  D.append(S);
+  const end = el('div', 'btns');
+  if (x.written) { const w = btn('↻ ' + t('in.rewrite'), 'ghost', () => inWrite(x.id, w)); end.append(w); }
+  end.append(btn('🗑', 'ghost', async () => { if (!confirm(t('in.delQ'))) return; try { await api('/api/info/' + x.id, { method: 'DELETE' }); await inLoad(); } catch (e) { msg($('inMsg'), e.message, 'err'); } }));
+  D.append(end);
+  return D;
+}
+
+function inRender() {
+  const F = $('inFilter'); F.innerHTML = '';
+  for (const k of ['', 'fes', 'maroc', 'monde']) {
+    const n = INF.filter(x => (!k || x.scope === k) && x.status !== 'skip' && x.status !== 'done').length;
+    const c = el('button', 'chip' + (inScope === k ? ' on' : ''), t(k ? 'in.' + k : 'in.all') + ' · ' + n); c.type = 'button';
+    c.onclick = () => { inScope = k; store.set('inScope', k); inRender(); };
+    F.append(c);
+  }
+  const L = $('inList'); L.innerHTML = '';
+  const list = INF.filter(x => !inScope || x.scope === inScope);
+  if (!list.length) { L.append(el('p', 'muted', t('in.empty'))); return; }
+  const by = (a, b) => (b.score - a.score) || (b.created - a.created);
+  const groups = [['in.g.pick', list.filter(x => x.status === 'pick').sort(by)],
+                  ['in.g.new', list.filter(x => x.status === 'new').sort((a, b) => (Math.floor(b.created / 3600) - Math.floor(a.created / 3600)) || by(a, b))]];
+  for (const [k, g] of groups) {
+    if (!g.length) continue;
+    L.append(el('div', 'evgrp', t(k))); g.forEach(x => L.append(inItem(x)));
+  }
+  const old = list.filter(x => x.status === 'done' || x.status === 'skip').sort((a, b) => b.created - a.created);
+  if (old.length) {
+    const dd = el('details', 'evpast'); dd.append(el('summary', 'evgrp', t('in.g.old', { n: old.length })));
+    old.forEach(x => dd.append(inItem(x))); L.append(dd);
+  }
+}
+
+async function inSet(id, fields, quiet) {
+  const fd = new FormData(); for (const [k, v] of Object.entries(fields)) fd.append(k, v);
+  try {
+    const it = await post('/api/info/' + id, fd);
+    const i = INF.findIndex(x => x.id === id); if (i >= 0) INF[i] = it;
+    if (!quiet) inRender();
+  } catch (e) { msg($('inMsg'), e.message, 'err'); }
+}
+
+async function inWrite(id, b) {
+  b.disabled = true;
+  try {
+    const { job } = await post('/api/info/' + id + '/write', new FormData());
+    await poll(job, $('inBar'), $('inMsg')); msg($('inMsg'), '');
+    inOpen.add(id); await inLoad();
+  } catch (e) { msg($('inMsg'), e.message, 'err'); }
+  $('inBar').classList.add('hidden'); b.disabled = false;
+}
+
+$('inAddBtn').onclick = () => { $('inForm').classList.remove('hidden'); msg($('inFormMsg'), ''); $('inLink').focus(); };
+$('inCancel').onclick = () => $('inForm').classList.add('hidden');
+$('inSave').onclick = async () => {
+  if (!$('inLink').value.trim() && !$('inText').value.trim()) return msg($('inFormMsg'), t('in.need'), 'err');
+  const fd = new FormData(); fd.append('link', $('inLink').value.trim()); fd.append('text', $('inText').value); fd.append('endpoint', evPushEp);
+  $('inSave').disabled = true;
+  try {
+    const { job } = await post('/api/info', fd);
+    const it = await poll(job, $('inFormBar'), $('inFormMsg'));
+    inSeen = Math.max(inSeen, it.created); store.set('inSeen', inSeen);
+    $('inLink').value = ''; $('inText').value = ''; $('inForm').classList.add('hidden'); msg($('inFormMsg'), '');
+    inOpen.add(it.id); await inLoad();
+  } catch (e) { msg($('inFormMsg'), e.message, 'err'); }
+  $('inFormBar').classList.add('hidden'); $('inSave').disabled = false;
+};
+$('inCheck').onclick = async () => {
+  $('inCheck').disabled = true;
+  try {
+    const { job } = await post('/api/info-check', new FormData());
+    const r = await poll(job, $('inBar'), $('inMsg'));
+    msg($('inMsg'), t('in.checked', { n: r.seen, k: r.new }), 'ok');
+  } catch (e) { msg($('inMsg'), e.message, 'err'); }
+  $('inBar').classList.add('hidden'); $('inCheck').disabled = false; inLoad();
+};
+
 // ───────── start ─────────
 applyLang(LANG);
 const lastTab = new URLSearchParams(location.search).get('tab') || store.get('tab');
 if (lastTab && $(lastTab)) showTab(lastTab);
 if (location.search) history.replaceState(null, '', '/');
 evLoad().then(evPushState);
+inLoad();
 setInterval(evLoad, 120000);
+setInterval(() => { if (!document.querySelector('#info textarea:focus')) inLoad(); }, 120000);
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});</script>
 </body>

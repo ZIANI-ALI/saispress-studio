@@ -271,12 +271,12 @@ class Events:
         with self.lock:
             self.push_file.write_text(json.dumps([s for s in self.subs() if s["endpoint"] != endpoint]), encoding="utf-8")
 
-    def notify(self, title: str, body: str, skip: str = "", only: str = "") -> int:
+    def notify(self, title: str, body: str, skip: str = "", only: str = "", url: str = "/?tab=events") -> int:
         """Sends a push to every subscription (or only one). Returns how many got it. Dead ones are removed."""
         if not self.vapid:
             return 0
         from pywebpush import WebPushException, webpush
-        payload = json.dumps({"title": title[:120], "body": body[:300], "url": "/?tab=events"}, ensure_ascii=False)
+        payload = json.dumps({"title": title[:120], "body": body[:300], "url": url}, ensure_ascii=False)
         sent, dead = 0, []
         for s in self.subs():
             if s["endpoint"] == skip or (only and s["endpoint"] != only):
