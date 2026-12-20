@@ -34,7 +34,7 @@ REGISTER = os.environ.get("STUDIO_REGISTER_URL", "https://saispress.com/api/stud
 RUN_MINUTES = float(os.environ.get("RUN_MINUTES") or 340)
 STATE_DIR = Path(os.environ.get("STATE_DIR") or ROOT / "state")
 # What survives from one run to the next. Job folders (photos, videos) do not.
-STATE_ITEMS = ("_published.json", "_ig.json", "_events.json", "_push.json", "_info.json")
+STATE_ITEMS = ("_published.json", "_ig.json", "_push.json", "_info.json")
 # Named tunnel (Cloudflare account, saispress.com on Cloudflare DNS): fixed link, installable app.
 TUNNEL_TOKEN = os.environ.get("CLOUDFLARE_TUNNEL_TOKEN", "").strip()
 PUBLIC_URL = os.environ.get("STUDIO_PUBLIC_URL", "").strip().rstrip("/")
@@ -136,11 +136,6 @@ def main() -> None:
         signal.signal(sig, lambda *_: stop.set())
 
     restore_state()
-    cookies = os.environ.get("YTDLP_COOKIES", "")
-    if cookies.strip():
-        f = ROOT / "cookies.txt"
-        f.write_text(cookies, encoding="utf-8")
-        os.environ["YTDLP_COOKIES_FILE"] = str(f)
 
     env = {**os.environ, "HOST": "127.0.0.1", "PORT": str(PORT), "STUDIO_ONLINE": "1", "PYTHONUNBUFFERED": "1"}
     app = subprocess.Popen([sys.executable, "-m", "studio.app"], cwd=ROOT, env=env)

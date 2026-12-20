@@ -1,6 +1,7 @@
 # SaisPress Studio
 
-Page for the team: make reels and covers, send articles to saispress.com, upscale photos, follow the events to cover.
+Page for the team: publish the news bot's cards on saispress.com and Instagram, write articles, and prepare the
+presenter's news show.
 Works on PC and phone, in Darija, Arabic or French (buttons at the top right).
 
 ## Start on this PC only
@@ -35,9 +36,9 @@ https://saispress.com/admin/studio (menu «الاستوديو»), with no passwo
 - Do not run `start-online.bat` with the same tunnel token while the Actions run is on: both would answer the same link.
 - Every minute the worker sends its link to `https://saispress.com/api/studio` (Bearer `BOT_PUBLISH_SECRET`). The site
   page signs a 2-minute, one-use token with a key made from the same secret; Studio checks it at `/sso`.
-- Kept between runs (Actions cache): `_published.json`, `_ig.json`, `_events.json`, `_push.json`. Job files (photos, videos) are not.
+- Kept between runs (Actions cache): `_published.json`, `_ig.json`, `_push.json`, `_info.json`. Job files (photos, videos) are not.
 - Setup, once, in the GitHub repo of Studio (must be public for free minutes; secrets stay private):
-  - Secrets: `STUDIO_PASSWORD` (8+ characters), `BOT_PUBLISH_SECRET` (same as hPanel), `GEMINI_API_KEY`, `CLOUDFLARE_TUNNEL_TOKEN`, `IG_ACCESS_TOKEN` (optional), `YTDLP_COOKIES` (optional, content of cookies.txt).
+  - Secrets: `STUDIO_PASSWORD` (8+ characters), `BOT_PUBLISH_SECRET` (same as hPanel), `GEMINI_API_KEY`, `CLOUDFLARE_TUNNEL_TOKEN`, `IG_ACCESS_TOKEN` (optional).
   - Variables: `STUDIO_ENABLED` = `true`, `STUDIO_PUBLIC_URL` = `https://studio.saispress.com`, `IG_USER_ID` (optional), `GEMINI_MODELS` (optional).
   - Actions > Studio > Run workflow, once. To stop: `STUDIO_ENABLED` = `false`.
 
@@ -46,8 +47,9 @@ https://saispress.com/admin/studio (menu «الاستوديو»), with no passwo
 `STUDIO_PASSWORD` is required there, the app refuses to start without it.
 
 ## Parts
-- **Akhbar**: cards of the news bot (from saispress.com). Two separate parts:
-  - **Instagram**: cover + caption. Publishes the post (with `IG_ACCESS_TOKEN` and `IG_USER_ID` in `.env`), or, without them,
+Three tabs: **Site** and **Insta** (the news bot's cards, from saispress.com) and **Akhbar** (the presenter's news).
+- **Site / Insta**: the same cards in both tabs, each with its own part:
+  - **Insta**: cover + caption. Publishes the post (with `IG_ACCESS_TOKEN` and `IG_USER_ID` in `.env`), or, without them,
     gives the files to post by hand. Then gives the story 9:16 of the same cover (bot design) and the link for the sticker.
   - **Site**: shows the photo that goes on the site (or "Tswira khra" to send your own), publishes the article,
     then gives the Facebook post for the groups (text + short link, and the photo).
@@ -55,35 +57,23 @@ https://saispress.com/admin/studio (menu «الاستوديو»), with no passwo
   The Instagram token lasts 60 days: Studio extends it by itself (checked every 6 hours while it runs, extended when
   less than 10 days are left), like the news bot. If it cannot, the Instagram pill at the top turns red: generate a new
   token on developers.facebook.com and replace `IG_ACCESS_TOKEN` in `.env`. Not running for 60 days = token expired.
-- **Events**: events to cover in the Fès-Meknès region (activities, strikes, sit-ins, press conferences...). Two sources:
-  - News: every 30 minutes Studio reads Google News searches (cities of the region + event words, Arabic and French)
-    and the RSS of Hespress régions, FesNews and MAP Express (list `SOURCES` in `studio/events.py`). Gemini keeps only
-    the announcements of an event still to come in the region (title, date, time, place, organizer) with the link to the
-    article. Each article is read once. "Qelleb daba" searches at once. Needs only the Gemini key.
-  - By hand: "Zid event" (type, title, date, time, place, organizer, details).
-  - Each event: "Ghadi nmchiw", "Tghtta", "Ma n7tajouch", edit, delete. Events dated more than 30 days ago are removed.
-  - Notifications: "Ch3el notifications" in the tab, on each phone or PC. A new event (news, or added by a teammate)
-    arrives as a notification, even with Studio closed. iPhone: only from the app added to the home screen (iOS 16.4+).
-    The push key is made from `BOT_PUBLISH_SECRET` (no new secret).
-- **Info**: the news our presenter tells on camera (daily news show in Darija on Instagram).
+- **Akhbar** (code name `info`): the news our presenter tells on camera (daily news show in Darija on Instagram).
   - Every 10 minutes Studio reads the RSS of Moroccan news sites (Hespress, Hespress FR, MAP, Madar21, Barlamane,
     Hibapress, Kifache, Febrayer, Assabah, Lakome, FesNews) and Google News (Morocco top news + Fès-Meknès), list
     `SOURCES` in `studio/info.py`. Gemini groups the articles by story, keeps the ones that work for the show with a
-    score out of 10 (7 and more, 6 for Fès-Meknès) and adds new outlets to a story already kept.
-  - For each story Studio reads the article pages and Gemini writes the presenter's sheet: hook, Darija script
-    (30-50 s), key facts, why it matters, what is not confirmed, the official source, titles in Arabic, French and
+    score out of 10 (8 and more, 7 for Fès-Meknès) and adds new outlets to a story already kept.
+  - For each story Studio reads the article pages and Gemini writes the presenter's sheet: hook, Darija facecam
+    script (50-55 s, 5 or 6 parts «المقطع 1...», ends with «تهلاو!»), key facts, why it matters, what is not confirmed, the official source, titles in Arabic, French and
     English, and the sources. "Copy caption" gives the caption: the three titles and the sources.
   - "Zid khbar": a link (the page is read) or a pasted text, the sheet is written at once.
   - Each story: "F l7al9a" (for the next show), "Tsowwer", "Ma n7tajouch", edit the script, rewrite, delete.
     Stories are removed after 72 hours, except those marked "F l7al9a".
-  - Stories with 8/10 and more go to the phones that turned on notifications in the Events tab.
-- **Upscale ×2**: no tab of its own. A button next to each photo you send (Akhbar > Site, Site, Cover) makes it twice
+  - «Qelleb daba» (and the scan every 10 minutes) also adds new articles to stories already kept and writes their
+    sheet again («Tafasil jdad»), except a script changed by hand.
+  - Stories with 9/10 and 10/10 go to the phones that turned on notifications in this tab.
+- **Upscale ×2**: no tab of its own. A button next to each photo you send (Site part of a card, and the free article) makes it twice
   bigger with Real-ESRGAN on CPU (same model as the news bot), then uses the bigger photo. Only for photos under 2 MP.
-- **Reel**: link (yt-dlp) or file, title and caption from Gemini, montage from `vendor/montage_bot/montage.py`, cover JPEG.
-- **Cover**: your own photo under the news bot's cover design (`vendor/news_bot/cover.py`). Write the title (font and size
-  come from the bot, the size follows the length), pick the category, form (photo on top / whole photo), عاجل, صورة تعبيرية.
-  Drag the photo to frame it, drag the logo where you want. Downloads the post 4:5 and the story 9:16. Photos are kept 2 days in `data/_cover`.
-- **Site**: publishes title, text, category and photo through `/api/bot/publish` (SEO auto), after a confirm. Tick "Brouillon" to send a draft instead.
+- **Maqal jdid** (button in the Site tab): publishes title, text, category and photo through `/api/bot/publish` (SEO auto), after a confirm. Tick "Brouillon" to send a draft instead.
   **Golha b sswt**: record the topic (or send an audio file, 10 min max). Gemini listens and writes the article in Arabic
   (title, text, category), and lists what was not clear. Without a photo of yours, Studio shows free photos
   (Openverse, plus Pexels / Pixabay if the secrets `PEXELS_API_KEY` / `PIXABAY_API_KEY` are set), picks the first one,
@@ -95,9 +85,11 @@ https://saispress.com/admin/studio (menu «الاستوديو»), with no passwo
   After publishing, Gemini writes the Facebook post for the groups.
 
 ## Notes
-- Login: one shared password, session of 14 days. Changing `STUDIO_PASSWORD` logs everyone out.
+- Login: one shared password (`STUDIO_PASSWORD`), session of 14 days. Changing it logs everyone out.
+  A second password, `STUDIO_PASSWORD_AKHBAR` (optional, `.env` and the GitHub secret of the same name), opens only
+  the Akhbar tab: for the presenter.
   8 wrong passwords in 15 minutes block that address for 15 minutes.
-- `vendor/` is a copy of the montage bot and the news bot. Update it when the bots change.
+- `vendor/news_bot` is a copy of the news bot (cover design, Upscale model). Update it when the bot changes.
 - `bin/fribidi-0.dll` lets Pillow join Arabic letters on Windows.
 - `data/` holds the job files (photos, videos). Safe to empty.
 - Translations are in `studio/static/index.html` (object `T`) and `studio/static/login.html`.

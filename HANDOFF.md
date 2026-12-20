@@ -1,6 +1,6 @@
 # SaisPress Studio: handoff
 
-Last update: 2026-12-06. Read this first in a new conversation, then `README.md`.
+Last update: 2026-12-20. Read this first in a new conversation, then `README.md`.
 
 ## What the app is
 Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, Arabic and French.
@@ -10,7 +10,20 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
 - After any code change, close the `start-online.bat` window and start it again.
 
 ## Tabs
-- **Akhbar**: cards from the news bot, read from `https://saispress.com/api/bot/cards` (kept 3 days on the site). Two parts:
+Since 2026-12-20 (user's request) there are 3 tabs, in this order:
+- **Site** (`data-tab="site"`): the bot cards (section `#news`) with only the Site part, plus a button «Maqal jdid» that
+  opens the free article (section `#article`, the old Site tab; «Rje3» comes back).
+- **Insta** (`data-tab="insta"`): the same cards with only the Instagram part. The old Instagram/Site switch (`.seg`)
+  is hidden: the tab chooses the part (`TABS` and `showTab` in index.html). An old saved tab "news" opens Site.
+- **Akhbar** (`data-tab="info"`): the Info tab under a new name (labels only; ids, API and `?tab=info` unchanged).
+Reel, Cover and Events were removed the same day (user's request): their pages, APIs (`/api/reel/*`, `/api/cover/*`,
+`/api/events*`), `studio/events.py`, `studio/covermaker.py`, `vendor/montage_bot`, `yt-dlp` and the `YTDLP_COOKIES`
+env. The code is in git history (commit a6a6486 and before). Push notifications moved from `events.py` to
+`studio/push.py` (same VAPID key, checked: phones already subscribed keep working); the on/off card is now in the
+Akhbar (Info) tab, and `/api/info` gives `push_key`. `_events.json` is no longer kept between runs.
+
+Notes below by part (older notes on removed tabs were shortened).
+- **Site / Insta** (one "Akhbar" tab before 2026-12-20): cards from the news bot, read from `https://saispress.com/api/bot/cards` (kept 3 days on the site). Two parts:
   - Instagram: publishes the cover with the Graph API (`IG_ACCESS_TOKEN`; the user ID is found by itself), then gives the 9:16 story and the sticker link.
   - Site: shows the 16:9 photo that will be published, with a "Tswira khra" button to send another photo. It publishes the article, then gives the Facebook post with the short link.
   - What was published is kept in `data/_published.json`.
@@ -20,49 +33,9 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
   Akhbar > Site (own photo, or the card photo through `/api/news/upscale`), Site (`sImg`) and Cover. The page sends the
   photo to `/api/upscale`, gets the bigger JPEG back and uses it in place of the first one (`upscaleFile` in index.html).
   Photos over 2 MP are refused (`MAX_INPUT_PIXELS`). Tested on the PC in the three places.
-- **Reel**: link or file, then the montage from `vendor/montage_bot`.
-  - Checked 2026-12-06 against the bot repo `ZIANI-ALI/Saispress_montage_bot`: `montage.py` is the same file
-    (1706 lines), the Gemini prompt (`POST_PROMPT` in app.py) is the same text, assets and yt-dlp options match. So the
-    video is the same as the bot's. Only the way to choose differs (page instead of Telegram buttons). The vendored
-    `bot.py` is ahead of the repo (it sends a cover JPEG); Studio does not use `bot.py`.
-  - Page name of the source (2026-12-06, user's choice): no longer filled by itself, it stays empty (= no source)
-    unless the user types it. The platform is still chosen by itself.
-  - No Instagram publish for reels (the bot has none either): the user downloads reel.mp4 and cover.jpg.
-  - Risk on GitHub Actions: Instagram, TikTok and Facebook often refuse downloads from server IPs without cookies.
-    The secret `YTDLP_COOKIES` is not set in saispress-studio. If a link fails, upload the file instead, or set
-    the secret (content of a cookies.txt). Not tested yet: a real link on the runner.
-- **Cover** (new): the user's photo under the news bot cover design (`studio/covermaker.py`, which uses `vendor/news_bot/cover.py`).
-  - Title size fits by itself.
-  - Choices: form A (photo on top) or D (whole photo), category, عاجل, صورة تعبيرية.
-  - Drag the photo to frame it. Drag the logo anywhere.
-  - Downloads: post 4:5 and story 9:16.
-  - 2026-12-06, user said "the photo does not go up": the API works live (checked from Chrome with a JPG up to
-    4032x3024). Two fixes: a tap on the empty preview now opens the file picker on `click` (phones refuse it on
-    `pointerdown`), and HEIC/HEIF photos (iPhone, some Samsung) are read with `pillow-heif` (new in requirements; file
-    fields accept .heic). Not checked on a real phone yet.
-  - API: `/api/cover/photo`, `/api/cover/render` (kind = preview, post or story), `/api/cover/logo`. Photos are kept 2 days in `data/_cover`.
-- **Events** (2026-12-06, user's request): events to cover in the region, found in the news or added by hand, with
-  phone notifications (user's choice: number on the tab + push). The first version read the mailbox
-  journal.sais.akhbar@gmail.com over IMAP; the user then asked to drop the mail and use other sources.
-  - `studio/events.py`: `SOURCES` = 4 Google News RSS searches (`when:2d`, cities of the region OR event words, ar + fr)
-    + RSS of Hespress régions, FesNews, MAP Express. Every 30 min (and at start), articles of the last 3 days not read
-    yet go to Gemini by 40; it returns only upcoming events in the region (PROMPT/SCHEMA; all schema fields must stay
-    `required`, else Gemini leaves them out). Read links are kept in `_events.json` "seen" (6000 max).
-  - Checked from the PC: the 7 sources answer (about 200 articles), 6 real events kept (e.g. the HR forum at Fès on
-    2026-12-17, sit-in at Bouadel/Taounate), 82 s. Some events dated "today" may be reports of the same day.
-  - Sites that did not answer from the PC: fes24.ma, mapfes.ma, region-fes-meknes.ma, fes.ma (503). Facebook pages
-    cannot be read without an account.
-  - API: `GET/POST /api/events`, `POST /api/events/{id}` (edit, status new/cover/done/skip), `DELETE /api/events/{id}`,
-    `POST /api/events-check` (job), `/api/push/subscribe|unsubscribe|test`.
-  - Push: pywebpush, VAPID key derived from BOT_PUBLISH_SECRET (`_vapid`), the same on every run. `sw.js` shows the
-    notification and opens `/?tab=events`. Checked: payload encrypted and decrypted with a local endpoint, VAPID
-    claims OK.
-  - Live (2026-12-06): commit cf19651 pushed, the old run was cancelled and run #20 started with it. On
-    studio.saispress.com the tab shows, the first scan from the runner had no error (sources FesNews, Google News,
-    Hespress, MAP) and kept 4 events (Aero Industry Connect at Fès on 2026-12-08, HR forum on 2026-12-17, Bouadel
-    sit-in, Loukili nadwa at Meknès). Not tested yet: a real notification on a phone (from the app installed on the
-    home screen; on iPhone not from Safari).
-- **Info** (2026-12-06, user's request): a news show in Darija by our presenter, like the Instagram pages
+- **Reel**, **Cover**, **Events**: removed on 2026-12-20, see above. If the user wants them back, restore from git
+  (a6a6486): Reel needs `vendor/montage_bot` and `yt-dlp`; Cover needs `studio/covermaker.py`.
+- **Info** (shown as «Akhbar» since 2026-12-20; 2026-12-06, user's request): a news show in Darija by our presenter, like the Instagram pages
   `inidnews` (449k: presenter on camera, 1 or 2 stories per reel, caption = title AR/FR/EN + "المصادر: ...") and
   `hamza.elouali.elalami` (116k: face cam, short hook captions with 🚨, crime/security, Fès, prices). The tab gives the
   presenter each story with its details before he records, and fast (before those pages).
@@ -80,8 +53,53 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
   - Tested on the PC with the real Gemini: first scan kept 33 stories (e.g. Sidi Ifni bus 10/10 with 9 sources,
     script in Darija, the gap between 9 and 10 dead noted in "unclear"); second scan 25 min later read 30 articles in
     69 s and made 1 new story, the others were merged. A Hespress link added by hand gave a full sheet. Page checked at
-    375 px (no sideways scroll) and on desktop. Not pushed yet. Not tested: on the runner, a real push on a phone.
+    375 px (no sideways scroll) and on desktop.
   - The first prompt gave scripts in fus7a: the WRITE prompt now has Darija words, banned fus7a phrases and an example.
+    Scripts are much better but still have some fus7a: the presenter must read the script before recording.
+  - MAP (checked 2026-12-08): the Arabic feed `mapexpress.ma/ar/feed` works and its article pages are read in full
+    (3000+ characters). MAP in French has no working feed (`mapexpress.ma/fr/feed` empty, `mapnews.ma/fr/rss.xml`
+    old), so French MAP news only come through Google News, with the title alone.
+  - Live: commit a6a6486 pushed on 2026-12-08 22:14 UTC. A dispatched run takes the commit of the moment it is
+    dispatched, so the pending #36 (dispatched 21:50) still had cf19651. Fix used: "Run workflow" on main started #37,
+    which replaced the pending #36 (concurrency group) without stopping the running one. A scheduled run (#35) shows
+    its creation time in the list, not when it really started (it waited for the run before it).
+    Do not poll the GitHub API without a token in a loop: it hit the rate limit (60 per hour).
+  - State on 2026-12-12 14:12 UTC (read from /api/info in Chrome):
+    - 453 stories in 3.5 days (70, 171, 143, 69 per day), all with a sheet. Scores: 6 = 55, 7 = 205, 8 = 167,
+      9 = 24, 10 = 2. 199 are `thin` (Google News titles only).
+    - No story picked, done or skipped, none added by hand: the team has not used the tab yet.
+    - Too many: about 150 a day, and with 167 stories at 8, the push (score >= 8) could send about 50 notifications
+      a day to every phone.
+    - Last scan (14:03 UTC) error "Gemini HTTP 404". Checked from the PC the same day: `gemini-3.5-flash` and
+      `gemini-3.6-flash` answer 429 (quota of the key used up, most likely by Info), `gemini-3.1-flash` is 404 (does
+      not exist), `gemini-2.5-flash` and `gemini-2.5-flash-lite` are 404 ("no longer available to new users").
+      `gemini-flash-latest`, `gemini-3.5-flash-lite` and `gemini-flash-lite-latest` answer. The old code showed only
+      the last model's error (404), which hid the 429.
+  - Script prompt (2026-12-20, text given by the user): `WRITE` in `info.py` now asks for a facecam script in the
+    "HugoDécrypte" style: Moroccan Darija in Arabic letters, 50-55 s (130-150 words), 5 or 6 parts «المقطع 1: ...»
+    one per line (`write()` puts each part on its own line), a short hook ending with a curiosity question, sources
+    named lightly inside the text ("حسب جريدة..."), presumption of innocence and first-instance vs final judgments,
+    banned phrases ("خبر جديد", "والنتيجة؟", "والحكم؟", "ردوا بالكم"), ending with a question and «تهلاو!».
+    Fields stay the same: hook = part 1, facts = confirmed facts, unclear = what to check before recording.
+    Gemini gets up to 5 sources, newest first, each with its date; the page shows each source's date too.
+    Gemini does not search the web: it only uses the articles Studio read (the user's text asked for research; the
+    scan of 15 feeds plays that role). Tested on the Sidi Ifni story (12 sources): 6 parts, «تهلاو!», 110 words
+    (a bit under 130) and still some fus7a words: the presenter must reread. Old sheets keep the old style until
+    they are written again.
+  - Update on «Qelleb» (2026-12-20, user's request): when a scan finds new articles about a story already written,
+    the sources are added and the story is marked `stale`; the same scan writes the sheet again (before older
+    unwritten stories, within `WRITE_MAX`), sets `refreshed`, and the page shows a «Tafasil jdad» badge and the
+    count in the scan message. A script changed by hand (`edited`) is never overwritten: the page says new details
+    came and «3awed kteb» adds them. Stories marked done or skipped are not rewritten.
+  - Fixed on 2026-12-12 (local, not pushed yet):
+    - Default `GEMINI_MODELS` in `app.py`: `gemini-3.5-flash,gemini-3.6-flash,gemini-flash-latest,
+      gemini-3.5-flash-lite,gemini-flash-lite-latest`. The repo variable `GEMINI_MODELS` in saispress-studio
+      overrides it (`studio.yml`); `gh` is not installed on the PC, so it was not checked: if it is set, empty it
+      or give it the same list.
+    - `article.gemini_error`: errors of every model in one line, e.g. "gemini-2.5-flash: HTTP 404; gemini-3.5-flash:
+      HTTP 429 (quota dyal l key sala)". Used by `gemini_json` (Events, Info, Site verify) and the voice article.
+    - Info keeps stories from 8 (7 for Fès), prompt `PICK` says the same, and pushes only 9 and 10
+      (`MIN_SCORE`, `PUSH_SCORE` in `info.py`). Fewer stories also mean fewer Gemini calls on the shared key.
 - **Site**: free article, plus the Facebook post after publishing.
   - Voice article (2026-12-06): `studio/article.py`. `POST /api/article/audio` (job: ffmpeg to mono mp3, Gemini with
     the audio inline writes title/body/category/unclear/image_query, then free photo search), `POST /api/article/photos`
@@ -102,13 +120,23 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
 - News bot (`ZIANI-ALI/saispresse-news-bot`): commit a868e15 on main sends cards to the site (`web_card`, variable `SITE_CARDS_URL`). The cards now arrive: 6 seen on 2026-11-30.
 - Instagram token: Studio extends it every 6 hours when less than 10 days are left. Its state is in `data/_ig.json`; the token itself is never stored there.
 
+- Akhbar password (2026-12-20, user's request): the old password (`STUDIO_PASSWORD`) still opens everything; a second
+  one, `STUDIO_PASSWORD_AKHBAR`, opens only the Akhbar tab. Its value is in `.env` (given by the user in chat, never in
+  git: the repo is public) and must be put by the user in the secret `STUDIO_PASSWORD_AKHBAR` of saispress-studio
+  (the workflow passes it); without that secret the second password does not work online. Cookie
+  "<exp>.akhbar.<sig>" (the signature covers that password: changing it logs out only those sessions); full sessions
+  keep the old "<exp>.<sig>", so nobody was logged out. The middleware answers 403 to an akhbar login on anything but
+  `/`, `/logout`, `/api/config`, `/api/jobs/`, `/api/info*` and `/api/push/*`. `/api/config` gives `tabs: ["info"]`
+  and the page hides the other tabs and the Site / Instagram pills. Tested on the PC (port 8797): both logins,
+  403 on news, site, upscale and data, the page shows only Akhbar.
 - Team codes (2026-12-06): the user asked for 3 codes, each opening some tabs (1 = Site, 2 = all, 3 = Events + Site).
   It was built and tested locally, then the user asked to drop it and keep one code that opens every tab. That code
   is the existing secret `STUDIO_PASSWORD`, so the change was reverted and nothing was pushed. If per-tab codes come
   back: role in the cookie ("<exp>.<role>.<hmac>"), `tabs` in `/api/config`, 403 on the other tabs' APIs.
 
 ## Not tested yet
-- A real Events notification on a phone.
+- A real Akhbar (Info) notification on a phone.
+- The presenter using the Info tab for a real show.
 - Publishing a real article from Akhbar → Site with your own photo.
 - A real Instagram publish from Studio, and a real token refresh.
 

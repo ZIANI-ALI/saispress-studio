@@ -75,33 +75,33 @@ def write(key: str, models: list[str], mp3: bytes, note: str = "") -> dict:
     body = {"systemInstruction": {"parts": [{"text": ARTICLE_PROMPT}]},
             "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json", "responseSchema": SCHEMA}}
-    last = "Gemini ma jawebch"
+    errs: list[str] = []
     for model in models:
         try:  # key in a header, never in the URL
             r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                            headers={"x-goog-api-key": key}, json=body, timeout=150)
         except httpx.HTTPError as e:
-            last = f"Gemini: {e.__class__.__name__}"
+            errs.append(f"{model}: {e.__class__.__name__}")
             continue
         if r.status_code != 200:
-            last = f"Gemini HTTP {r.status_code}"
+            errs.append(f"{model}: HTTP {r.status_code}")
             continue
         try:
             out = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
         except (KeyError, IndexError, ValueError, TypeError):
-            last = "Gemini jawb b chi 7aja ma mfhoumach"
+            errs.append(f"{model}: jawb b chi 7aja ma mfhoumach")
             continue
         title = str(out.get("title", "")).strip().strip("\"«»").strip()
         text = re.sub(r"\n{3,}", "\n\n", str(out.get("body", "")).strip())
         if not title or len(text) < 80:
-            last = "Gemini ma ktebch maqal (sswt 9sir bzaf wla ma tsm3ch?)"
+            errs.append(f"{model}: ma ktebch maqal (sswt 9sir bzaf wla ma tsm3ch?)")
             continue
         cat = str(out.get("category", "")).strip()
         return {"title": title, "body": text, "category": cat if cat in CATEGORIES else "مجتمع",
                 "transcript": str(out.get("transcript", "")).strip(),
                 "unclear": [str(u).strip() for u in out.get("unclear") or [] if str(u).strip()][:10],
                 "queries": [q.strip() for q in (out.get("image_query") or []) if str(q).strip()][:3]}
-    raise RuntimeError(last)
+    raise RuntimeError(gemini_error(errs))
 
 
 # ── Verify before publishing: rewrite like the news bot, check the photo ──
@@ -159,28 +159,36 @@ PHOTO_SCHEMA = {"type": "OBJECT",
                 "required": ["verdict", "reason"]}
 
 
+def gemini_error(errs: list[str]) -> str:
+    """One line with every model's error. 429 = quota of the key, 404 = model gone."""
+    if not errs:
+        return "Gemini ma jawebch"
+    hint = " (quota dyal l key sala)" if any("HTTP 429" in e for e in errs) else ""
+    return "Gemini: " + "; ".join(errs) + hint
+
+
 def gemini_json(key: str, models: list[str], system: str, parts: list[dict], schema: dict,
                 temperature: float = 0.4, timeout: float = 150) -> dict:
     body = {"systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"temperature": temperature, "responseMimeType": "application/json",
                                  "responseSchema": schema}}
-    last = "Gemini ma jawebch"
+    errs: list[str] = []
     for model in models:
         try:  # key in a header, never in the URL
             r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                            headers={"x-goog-api-key": key}, json=body, timeout=timeout)
         except httpx.HTTPError as e:
-            last = f"Gemini: {e.__class__.__name__}"
+            errs.append(f"{model}: {e.__class__.__name__}")
             continue
         if r.status_code != 200:
-            last = f"Gemini HTTP {r.status_code}"
+            errs.append(f"{model}: HTTP {r.status_code}")
             continue
         try:
             return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
         except (KeyError, IndexError, ValueError, TypeError):
-            last = "Gemini jawb b chi 7aja ma mfhoumach"
-    raise RuntimeError(last)
+            errs.append(f"{model}: jawb b chi 7aja ma mfhoumach")
+    raise RuntimeError(gemini_error(errs))
 
 
 def rewrite(key: str, models: list[str], title: str, body: str) -> dict:

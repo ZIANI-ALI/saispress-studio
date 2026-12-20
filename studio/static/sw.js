@@ -24,21 +24,21 @@ self.addEventListener("fetch", (e) => {
   );
 });
 
-// Push from Studio: new event (Events tab) or strong story for the presenter (Info tab).
+// Push from Studio: strong story for the presenter (Info tab).
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || "SaisPress Studio", {
     body: d.body || "", icon: "/static/icon-192.png", badge: "/static/icon-192.png",
-    tag: d.tag || undefined, data: { url: d.url || "/?tab=events" },
+    tag: d.tag || undefined, data: { url: d.url || "/?tab=info" },
   }));
 });
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || "/?tab=events";
+  const url = (e.notification.data && e.notification.data.url) || "/?tab=info";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-    for (const c of list) if ("focus" in c) { c.postMessage({ tab: new URL(url, self.location.origin).searchParams.get("tab") || "events" }); return c.focus(); }
+    for (const c of list) if ("focus" in c) { c.postMessage({ tab: new URL(url, self.location.origin).searchParams.get("tab") || "info" }); return c.focus(); }
     return self.clients.openWindow(url);
   }));
 });
