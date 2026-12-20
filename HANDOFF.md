@@ -10,7 +10,7 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
 - After any code change, close the `start-online.bat` window and start it again.
 
 ## Tabs
-Since 2026-12-20 (user's request) there are 3 tabs, in this order:
+Since 2026-12-20 (user's request, pushed as ccd3a79; live from the next run) there are 3 tabs, in this order:
 - **Site** (`data-tab="site"`): the bot cards (section `#news`) with only the Site part, plus a button «Maqal jdid» that
   opens the free article (section `#article`, the old Site tab; «Rje3» comes back).
 - **Insta** (`data-tab="insta"`): the same cards with only the Instagram part. The old Instagram/Site switch (`.seg`)
@@ -91,7 +91,7 @@ Notes below by part (older notes on removed tabs were shortened).
     unwritten stories, within `WRITE_MAX`), sets `refreshed`, and the page shows a «Tafasil jdad» badge and the
     count in the scan message. A script changed by hand (`edited`) is never overwritten: the page says new details
     came and «3awed kteb» adds them. Stories marked done or skipped are not rewritten.
-  - Fixed on 2026-12-12 (local, not pushed yet):
+  - Fixed on 2026-12-12 (pushed with ccd3a79 on 2026-12-20):
     - Default `GEMINI_MODELS` in `app.py`: `gemini-3.5-flash,gemini-3.6-flash,gemini-flash-latest,
       gemini-3.5-flash-lite,gemini-flash-lite-latest`. The repo variable `GEMINI_MODELS` in saispress-studio
       overrides it (`studio.yml`); `gh` is not installed on the PC, so it was not checked: if it is set, empty it
