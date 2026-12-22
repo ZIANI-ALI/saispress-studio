@@ -70,7 +70,6 @@
 
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
   .card h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-  .step { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--yellow); display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; flex: 0 0 auto; }
   label.f { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
   input[type=text], input[type=url], textarea, select {
     width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: #fff;
@@ -103,11 +102,6 @@
   .btn.block { width: 100%; }
   .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
-  .drop { border: 2px dashed #d8d4c8; border-radius: 12px; padding: 30px 16px; text-align: center; color: var(--muted); cursor: pointer; background: #FBFAF7; transition: .15s; }
-  .drop svg { width: 34px; height: 34px; color: #b9b3a3; display: block; margin: 0 auto 8px; }
-  .drop b { color: var(--ink); display: block; margin-bottom: 2px; }
-  .drop.over, .drop:hover { border-color: var(--yellow); background: var(--yellow-soft); }
-  .drop.picked { border-style: solid; border-color: var(--yellow); background: var(--yellow-soft); color: var(--ink); }
   input[type=file].plain { width: 100%; padding: 10px; border: 1px dashed #d8d4c8; border-radius: 10px; background: #FBFAF7; font-size: 14px; }
 
   .bar { height: 6px; background: #EEEBE3; border-radius: 99px; overflow: hidden; margin-top: 14px; }
@@ -147,7 +141,6 @@
   .covers img { height: 250px; border-radius: 10px; border: 3px solid transparent; display: block; }
   .covers figure.on img { border-color: var(--yellow); }
   .covers figcaption { font-size: 12px; color: var(--muted); max-width: 200px; margin-top: 4px; }
-  .sep { height: 1px; background: var(--line); margin: 20px -18px; }
   .nhead { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
   .nhead a { color: var(--ink); font-weight: 600; }
   #nTitle { font-size: 20px; line-height: 1.45; margin: 8px 0 4px; }
@@ -212,11 +205,10 @@
     main { margin-top: 14px; padding: 0 12px 24px; }
     .head h1 { font-size: 20px; }
     .card { padding: 16px; border-radius: 12px; }
-    .sep { margin: 18px -16px; }
-    .btn:not(.sm):not(.inline) { width: 100%; }
+    .btn:not(.sm) { width: 100%; }
     .newsgrid { grid-template-columns: minmax(0, 1fr); }
     .nlist { max-height: none; overflow: visible; }
-    .newsgrid.detail .nlist, .newsgrid.detail ~ .listonly { display: none; }
+    .newsgrid.detail .nlist { display: none; }
     .newsgrid:not(.detail) #nDetail { display: none !important; }
     .back { display: inline-flex; margin: 0 0 10px; }
     .covers img { height: 220px; }
@@ -478,27 +470,27 @@ const T = {
   dr: {
     'in.upd': 'Tafasil jdad', 'in.updN': '{u} t7ddo b tafasil jdad.', 'in.stale': 'Wslo tafasil jdad, walakin script tbeddel b lyed: clicki «3awed kteb» ila bghiti tzidhom.',
     'ev.check': 'Qelleb daba', 'ev.never': 'mazal', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications mcha3lin f had l appareil: l akhbar l9wiyin (9/10 o 10/10) kaywslok.', 'ev.pushOff': 'Ch3el notifications bach ywslok l akhbar l9wiyin (9/10 o 10/10) f telephone, 7ta ila kan Studio msdod.', 'ev.pushBtn': 'Ch3el notifications', 'ev.pushStop': 'Tfi', 'ev.pushTest': 'Jerreb', 'ev.pushDenied': 'Notifications mamnou3in f navigateur: 7ellhom mn réglages dyal site (cadenas 7da l lien).', 'ev.pushIos': "F iPhone: zid Studio l écran d'accueil (Partager > Sur l'écran d'accueil), 7ellou mn tma, 3ad ch3el notifications.", 'ev.pushNo': 'Had navigateur ma kay9belch notifications.', 'ev.pushSrv': 'Notifications ma khddaminch f server.', 'ev.pushSent': 'Notification tsiftat ✓', 'ev.cancel': 'Lgha', 'ev.srcOk': 'Sources: {s} · akhir qlba: {t}', 'ev.srcNo': 'Gemini ma mrbotch: events kayzadou ghir b lyed.', 'ev.srcErr': 'Mochkil f sources: {e}',
-    'tab.info': 'Akhbar', 'in.h': 'Akhbar l moqadim', 'in.add': 'Zid khbar', 'in.link': 'Lien dyal l khbar', 'in.text': 'Wla 7tt nass l khbar', 'in.go': 'Wjjed l wr9a', 'in.need': '7tt lien wla nass.', 'in.checked': '{n} khbar tqraw, {k} jdid l l moqadim.', 'in.empty': 'Mazal ma kayn hta khbar. Studio kayqelleb kol 10 d9aye9.', 'in.all': 'Kolchi', 'in.fes': 'Fès-Meknès', 'in.maroc': 'Lmghrib', 'in.monde': "L3alam", 'in.pick': 'F l7al9a', 'in.done': 'Tsowwer ✓', 'in.skip': 'Ma n7tajouch', 'in.g.pick': 'F l7al9a', 'in.g.new': 'Jdad', 'in.g.old': 'Fatou / ma n7tajouch ({n})', 'in.hook': 'Bdya (hook)', 'in.script': 'Script (darija)', 'in.facts': 'L ma3loumat', 'in.ctx': '3lach mohim', 'in.unclear': 'Ma mt2kdch', 'in.official': 'Rasmi', 'in.titles': 'Titres', 'in.sources': 'Sources ({n})', 'in.copyScript': 'Copy script', 'in.copyCap': 'Copy caption', 'in.save': 'Sjjel', 'in.saved': 'Tsjjel ✓', 'in.write': 'Kteb tafasil', 'in.rewrite': '3awed kteb', 'in.nowrite': 'Mazal ma tketbatch l wr9a dyal had l khbar.', 'in.delQ': 'Nms7o had l khbar?', 'in.ago': '9bel {t}', 'in.src': 'sources', 'in.hand': 'B lyed', 'in.c.politique': 'Siyasa', 'in.c.societe': 'Mojtama3', 'in.c.faits': 'Amn / 7awadit', 'in.c.economie': 'Iqtisad', 'in.c.sport': 'Sport', 'in.c.monde': '3alam', 'in.c.autre': 'Khra', 'in.thin': 'Tafasil 9lal: 9ra l khbar 9bel ma tgoulou.',
-    'tab.insta': 'Insta', 'tab.up': 'Upscale', 'tab.site': 'Site', 'news.newart': 'Maqal jdid', 'site.back': 'Rje3',
+    'tab.info': 'Akhbar', 'in.h': 'Akhbar l moqadim', 'in.add': 'Zid khbar', 'in.link': 'Lien dyal l khbar', 'in.text': 'Wla 7tt nass l khbar', 'in.go': 'Wjjed l wr9a', 'in.need': '7tt lien wla nass.', 'in.checked': '{n} khbar tqraw, {k} jdid l l moqadim.', 'in.empty': 'Mazal ma kayn hta khbar. Studio kayqelleb kol 10 d9aye9.', 'in.all': 'Kolchi', 'in.fes': 'Fès-Meknès', 'in.maroc': 'Lmghrib', 'in.monde': "L3alam", 'in.pick': 'F l7al9a', 'in.done': 'Tsowwer ✓', 'in.skip': 'Ma n7tajouch', 'in.g.pick': 'F l7al9a', 'in.g.new': 'Jdad', 'in.g.old': 'Fatou / ma n7tajouch ({n})', 'in.hook': 'Bdya (hook)', 'in.script': 'Script (darija)', 'in.facts': 'L ma3loumat', 'in.ctx': '3lach mohim', 'in.unclear': 'Ma mt2kdch', 'in.official': 'Rasmi', 'in.titles': 'Titres', 'in.sources': 'Sources ({n})', 'in.copyScript': 'Copy script', 'in.copyCap': 'Copy caption', 'in.save': 'Sjjel', 'in.saved': 'Tsjjel ✓', 'in.write': 'Kteb tafasil', 'in.rewrite': '3awed kteb', 'in.nowrite': 'Mazal ma tketbatch l wr9a dyal had l khbar.', 'in.delQ': 'Nms7o had l khbar?', 'in.ago': '9bel {t}', 'in.src': 'sources', 'in.c.politique': 'Siyasa', 'in.c.societe': 'Mojtama3', 'in.c.faits': 'Amn / 7awadit', 'in.c.economie': 'Iqtisad', 'in.c.sport': 'Sport', 'in.c.monde': '3alam', 'in.c.autre': 'Khra', 'in.thin': 'Tafasil 9lal: 9ra l khbar 9bel ma tgoulou.',
+    'tab.insta': 'Insta', 'tab.site': 'Site', 'news.newart': 'Maqal jdid', 'site.back': 'Rje3',
     'net.moved': 'Studio t3awed tbda (lien jdid). 7ell mn saispress.com/studio',
     'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ma ytnchrch daba)', 'f.publish': 'Nchr f site',
-    'f.copy': 'Copier', 'f.copied': 'Tcopiya ✓', 'f.download': 'Telecharger',
+    'f.copy': 'Copier', 'f.copied': 'Tcopiya ✓',
     'news.h': 'Akhbar dyal bot', 'news.refresh': 'Jdid', 'news.back': 'Rje3 l lista', 'news.dlcover': 'Cover Instagram (4:5)',
-    'news.dlraw': 'Tswira asliya', 'news.siteh': 'Nchr f site', 'news.body': 'النسخة 1',
+    'news.dlraw': 'Tswira asliya', 'news.body': 'النسخة 1',
     'news.crop': 'M9tou3a 16:9', 'news.full': 'Kamla', 'news.useup': 'B sora dyal upscale', 'news.caption': 'Caption Instagram',
     'news.loading': 'Kanjib l akhbar…', 'news.count': '{n} khbar (3 iyam lkhrin) · {t}', 'news.none': 'Mazal ma kayn ta khbar. L bot khasso SITE_CARDS_URL.',
     'news.open': 'Fte7 l khbar', 'news.srcimg': 'Tswira d source (bla cover)', 'news.free': '✅ 7orra', 'news.copyr': '⚠️ copyright',
     'news.freeL': '✅ Tswira 7orra, msmou7 tnchrha.', 'news.copyrL': '⚠️ Tswira 3endha copyright (référence): ma tnchrhach bla idn.',
-    'news.onsite': 'f site', 'news.pick': 'Khtar khbar mn l lista.',
+    'news.onsite': 'f site',
     'news.confirmCopy': 'Had tswira 3endha copyright (machi 7orra). Wach 3ndkom l idn tnchrouha?',
-    'up.formats': 'JPG, PNG, WebP', 'up.btn': 'Upscale ×2', 'up.ok': 'Tswira tkbbrat: {d}',
+    'up.btn': 'Upscale ×2', 'up.ok': 'Tswira tkbbrat: {d}',
     'ar.h': 'Golha b sswt', 'ar.sub': 'Sjjel l mawdou3 (b darija, 3arbiya wla français): Gemini kaykteb l maqal o kaykhtar tswira ila ma 3titihach.',
     'ar.rec': 'Sjjel', 'ar.stop': 'Wa9ef', 'ar.again': '3awed sjjel', 'ar.file': 'Fichier audio', 'ar.go': 'Kteb l maqal',
     'ar.done': 'L maqal tkteb ta7t. Raje3 l 3onwan o n-nass 9bel ma tnchr.', 'ar.unclear': 'Ma tsm3ouch mzyan, raje3hom:',
     'ar.nomic': 'Ma 9dertch nfte7 l micro. Sm7 l site b l micro f navigateur, wla sift fichier audio.',
     'ar.free': 'Bla sora dyalk: tswira 7orra (khtar wa7da). Credit kayttzad f akhir l maqal.', 'ar.search': 'Qelleb', 'ar.nophoto': 'Ma l9it ta tswira. Jreb kelmat khrin b l anglais.',
     'ver.go': 'Verifier 9bel ma tnchr', 'ver.text': '✓ L maqal t3awed tkteb b 9wa3id dyal bot (nefs l ma3loumat, siyagha jdida, bla smiyat dyal sites). Raje3o lfo9.',
-    'ver.free': '✓ Tswira mzyana: {r}', 'ver.bank': '✓ Tswira 7orra mn bank dyal tsawer (credit kayttzad f akhir l maqal).',
+    'ver.free': '✓ Tswira mzyana: {r}',
     'ver.copy': '⚠️ Tswira fiha copyright: {r}. Khtar tswira 7orra mn hado:', 'ver.none': 'Ma 3titich tswira. Khtar wa7da mn hado:',
     'ver.own': 'Tswira dyali, ana li sowwertha', 'ver.ownq': 'Mt2ekked bli nta li sowwerti had tswira (wla 3ndek l7e9 tnchrha)?',
     'ver.pick': 'Khtar tswira bach ytl3 bouton dyal nchr.',
@@ -518,32 +510,32 @@ const T = {
     'ig.tokwarn': 'token: {d} iyam', 'ig.tokdays': 'Token dyal Instagram: b9a lih {d} youm (kaytmedd wa7do).',
     'ig.tokhelp': 'Token dyal Instagram ma tmeddch (b9a lih {d} youm). Generer wa7d jdid f developers.facebook.com o bddlo f .env (IG_ACCESS_TOKEN).',
     'news.sitepic': 'Tswira li ghatnchr f site', 'news.ownphoto': 'Tswira khra', 'news.ownx': 'Rje3 l tswira dyal bot',
-    'srv.queue': 'F l queue…', 'srv.run': 'Khddam…', 'srv.done': 'Wajed', 'srv.dl': 'Tanzil dyal l video…', 'srv.gem': 'Gemini kaykteb titre…', 'srv.montage': 'Montage…', 'srv.up': 'Upscale',
+    'srv.queue': 'F l queue…', 'srv.run': 'Khddam…', 'srv.done': 'Wajed', 'srv.up': 'Upscale',
   },
   ar: {
     'in.upd': 'تفاصيل جديدة', 'in.updN': 'تم تحديث {u} بتفاصيل جديدة.', 'in.stale': 'وصلت تفاصيل جديدة، لكن السكريبت عُدّل يدويا: اضغط «إعادة الكتابة» لإضافتها.',
     'ev.check': 'بحث الآن', 'ev.never': 'لم يتم بعد', 'ev.pushH': 'الإشعارات', 'ev.pushOn': 'الإشعارات مفعلة على هذا الجهاز: تصلك الأخبار القوية (9/10 و10/10).', 'ev.pushOff': 'فعّل الإشعارات لتصلك الأخبار القوية (9/10 و10/10) على الهاتف، حتى والتطبيق مغلق.', 'ev.pushBtn': 'تفعيل الإشعارات', 'ev.pushStop': 'إيقاف', 'ev.pushTest': 'تجربة', 'ev.pushDenied': 'الإشعارات ممنوعة في المتصفح: فعّلها من إعدادات الموقع (القفل بجانب الرابط).', 'ev.pushIos': 'في آيفون: أضف الاستوديو إلى الشاشة الرئيسية (مشاركة > إضافة إلى الشاشة الرئيسية)، افتحه من هناك، ثم فعّل الإشعارات.', 'ev.pushNo': 'هذا المتصفح لا يدعم الإشعارات.', 'ev.pushSrv': 'الإشعارات غير مفعلة في الخادم.', 'ev.pushSent': 'تم إرسال الإشعار ✓', 'ev.cancel': 'إلغاء', 'ev.srcOk': 'المصادر: {s} · آخر بحث: {t}', 'ev.srcNo': 'Gemini غير مربوط: الأحداث تضاف يدويا فقط.', 'ev.srcErr': 'مشكل في المصادر: {e}',
-    'tab.info': 'الأخبار', 'in.h': 'أخبار المقدم', 'in.add': 'إضافة خبر', 'in.link': 'رابط الخبر', 'in.text': 'أو الصق نص الخبر', 'in.go': 'تحضير الورقة', 'in.need': 'ضع رابطا أو نصا.', 'in.checked': 'تمت قراءة {n} خبر، {k} جديد للمقدم.', 'in.empty': 'لا توجد أخبار بعد. الاستوديو يبحث كل 10 دقائق.', 'in.all': 'الكل', 'in.fes': 'فاس مكناس', 'in.maroc': 'المغرب', 'in.monde': 'العالم', 'in.pick': 'في الحلقة', 'in.done': 'تم التصوير ✓', 'in.skip': 'لا داعي', 'in.g.pick': 'في الحلقة', 'in.g.new': 'جديدة', 'in.g.old': 'سابقة / مستبعدة ({n})', 'in.hook': 'البداية', 'in.script': 'السكريبت (دارجة)', 'in.facts': 'المعلومات', 'in.ctx': 'لماذا يهم', 'in.unclear': 'غير مؤكد', 'in.official': 'المصدر الرسمي', 'in.titles': 'العناوين', 'in.sources': 'المصادر ({n})', 'in.copyScript': 'نسخ السكريبت', 'in.copyCap': 'نسخ الوصف', 'in.save': 'حفظ', 'in.saved': 'تم الحفظ ✓', 'in.write': 'كتابة التفاصيل', 'in.rewrite': 'إعادة الكتابة', 'in.nowrite': 'لم تكتب ورقة هذا الخبر بعد.', 'in.delQ': 'حذف هذا الخبر؟', 'in.ago': 'منذ {t}', 'in.src': 'مصادر', 'in.hand': 'يدوي', 'in.c.politique': 'سياسة', 'in.c.societe': 'مجتمع', 'in.c.faits': 'أمن وحوادث', 'in.c.economie': 'اقتصاد', 'in.c.sport': 'رياضة', 'in.c.monde': 'دولي', 'in.c.autre': 'أخرى', 'in.thin': 'التفاصيل قليلة: اقرأ الخبر قبل تقديمه.',
-    'tab.insta': 'إنستغرام', 'tab.up': 'تكبير الصور', 'tab.site': 'الموقع', 'news.newart': 'مقال جديد', 'site.back': 'رجوع',
+    'tab.info': 'الأخبار', 'in.h': 'أخبار المقدم', 'in.add': 'إضافة خبر', 'in.link': 'رابط الخبر', 'in.text': 'أو الصق نص الخبر', 'in.go': 'تحضير الورقة', 'in.need': 'ضع رابطا أو نصا.', 'in.checked': 'تمت قراءة {n} خبر، {k} جديد للمقدم.', 'in.empty': 'لا توجد أخبار بعد. الاستوديو يبحث كل 10 دقائق.', 'in.all': 'الكل', 'in.fes': 'فاس مكناس', 'in.maroc': 'المغرب', 'in.monde': 'العالم', 'in.pick': 'في الحلقة', 'in.done': 'تم التصوير ✓', 'in.skip': 'لا داعي', 'in.g.pick': 'في الحلقة', 'in.g.new': 'جديدة', 'in.g.old': 'سابقة / مستبعدة ({n})', 'in.hook': 'البداية', 'in.script': 'السكريبت (دارجة)', 'in.facts': 'المعلومات', 'in.ctx': 'لماذا يهم', 'in.unclear': 'غير مؤكد', 'in.official': 'المصدر الرسمي', 'in.titles': 'العناوين', 'in.sources': 'المصادر ({n})', 'in.copyScript': 'نسخ السكريبت', 'in.copyCap': 'نسخ الوصف', 'in.save': 'حفظ', 'in.saved': 'تم الحفظ ✓', 'in.write': 'كتابة التفاصيل', 'in.rewrite': 'إعادة الكتابة', 'in.nowrite': 'لم تكتب ورقة هذا الخبر بعد.', 'in.delQ': 'حذف هذا الخبر؟', 'in.ago': 'منذ {t}', 'in.src': 'مصادر', 'in.c.politique': 'سياسة', 'in.c.societe': 'مجتمع', 'in.c.faits': 'أمن وحوادث', 'in.c.economie': 'اقتصاد', 'in.c.sport': 'رياضة', 'in.c.monde': 'دولي', 'in.c.autre': 'أخرى', 'in.thin': 'التفاصيل قليلة: اقرأ الخبر قبل تقديمه.',
+    'tab.insta': 'إنستغرام', 'tab.site': 'الموقع', 'news.newart': 'مقال جديد', 'site.back': 'رجوع',
     'net.moved': 'أُعيد تشغيل الاستوديو برابط جديد. افتحه من saispress.com/studio',
     'f.title': 'العنوان', 'f.cat': 'التصنيف', 'f.draft': 'مسودة (لا يُنشر الآن)', 'f.publish': 'انشر في الموقع',
-    'f.copy': 'نسخ', 'f.copied': 'تم النسخ ✓', 'f.download': 'تحميل',
+    'f.copy': 'نسخ', 'f.copied': 'تم النسخ ✓',
     'news.h': 'أخبار البوت', 'news.refresh': 'تحديث', 'news.back': 'رجوع إلى القائمة', 'news.dlcover': 'غلاف إنستغرام (4:5)',
-    'news.dlraw': 'الصورة الأصلية', 'news.siteh': 'النشر في الموقع', 'news.body': 'النسخة 1',
+    'news.dlraw': 'الصورة الأصلية', 'news.body': 'النسخة 1',
     'news.crop': 'مقصوصة 16:9', 'news.full': 'كاملة', 'news.useup': 'بالصورة المكبّرة', 'news.caption': 'وصف إنستغرام',
     'news.loading': 'جارٍ جلب الأخبار…', 'news.count': '{n} خبر (آخر 3 أيام) · {t}', 'news.none': 'لا توجد أخبار بعد. البوت يحتاج SITE_CARDS_URL.',
     'news.open': 'فتح الخبر', 'news.srcimg': 'صورة المصدر (بدون غلاف)', 'news.free': '✅ حرة', 'news.copyr': '⚠️ حقوق محفوظة',
     'news.freeL': '✅ صورة حرة، يمكن نشرها.', 'news.copyrL': '⚠️ صورة بحقوق محفوظة (مرجع): لا تُنشر بدون إذن.',
-    'news.onsite': 'في الموقع', 'news.pick': 'اختر خبراً من القائمة.',
+    'news.onsite': 'في الموقع',
     'news.confirmCopy': 'هذه الصورة محمية بحقوق (ليست حرة). هل لديكم إذن بنشرها؟',
-    'up.formats': 'JPG, PNG, WebP', 'up.btn': 'تكبير ×2', 'up.ok': 'تم تكبير الصورة: {d}',
+    'up.btn': 'تكبير ×2', 'up.ok': 'تم تكبير الصورة: {d}',
     'ar.h': 'قلها بالصوت', 'ar.sub': 'سجّل الموضوع (بالدارجة أو العربية أو الفرنسية): Gemini يكتب المقال ويختار صورة إن لم تضف صورتك.',
     'ar.rec': 'سجّل', 'ar.stop': 'توقف', 'ar.again': 'أعد التسجيل', 'ar.file': 'ملف صوتي', 'ar.go': 'اكتب المقال',
     'ar.done': 'كُتب المقال في الأسفل. راجع العنوان والنص قبل النشر.', 'ar.unclear': 'غير واضح في الصوت، راجعه:',
     'ar.nomic': 'تعذر فتح الميكروفون. اسمح للموقع باستعماله في المتصفح، أو أرسل ملفاً صوتياً.',
     'ar.free': 'بدون صورتك: صورة حرة (اختر واحدة). يُضاف مصدرها في آخر المقال.', 'ar.search': 'بحث', 'ar.nophoto': 'لم أجد صورة. جرب كلمات أخرى بالإنجليزية.',
     'ver.go': 'تحقق قبل النشر', 'ver.text': '✓ أُعيدت كتابة المقال بقواعد البوت (نفس المعلومات، صياغة جديدة، بدون أسماء المواقع). راجعه في الأعلى.',
-    'ver.free': '✓ الصورة سليمة: {r}', 'ver.bank': '✓ صورة حرة من بنك صور (يُضاف مصدرها في آخر المقال).',
+    'ver.free': '✓ الصورة سليمة: {r}',
     'ver.copy': '⚠️ الصورة عليها حقوق: {r}. اختر صورة حرة من هذه:', 'ver.none': 'لم تضف صورة. اختر واحدة من هذه:',
     'ver.own': 'صورتي، أنا من التقطها', 'ver.ownq': 'هل أنت متأكد أنك التقطت هذه الصورة (أو لديك حق نشرها)؟',
     'ver.pick': 'اختر صورة ليظهر زر النشر.',
@@ -563,32 +555,32 @@ const T = {
     'ig.tokwarn': 'الرمز: {d} أيام', 'ig.tokdays': 'رمز إنستغرام: بقي له {d} يوم (يُمدَّد تلقائياً).',
     'ig.tokhelp': 'لم يتم تمديد رمز إنستغرام (بقي له {d} يوم). أنشئ رمزاً جديداً في developers.facebook.com وضعه في .env (IG_ACCESS_TOKEN).',
     'news.sitepic': 'الصورة التي ستُنشر في الموقع', 'news.ownphoto': 'صورة أخرى', 'news.ownx': 'الرجوع لصورة البوت',
-    'srv.queue': 'في الانتظار…', 'srv.run': 'قيد المعالجة…', 'srv.done': 'جاهز', 'srv.dl': 'تحميل الفيديو…', 'srv.gem': 'Gemini يكتب العنوان…', 'srv.montage': 'المونتاج…', 'srv.up': 'تكبير',
+    'srv.queue': 'في الانتظار…', 'srv.run': 'قيد المعالجة…', 'srv.done': 'جاهز', 'srv.up': 'تكبير',
   },
   fr: {
     'in.upd': 'Mise à jour', 'in.updN': '{u} mise(s) à jour avec de nouveaux détails.', 'in.stale': 'Nouveaux détails reçus, mais le script a été modifié à la main : touchez « Réécrire » pour les ajouter.',
     'ev.check': 'Chercher', 'ev.never': 'jamais', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications activées sur cet appareil : les infos fortes (9/10 et 10/10) arrivent ici.', 'ev.pushOff': 'Activez les notifications pour recevoir les infos fortes (9/10 et 10/10) sur le téléphone, même app fermée.', 'ev.pushBtn': 'Activer les notifications', 'ev.pushStop': 'Désactiver', 'ev.pushTest': 'Tester', 'ev.pushDenied': 'Notifications bloquées : autorisez-les dans les réglages du site (cadenas près du lien).', 'ev.pushIos': "Sur iPhone : ajoutez Studio à l'écran d'accueil (Partager > Sur l'écran d'accueil), ouvrez-le de là, puis activez.", 'ev.pushNo': 'Ce navigateur ne gère pas les notifications.', 'ev.pushSrv': 'Notifications non disponibles sur le serveur.', 'ev.pushSent': 'Notification envoyée ✓', 'ev.cancel': 'Annuler', 'ev.srcOk': 'Sources : {s} · dernière recherche : {t}', 'ev.srcNo': 'Gemini non relié : ajout à la main seulement.', 'ev.srcErr': 'Problème sources : {e}',
-    'tab.info': 'Actus', 'in.h': 'Infos du présentateur', 'in.add': 'Ajouter', 'in.link': "Lien de l'article", 'in.text': "Ou collez le texte", 'in.go': 'Préparer la fiche', 'in.need': 'Mettez un lien ou un texte.', 'in.checked': '{n} article(s) lu(s), {k} nouvelle(s) info(s).', 'in.empty': 'Aucune info pour le moment. Studio cherche toutes les 10 min.', 'in.all': 'Tout', 'in.fes': 'Fès-Meknès', 'in.maroc': 'Maroc', 'in.monde': 'Monde', 'in.pick': "Dans l'émission", 'in.done': 'Tourné ✓', 'in.skip': 'Ignorer', 'in.g.pick': "Dans l'émission", 'in.g.new': 'Nouvelles', 'in.g.old': 'Passées / ignorées ({n})', 'in.hook': 'Accroche', 'in.script': 'Script (darija)', 'in.facts': 'Les faits', 'in.ctx': 'Pourquoi c’est important', 'in.unclear': 'Non confirmé', 'in.official': 'Source officielle', 'in.titles': 'Titres', 'in.sources': 'Sources ({n})', 'in.copyScript': 'Copier le script', 'in.copyCap': 'Copier la légende', 'in.save': 'Enregistrer', 'in.saved': 'Enregistré ✓', 'in.write': 'Écrire la fiche', 'in.rewrite': 'Réécrire', 'in.nowrite': "La fiche de cette info n'est pas encore écrite.", 'in.delQ': 'Supprimer cette info ?', 'in.ago': 'il y a {t}', 'in.src': 'sources', 'in.hand': 'À la main', 'in.c.politique': 'Politique', 'in.c.societe': 'Société', 'in.c.faits': 'Faits divers', 'in.c.economie': 'Économie', 'in.c.sport': 'Sport', 'in.c.monde': 'Monde', 'in.c.autre': 'Autre', 'in.thin': "Peu de détails : lisez l'article avant de le présenter.",
-    'tab.insta': 'Insta', 'tab.up': 'Upscale', 'tab.site': 'Site', 'news.newart': 'Nouvel article', 'site.back': 'Retour',
+    'tab.info': 'Actus', 'in.h': 'Infos du présentateur', 'in.add': 'Ajouter', 'in.link': "Lien de l'article", 'in.text': "Ou collez le texte", 'in.go': 'Préparer la fiche', 'in.need': 'Mettez un lien ou un texte.', 'in.checked': '{n} article(s) lu(s), {k} nouvelle(s) info(s).', 'in.empty': 'Aucune info pour le moment. Studio cherche toutes les 10 min.', 'in.all': 'Tout', 'in.fes': 'Fès-Meknès', 'in.maroc': 'Maroc', 'in.monde': 'Monde', 'in.pick': "Dans l'émission", 'in.done': 'Tourné ✓', 'in.skip': 'Ignorer', 'in.g.pick': "Dans l'émission", 'in.g.new': 'Nouvelles', 'in.g.old': 'Passées / ignorées ({n})', 'in.hook': 'Accroche', 'in.script': 'Script (darija)', 'in.facts': 'Les faits', 'in.ctx': 'Pourquoi c’est important', 'in.unclear': 'Non confirmé', 'in.official': 'Source officielle', 'in.titles': 'Titres', 'in.sources': 'Sources ({n})', 'in.copyScript': 'Copier le script', 'in.copyCap': 'Copier la légende', 'in.save': 'Enregistrer', 'in.saved': 'Enregistré ✓', 'in.write': 'Écrire la fiche', 'in.rewrite': 'Réécrire', 'in.nowrite': "La fiche de cette info n'est pas encore écrite.", 'in.delQ': 'Supprimer cette info ?', 'in.ago': 'il y a {t}', 'in.src': 'sources', 'in.c.politique': 'Politique', 'in.c.societe': 'Société', 'in.c.faits': 'Faits divers', 'in.c.economie': 'Économie', 'in.c.sport': 'Sport', 'in.c.monde': 'Monde', 'in.c.autre': 'Autre', 'in.thin': "Peu de détails : lisez l'article avant de le présenter.",
+    'tab.insta': 'Insta', 'tab.site': 'Site', 'news.newart': 'Nouvel article', 'site.back': 'Retour',
     'net.moved': 'Studio a redémarré avec un nouveau lien. Rouvrez-le depuis saispress.com/studio',
     'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ne pas publier maintenant)', 'f.publish': 'Publier sur le site',
-    'f.copy': 'Copier', 'f.copied': 'Copié ✓', 'f.download': 'Télécharger',
+    'f.copy': 'Copier', 'f.copied': 'Copié ✓',
     'news.h': 'Actus du bot', 'news.refresh': 'Actualiser', 'news.back': 'Retour à la liste', 'news.dlcover': 'Cover Instagram (4:5)',
-    'news.dlraw': 'Photo originale', 'news.siteh': 'Publier sur le site', 'news.body': 'Version 1 (النسخة 1)',
+    'news.dlraw': 'Photo originale', 'news.body': 'Version 1 (النسخة 1)',
     'news.crop': 'Recadrée 16:9', 'news.full': 'Entière', 'news.useup': 'Avec la photo upscalée', 'news.caption': 'Légende Instagram',
     'news.loading': 'Chargement des actus…', 'news.count': '{n} actus (3 derniers jours) · {t}', 'news.none': 'Aucune actu pour le moment. Le bot a besoin de SITE_CARDS_URL.',
     'news.open': 'Ouvrir l’actu', 'news.srcimg': 'Photo de la source (sans cover)', 'news.free': '✅ Libre', 'news.copyr': '⚠️ copyright',
     'news.freeL': '✅ Photo libre, publication autorisée.', 'news.copyrL': '⚠️ Photo sous copyright (référence) : ne pas publier sans autorisation.',
-    'news.onsite': 'sur le site', 'news.pick': 'Choisissez une actu dans la liste.',
+    'news.onsite': 'sur le site',
     'news.confirmCopy': 'Cette photo est sous copyright (pas libre). Avez-vous l’autorisation de la publier ?',
-    'up.formats': 'JPG, PNG, WebP', 'up.btn': 'Upscale ×2', 'up.ok': 'Photo agrandie : {d}',
+    'up.btn': 'Upscale ×2', 'up.ok': 'Photo agrandie : {d}',
     'ar.h': 'Dites-le à voix haute', 'ar.sub': 'Enregistrez le sujet (darija, arabe ou français) : Gemini écrit l’article et choisit une photo si vous n’en donnez pas.',
     'ar.rec': 'Enregistrer', 'ar.stop': 'Arrêter', 'ar.again': 'Réenregistrer', 'ar.file': 'Fichier audio', 'ar.go': 'Écrire l’article',
     'ar.done': 'L’article est écrit plus bas. Relisez le titre et le texte avant de publier.', 'ar.unclear': 'Pas clair dans l’audio, à vérifier :',
     'ar.nomic': 'Micro inaccessible. Autorisez le micro dans le navigateur, ou envoyez un fichier audio.',
     'ar.free': 'Sans votre photo : photo libre (choisissez-en une). Le crédit est ajouté à la fin de l’article.', 'ar.search': 'Chercher', 'ar.nophoto': 'Aucune photo. Essayez d’autres mots en anglais.',
     'ver.go': 'Vérifier avant de publier', 'ver.text': '✓ Article réécrit avec les règles du bot (mêmes faits, nouvelle formulation, sans noms de médias). Relisez-le plus haut.',
-    'ver.free': '✓ Photo correcte : {r}', 'ver.bank': '✓ Photo libre d’une banque d’images (crédit ajouté à la fin de l’article).',
+    'ver.free': '✓ Photo correcte : {r}',
     'ver.copy': '⚠️ Photo sous copyright : {r}. Choisissez une photo libre :', 'ver.none': 'Pas de photo. Choisissez-en une :',
     'ver.own': 'C’est ma photo, je l’ai prise', 'ver.ownq': 'Vous êtes sûr d’avoir pris cette photo (ou d’avoir le droit de la publier) ?',
     'ver.pick': 'Choisissez une photo pour afficher le bouton de publication.',
@@ -608,14 +600,14 @@ const T = {
     'ig.tokwarn': 'token : {d} j', 'ig.tokdays': 'Token Instagram : encore {d} jours (prolongé automatiquement).',
     'ig.tokhelp': 'Le token Instagram n’a pas pu être prolongé (encore {d} jours). Générez-en un nouveau sur developers.facebook.com et remplacez IG_ACCESS_TOKEN dans .env.',
     'news.sitepic': 'Photo publiée sur le site', 'news.ownphoto': 'Autre photo', 'news.ownx': 'Revenir à la photo du bot',
-    'srv.queue': 'En file d’attente…', 'srv.run': 'En cours…', 'srv.done': 'Terminé', 'srv.dl': 'Téléchargement de la vidéo…', 'srv.gem': 'Gemini écrit le titre…', 'srv.montage': 'Montage…', 'srv.up': 'Upscale',
+    'srv.queue': 'En file d’attente…', 'srv.run': 'En cours…', 'srv.done': 'Terminé', 'srv.up': 'Upscale',
   },
 };
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 let LANG = T[store.get('lang')] ? store.get('lang') : 'dr';
 const t = (k, vars) => { let s = (T[LANG][k] ?? T.dr[k] ?? k); if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b); return s; };
 // Server job messages are in Darija: show them in the chosen language.
-const SRV = { 'F l queue…': 'srv.queue', 'Khddam…': 'srv.run', 'Wajed': 'srv.done', 'Tanzil dyal l video…': 'srv.dl', 'Gemini kaykteb titre…': 'srv.gem', 'Montage…': 'srv.montage' };
+const SRV = { 'F l queue…': 'srv.queue', 'Khddam…': 'srv.run', 'Wajed': 'srv.done' };
 const srv = (m) => !m ? '' : SRV[m] ? t(SRV[m]) : m.startsWith('Upscale ') ? t('srv.up') + m.slice(7) : m;
 
 function applyLang(l) {
@@ -631,7 +623,7 @@ function applyLang(l) {
 
 // ───────── helpers ─────────
 const $ = (id) => document.getElementById(id);
-let CFG = null, srcRes = null, newsState = null;
+let CFG = null, newsState = null;
 
 // Site and Insta are the same bot cards, each with its own part; the free article opens from Site.
 const TABS = { site: 'news', insta: 'news', info: 'info', article: 'article' };
@@ -732,11 +724,9 @@ async function upscaleFile(f, btn, barEl, msgEl) {
 }
 
 // ───────── Akhbar ─────────
-let NEWS = [], cur = null, curK = 0, nUpJob = null, newsAt = null, nOwn = null, nOwnUrl = null;
+let NEWS = [], newsRaw = '', cur = null, curK = 0, nUpJob = null, newsAt = null, nOwn = null, nOwnUrl = null;
 const img = (c, f) => `/api/news/img/${c.id}/${f}`;
 const has = (c, f) => f && (c.files || []).includes(f);
-const locale = () => LANG === 'fr' ? 'fr-FR' : 'ar-MA';
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 function hhmm(ts) { return ts ? new Date(ts * 1000).toLocaleString('fr-MA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''; }
 function newsMsg() {
   const m = $('nMsg'); m.className = 'muted';
@@ -750,18 +740,19 @@ async function loadNews() {
   newsState = 'loading'; newsMsg();
   try {
     const j = await api('/api/news');
-    NEWS = j.cards || []; newsAt = new Date(); newsState = 'ok';
-    renderList();
+    newsAt = new Date(); newsState = 'ok';
+    const raw = JSON.stringify(j.cards || []);
+    if (raw !== newsRaw) { newsRaw = raw; NEWS = j.cards || []; renderList(); }  // same cards: the list stays as it is
   } catch (e) { newsState = e.message; }
   newsMsg();
 }
 function renderList() {
   const list = $('nList'); list.innerHTML = '';
   for (const c of NEWS) {
-    const it = el('div', 'nitem' + (cur && cur.id === c.id ? ' on' : ''));
+    const it = el('div', 'nitem' + (cur && cur.id === c.id ? ' on' : '')); it.dataset.id = c.id;
     const first = (c.entries || []).find(e => has(c, e.cover));
     const th = el('img'); th.loading = 'lazy'; th.alt = '';
-    if (first) th.src = img(c, first.cover); else if (has(c, c.preview)) th.src = img(c, c.preview);
+    const pic = first ? first.cover : has(c, c.preview) ? c.preview : ''; if (pic) th.src = img(c, pic) + '?thumb=1';
     const box = el('div');
     box.append(el('div', 't', (c.site && c.site.title) || c.title || ''));
     const m = el('div', 'm');
@@ -793,7 +784,7 @@ function openCard(id, keep) {
     if (siteUrl) showFb(siteUrl, st.fb || fbText(cur.fb, siteUrl));
     if (matchMedia('(max-width: 760px)').matches) window.scrollTo({ top: 0 });
   }
-  renderList();
+  document.querySelectorAll('#nList .nitem').forEach(x => x.classList.toggle('on', x.dataset.id === cur.id));
   $('nDetail').classList.remove('hidden');
   const h = $('nHead'); h.innerHTML = '';
   const top = el('div'); top.append(document.createTextNode(`${cur.source || ''} · ${hhmm(cur.ts)}  `));
@@ -883,7 +874,7 @@ $('nOwn').onchange = () => setOwn($('nOwn').files[0]);
 $('nOwnX').onclick = () => setOwn(null);
 document.querySelectorAll('[name=nfit]').forEach(r => r.onchange = sitePic);
 $('nRefresh').onclick = () => CFG && CFG.site && loadNews();
-setInterval(() => { if ($('news').classList.contains('on') && CFG && CFG.site) loadNews(); }, 120000);
+setInterval(() => { if (!document.hidden && $('news').classList.contains('on') && CFG && CFG.site) loadNews(); }, 120000);
 $('nUpBtn').onclick = async () => {
   if (nOwn) {
     const f = await upscaleFile(nOwn, $('nUpBtn'), $('nUpBar'), $('nUpMsg'));
@@ -1305,7 +1296,15 @@ const lastTab = new URLSearchParams(location.search).get('tab') || store.get('ta
 if (lastTab) showTab(lastTab);
 if (location.search) history.replaceState(null, '', '/');
 inLoad().then(evPushState);
-setInterval(() => { if (!document.querySelector('#info textarea:focus')) inLoad(); }, 120000);
+const inTick = () => { if (!document.hidden && !document.querySelector('#info textarea:focus')) inLoad(); };
+setInterval(inTick, 120000);
+// Page in the background: no requests. Back on screen after 2 minutes or more: fresh at once.
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (Date.now() - hiddenAt < 120000) return;
+  inTick(); if ($('news').classList.contains('on') && CFG && CFG.site) loadNews();
+});
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});</script>
 </body>

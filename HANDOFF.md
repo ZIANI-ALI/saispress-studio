@@ -10,7 +10,7 @@ Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, A
 - After any code change, close the `start-online.bat` window and start it again.
 
 ## Tabs
-Since 2026-12-20 (user's request, pushed as ccd3a79; live from the next run) there are 3 tabs, in this order:
+Since 2026-12-20 (user's request, pushed as ccd3a79; live since run #123 on 2026-12-20 ~23:30 UTC, after #120 was cancelled at the user's request) there are 3 tabs, in this order:
 - **Site** (`data-tab="site"`): the bot cards (section `#news`) with only the Site part, plus a button «Maqal jdid» that
   opens the free article (section `#article`, the old Site tab; «Rje3» comes back).
 - **Insta** (`data-tab="insta"`): the same cards with only the Instagram part. The old Instagram/Site switch (`.seg`)
@@ -133,6 +133,17 @@ Notes below by part (older notes on removed tabs were shortened).
   It was built and tested locally, then the user asked to drop it and keep one code that opens every tab. That code
   is the existing secret `STUDIO_PASSWORD`, so the change was reverted and nothing was pushed. If per-tab codes come
   back: role in the cookie ("<exp>.<role>.<hmac>"), `tabs` in `/api/config`, 403 on the other tabs' APIs.
+
+- Speed (2026-12-22, user's request; not pushed yet). Same features, same results:
+  - `studio/net.py`: every HTTP call goes through it (certificates read once: 0.4 s less per call) and state files are
+    written with `write_atomic` (no half-written JSON).
+  - Bot cards: `site_cards(max_age)` shares one copy of the list (880 KB) for 15 s (list) or 60 s (one card).
+  - `/`, `/api/news` and `/api/info` have an ETag (304 with no body when nothing changed), and answers are gzipped.
+  - List photos use `/api/news/img/...?thumb=1` (240x300, kept as `data/_cards/<id>/th_*.jpg`).
+  - Info: feeds and article pages are read in parallel (23.5 s -> 2.8 s for the feeds); Gemini calls stay one by one
+    because of the quota. A scan by hand has its own queue (`SCAN_POOL`).
+  - Upscale: bytes in place of floats, less RAM, identical pixels. Push: 8 phones at a time.
+  - The page sends no timed requests in the background, and refreshes when it comes back after 2 minutes.
 
 ## Not tested yet
 - A real Akhbar (Info) notification on a phone.

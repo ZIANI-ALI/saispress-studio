@@ -35,6 +35,7 @@ import httpx  # noqa: E402
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
+from starlette.middleware.gzip import GZipMiddleware  # noqa: E402
 from PIL import Image, ImageOps  # noqa: E402
 
 try:  # HEIC / HEIF photos from iPhones and some Android phones
@@ -45,6 +46,7 @@ except ImportError:
 
 from . import article  # noqa: E402
 from . import info as inf  # noqa: E402
+from . import net  # noqa: E402
 from . import push as pu  # noqa: E402
 from . import social  # noqa: E402
 from . import upscale as up  # noqa: E402
@@ -96,12 +98,15 @@ JOBS: dict[str, dict] = {}
 _jobs_lock = threading.Lock()
 IMAGE_POOL = ThreadPoolExecutor(1)
 NET_POOL = ThreadPoolExecutor(2)
+SCAN_POOL = ThreadPoolExecutor(1)  # a news scan takes minutes: it must not hold the articles
 
 
-def new_job(kind: str) -> tuple[str, Path]:
+def new_job(kind: str, files: bool = True) -> tuple[str, Path]:
+    """files=False: job with nothing to store, so no empty folder is left in data/."""
     jid = uuid.uuid4().hex[:12]
     folder = DATA / jid
-    folder.mkdir(parents=True)
+    if files:
+        folder.mkdir(parents=True)
     with _jobs_lock:
         JOBS[jid] = {"id": jid, "kind": kind, "status": "queued", "progress": 0.0, "message": "F l queue…", "result": None}
     return jid, folder
@@ -132,7 +137,7 @@ def safe_name(name: str) -> str:
     return re.sub(r"[^\w.\-]", "_", Path(name or "file").name)[:80] or "file"
 
 
-async def save_upload(f: UploadFile, folder: Path, stem: str) -> Path:
+def save_upload(f: UploadFile, folder: Path, stem: str) -> Path:
     ext = Path(f.filename or "").suffix.lower()[:6] or ".bin"
     dst = folder / f"{stem}{ext}"
     with dst.open("wb") as out:
@@ -140,21 +145,27 @@ async def save_upload(f: UploadFile, folder: Path, stem: str) -> Path:
     return dst
 
 
-def job_folder(jid: str) -> Path:
-    if not re.fullmatch(r"[0-9a-f]{12}", jid or ""):
-        raise HTTPException(400, "job ghalet")
-    folder = DATA / jid
-    if not folder.is_dir():
-        raise HTTPException(404, "job ma kaynch")
-    return folder
-
-
 # ───────────────────────── app ─────────────────────────
 
 app = FastAPI(title="SaisPress Studio", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/data", StaticFiles(directory=DATA), name="data")
+app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
 STATIC = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+def cached(req: Request, body: bytes, media_type: str) -> Response:
+    """The browser keeps its copy and asks each time: an empty 304 when nothing changed."""
+    etag = '"' + hashlib.sha256(body).hexdigest()[:24] + '"'
+    headers = {"ETag": etag, "Cache-Control": "private, no-cache"}
+    known = [t.strip().removeprefix("W/") for t in req.headers.get("if-none-match", "").split(",")]
+    if etag in known:  # Cloudflare may turn the tag into a weak one (W/)
+        return Response(status_code=304, headers=headers)
+    return Response(body, media_type=media_type, headers=headers)
+
+
+def cached_json(req: Request, data) -> Response:
+    return cached(req, json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), "application/json")
 
 
 # ── login (needed as soon as the app is reachable from the internet) ──
@@ -330,8 +341,8 @@ def offline():
 
 
 @app.get("/")
-def index():
-    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
+def index(req: Request):
+    return cached(req, (STATIC / "index.html").read_bytes(), "text/html; charset=utf-8")
 
 
 @app.get("/api/config")
@@ -355,11 +366,11 @@ def job(jid: str):
 # ── 1. Upscale ──
 
 @app.post("/api/upscale")
-async def api_upscale(file: UploadFile = File(...), scale: int = Form(2), natural: bool = Form(True)):
+def api_upscale(file: UploadFile = File(...), scale: int = Form(2), natural: bool = Form(True)):
     if scale not in (2, 4):
         raise HTTPException(400, "scale khasso 2 wla 4")
     jid, folder = new_job("upscale")
-    src = await save_upload(file, folder, "original")
+    src = save_upload(file, folder, "original")
     start_upscale(jid, folder, src, safe_name(Path(file.filename or "sora").stem), scale, natural)
     return {"job": jid}
 
@@ -413,11 +424,11 @@ def api_article_thumb(pid: str):
 
 
 @app.post("/api/article/audio")
-async def api_article_audio(audio: UploadFile = File(...), note: str = Form("")):
+def api_article_audio(audio: UploadFile = File(...), note: str = Form("")):
     if not GEMINI_KEY:
         raise HTTPException(400, "GEMINI_API_KEY ma kaynch f .env")
     jid, folder = new_job("article")
-    src = await save_upload(audio, folder, "voice")
+    src = save_upload(audio, folder, "voice")
     if src.stat().st_size > MAX_AUDIO:
         raise HTTPException(413, "Sswt twil bzaf (25 Mo max)")
     if src.stat().st_size < 2000:
@@ -433,8 +444,8 @@ async def api_article_audio(audio: UploadFile = File(...), note: str = Form(""))
 
 
 @app.post("/api/site/verify")
-async def api_site_verify(title: str = Form(...), body: str = Form(...), image: UploadFile | None = File(None),
-                          image_job: str = Form(""), photo_id: str = Form("")):
+def api_site_verify(title: str = Form(...), body: str = Form(...), image: UploadFile | None = File(None),
+                    image_job: str = Form(""), photo_id: str = Form("")):
     """Before "Nchr": the article rewritten with the news bot's rules, and the photo checked for copyright.
     A photo of the user's is kept in this job (result "path"), so publishing sends image_job = this job."""
     if not GEMINI_KEY:
@@ -444,7 +455,7 @@ async def api_site_verify(title: str = Form(...), body: str = Form(...), image: 
     jid, folder = new_job("verify")
     src = None
     if image is not None and image.filename:
-        src = await save_upload(image, folder, "upload")
+        src = save_upload(image, folder, "upload")
     elif image_job:
         res = (JOBS.get(image_job) or {}).get("result") or {}
         if not res.get("path"):
@@ -529,11 +540,11 @@ def site_post(title: str, body: str, category: str, img: Image.Image, draft: boo
     cat = category.strip()
     for _ in range(2):
         try:
-            r = httpx.post(SITE_URL, headers={"Authorization": f"Bearer {SITE_SECRET}"},
-                           data={"title": title.strip(), "body": body.strip(), "category": cat,
-                                 **({"status": "draft"} if draft else {}),
-                                 **({"excerpt": excerpt} if excerpt is not None else {})},
-                           files={"image": ("cover.jpg", buf.getvalue(), "image/jpeg")}, timeout=90)
+            r = net.post(SITE_URL, headers={"Authorization": f"Bearer {SITE_SECRET}"},
+                         data={"title": title.strip(), "body": body.strip(), "category": cat,
+                               **({"status": "draft"} if draft else {}),
+                               **({"excerpt": excerpt} if excerpt is not None else {})},
+                         files={"image": ("cover.jpg", buf.getvalue(), "image/jpeg")}, timeout=90)
         except httpx.HTTPError as e:
             raise HTTPException(502, f"Site ma jawebch: {e.__class__.__name__}")
         try:
@@ -563,7 +574,7 @@ def site_get(url: str, **params) -> httpx.Response:
     if not SITE_SECRET:
         raise HTTPException(400, "BOT_PUBLISH_SECRET ma kaynch f .env")
     try:
-        return httpx.get(url, params=params, headers={"Authorization": f"Bearer {SITE_SECRET}"}, timeout=40)
+        return net.get(url, params=params, headers={"Authorization": f"Bearer {SITE_SECRET}"}, timeout=40)
     except httpx.HTTPError as e:
         raise HTTPException(502, f"Site ma jawebch: {e.__class__.__name__}")
 
@@ -578,50 +589,87 @@ def card_image(cid: str, name: str) -> Path:
         if r.status_code != 200:
             raise HTTPException(r.status_code, "Tswira ma kaynach f site")
         dst.parent.mkdir(exist_ok=True)
-        dst.write_bytes(r.content)
+        keep_image(dst, r.content)
     return dst
 
 
+def keep_image(dst: Path, data: bytes) -> None:
+    try:
+        net.write_atomic(dst, data)
+    except PermissionError:  # Windows: another request made the same file and is sending it
+        if not dst.exists():
+            raise
+
+
+THUMB = (240, 300)  # shown at 60x75 in the list, sharp on phones (x3 screens)
+
+
+def card_thumb(cid: str, name: str) -> Path:
+    """Small copy for the list: about 10 KB in place of 200."""
+    src = card_image(cid, name)
+    dst = src.with_name("th_" + name)
+    if not dst.exists():
+        with Image.open(src) as img:
+            img.draft("RGB", THUMB)
+            img = img.convert("RGB")
+        img.thumbnail(THUMB, Image.LANCZOS)
+        buf = BytesIO()
+        img.save(buf, "JPEG", quality=82)
+        keep_image(dst, buf.getvalue())
+    return dst
+
+
+# The list is about 900 KB and takes 1 to 2 s on the site: one copy is shared for a short time.
+_cards: dict = {"at": 0.0, "data": {}}
+_cards_lock = threading.Lock()
+
+
+def site_cards(max_age: float) -> dict:
+    """Answer of the site with all the cards, at most max_age seconds old. Shared: never change it."""
+    with _cards_lock:  # several people at the same time: one call to the site
+        if not _cards["at"] or time.monotonic() - _cards["at"] > max_age:
+            r = site_get(CARDS_URL)
+            if r.status_code == 404:
+                raise HTTPException(404, "Site mazal ma fihch /api/bot/cards (khass mise à jour dyal site).")
+            if r.status_code != 200:
+                raise HTTPException(r.status_code, f"Site: HTTP {r.status_code}")
+            _cards.update(data=r.json(), at=time.monotonic())
+        return _cards["data"]
+
+
 def get_card(cid: str) -> dict:
-    r = site_get(CARDS_URL)
-    for c in (r.json().get("cards") or []) if r.status_code == 200 else []:
-        if c.get("id") == cid:
-            return c
+    for max_age in (60, 0):  # not in the shared copy: ask the site before saying it is gone
+        for c in site_cards(max_age).get("cards") or []:
+            if c.get("id") == cid:
+                return c
     raise HTTPException(404, "Card ma kaynach (ymken fatha 3 iyam)")
 
 
 # What Studio published for each card (Instagram post, site article), kept between restarts.
 STATE_FILE = DATA / "_published.json"
-_state_lock = threading.Lock()
+_state_lock = threading.RLock()
 
 
 def state_all() -> dict:
-    try:
-        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+    with _state_lock:
+        try:
+            return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
 
 
 def state_set(cid: str, **kw) -> dict:
     with _state_lock:
         st = state_all()
         st.setdefault(cid, {}).update(kw)
-        STATE_FILE.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
+        net.write_atomic(STATE_FILE, json.dumps(st, ensure_ascii=False))
         return st[cid]
 
 
 @app.get("/api/news")
-def api_news(since: float = 0):
-    r = site_get(CARDS_URL, since=since)
-    if r.status_code == 404:
-        raise HTTPException(404, "Site mazal ma fihch /api/bot/cards (khass mise à jour dyal site).")
-    if r.status_code != 200:
-        raise HTTPException(r.status_code, f"Site: HTTP {r.status_code}")
-    data = r.json()
-    st = state_all()
-    for c in data.get("cards") or []:
-        c["studio"] = st.get(str(c.get("id")), {})
-    return data
+def api_news(req: Request):
+    data, st = site_cards(15), state_all()
+    return cached_json(req, {**data, "cards": [{**c, "studio": st.get(str(c.get("id")), {})} for c in data.get("cards") or []]})
 
 
 def ig_ready() -> bool:
@@ -719,7 +767,7 @@ def card_story(cid: str, c: dict, e: dict) -> str:
     if not dst.exists():
         post = Image.open(card_image(cid, e["cover"])).convert("RGB")
         raw = Image.open(card_image(cid, e["raw"])).convert("RGB") if e.get("raw") else None
-        dst.write_bytes(social.make_story(e, c.get("title") or (c.get("site") or {}).get("title") or "", post, raw))
+        keep_image(dst, social.make_story(e, c.get("title") or (c.get("site") or {}).get("title") or "", post, raw))
     return f"/api/news/img/{cid}/{name}"
 
 
@@ -748,8 +796,9 @@ def api_news_story(cid: str = Form(...), k: int = Form(...)):
 
 
 @app.get("/api/news/img/{cid}/{name}")
-def api_news_img(cid: str, name: str):
-    return FileResponse(card_image(cid, name), media_type="image/jpeg")
+def api_news_img(cid: str, name: str, thumb: bool = False):
+    return FileResponse(card_thumb(cid, name) if thumb else card_image(cid, name), media_type="image/jpeg",
+                        headers={"Cache-Control": "private, max-age=3600"})
 
 
 def site_crop(img: Image.Image, fit: bool) -> Image.Image:
@@ -851,8 +900,8 @@ def _start_info() -> None:
 
 
 @app.get("/api/info")
-def api_info():
-    return {**INFO.listing(), "push_key": PUSH.key}
+def api_info(req: Request):
+    return cached_json(req, {**INFO.listing(), "push_key": PUSH.key})
 
 
 @app.post("/api/info")
@@ -866,7 +915,7 @@ def api_info_add(link: str = Form(""), text: str = Form(""), endpoint: str = For
         it = INFO.add(link, text)
         INFO.notify_story(it, skip=endpoint)  # everyone else gets it on the phone
         return it
-    jid, _ = new_job("info")
+    jid, _ = new_job("info", files=False)
     run_job(NET_POOL, jid, job)
     return {"job": jid}
 
@@ -889,7 +938,7 @@ def api_info_edit(iid: str, status: str = Form(None), title_ar: str = Form(None)
 def api_info_write(iid: str):
     if not INFO_ID.fullmatch(iid):
         raise HTTPException(400, "id")
-    jid, _ = new_job("info")
+    jid, _ = new_job("info", files=False)
     run_job(NET_POOL, jid, lambda: INFO.write(iid))
     return {"job": jid}
 
@@ -906,8 +955,8 @@ def api_info_delete(iid: str):
 def api_info_check():
     if not INFO.ready():
         raise HTTPException(400, "Gemini ma mrbotch (GEMINI_API_KEY).")
-    jid, _ = new_job("info")
-    run_job(NET_POOL, jid, info_check)
+    jid, _ = new_job("info", files=False)
+    run_job(SCAN_POOL, jid, info_check)
     return {"job": jid}
 
 

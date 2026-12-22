@@ -10,7 +10,10 @@ import hashlib
 import json
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from .net import write_atomic
 
 
 class Push:
@@ -25,10 +28,11 @@ class Push:
         return self.vapid[1] if self.vapid else ""
 
     def subs(self) -> list[dict]:
-        try:
-            return json.loads(self.file.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return []
+        with self.lock:
+            try:
+                return json.loads(self.file.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return []
 
     def subscribe(self, sub: dict) -> None:
         if not (isinstance(sub, dict) and str(sub.get("endpoint", "")).startswith("https://")
@@ -38,11 +42,11 @@ class Push:
             subs = [s for s in self.subs() if s["endpoint"] != sub["endpoint"]]
             subs.append({"endpoint": sub["endpoint"], "keys": {"p256dh": sub["keys"]["p256dh"], "auth": sub["keys"]["auth"]},
                          "created": time.time()})
-            self.file.write_text(json.dumps(subs[-200:]), encoding="utf-8")
+            write_atomic(self.file, json.dumps(subs[-200:]))
 
     def unsubscribe(self, endpoint: str) -> None:
         with self.lock:
-            self.file.write_text(json.dumps([s for s in self.subs() if s["endpoint"] != endpoint]), encoding="utf-8")
+            write_atomic(self.file, json.dumps([s for s in self.subs() if s["endpoint"] != endpoint]))
 
     def notify(self, title: str, body: str, skip: str = "", only: str = "", url: str = "/?tab=info") -> int:
         """Sends a push to every subscription (or only one). Returns how many got it. Dead ones are removed."""
@@ -50,13 +54,15 @@ class Push:
             return 0
         from pywebpush import WebPushException, webpush
         payload = json.dumps({"title": title[:120], "body": body[:300], "url": url}, ensure_ascii=False)
-        sent, dead = 0, []
-        for s in self.subs():
-            if s["endpoint"] == skip or (only and s["endpoint"] != only):
-                continue
+        to = [s for s in self.subs() if s["endpoint"] != skip and (not only or s["endpoint"] == only)]
+        if not to:
+            return 0
+        dead = []
+
+        def send(s: dict) -> bool:
             try:
                 webpush(s, payload, vapid_private_key=self.vapid[0], vapid_claims={"sub": self.vapid[2]}, ttl=12 * 3600, timeout=20)
-                sent += 1
+                return True
             except WebPushException as e:
                 code = getattr(e.response, "status_code", 0)
                 if code in (404, 410):
@@ -65,6 +71,9 @@ class Push:
                     print("push:", code, str(e)[:200], flush=True)
             except Exception as e:
                 print("push:", e.__class__.__name__, flush=True)
+            return False
+        with ThreadPoolExecutor(min(8, len(to))) as ex:  # one slow phone does not hold the others
+            sent = sum(ex.map(send, to))
         for ep in dead:
             self.unsubscribe(ep)
         return sent

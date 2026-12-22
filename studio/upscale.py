@@ -30,18 +30,18 @@ def ai_x4(img: Image.Image, progress=None, tile: int = 256, pad: int = 10) -> Im
     sess = _get_session()
     a = np.asarray(img.convert("RGB"), dtype=np.float32).transpose(2, 0, 1)[None] / 255.0
     _, _, h, w = a.shape
-    out = np.zeros((1, 3, h * 4, w * 4), np.float32)
+    out = np.empty((h * 4, w * 4, 3), np.uint8)  # bytes at once: much less RAM than floats for the whole photo
     tiles = [(y, x) for y in range(0, h, tile) for x in range(0, w, tile)]
     for i, (y, x) in enumerate(tiles):
         y0, x0 = max(y - pad, 0), max(x - pad, 0)
         y1, x1 = min(y + tile + pad, h), min(x + tile + pad, w)
         r = sess.run(None, {"x": a[:, :, y0:y1, x0:x1]})[0]
         th, tw = min(tile, h - y), min(tile, w - x)
-        out[:, :, y * 4:(y + th) * 4, x * 4:(x + tw) * 4] = \
-            r[:, :, (y - y0) * 4:(y - y0 + th) * 4, (x - x0) * 4:(x - x0 + tw) * 4]
+        part = r[0, :, (y - y0) * 4:(y - y0 + th) * 4, (x - x0) * 4:(x - x0 + tw) * 4].transpose(1, 2, 0)
+        out[y * 4:(y + th) * 4, x * 4:(x + tw) * 4] = np.clip(part, 0, 1) * 255 + 0.5
         if progress:
             progress((i + 1) / len(tiles))
-    return Image.fromarray((np.clip(out[0].transpose(1, 2, 0), 0, 1) * 255 + 0.5).astype(np.uint8))
+    return Image.fromarray(out)
 
 
 def upscale(img: Image.Image, scale: int = 2, natural: bool = True, progress=None) -> Image.Image:

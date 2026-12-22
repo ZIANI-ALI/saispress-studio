@@ -12,11 +12,14 @@ import json
 import re
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
 
 import httpx
 from PIL import Image
+
+from . import net
 
 UA = "SaisPressStudio/1.0 (+https://saispress.com)"
 
@@ -72,36 +75,26 @@ def to_mp3(src: Path) -> bytes:
 def write(key: str, models: list[str], mp3: bytes, note: str = "") -> dict:
     parts = [{"inline_data": {"mime_type": "audio/mp3", "data": base64.b64encode(mp3).decode()}},
              {"text": "اكتب المقال من هذه الرسالة الصوتية." + (f"\nملاحظة مكتوبة من المحرر: {note.strip()[:1000]}" if note.strip() else "")}]
-    body = {"systemInstruction": {"parts": [{"text": ARTICLE_PROMPT}]},
-            "contents": [{"role": "user", "parts": parts}],
-            "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json", "responseSchema": SCHEMA}}
-    errs: list[str] = []
-    for model in models:
-        try:  # key in a header, never in the URL
-            r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                           headers={"x-goog-api-key": key}, json=body, timeout=150)
-        except httpx.HTTPError as e:
-            errs.append(f"{model}: {e.__class__.__name__}")
-            continue
-        if r.status_code != 200:
-            errs.append(f"{model}: HTTP {r.status_code}")
-            continue
-        try:
-            out = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-        except (KeyError, IndexError, ValueError, TypeError):
-            errs.append(f"{model}: jawb b chi 7aja ma mfhoumach")
-            continue
-        title = str(out.get("title", "")).strip().strip("\"«»").strip()
-        text = re.sub(r"\n{3,}", "\n\n", str(out.get("body", "")).strip())
-        if not title or len(text) < 80:
-            errs.append(f"{model}: ma ktebch maqal (sswt 9sir bzaf wla ma tsm3ch?)")
-            continue
-        cat = str(out.get("category", "")).strip()
-        return {"title": title, "body": text, "category": cat if cat in CATEGORIES else "مجتمع",
-                "transcript": str(out.get("transcript", "")).strip(),
-                "unclear": [str(u).strip() for u in out.get("unclear") or [] if str(u).strip()][:10],
-                "queries": [q.strip() for q in (out.get("image_query") or []) if str(q).strip()][:3]}
-    raise RuntimeError(gemini_error(errs))
+
+    def check(out: dict) -> str:
+        title, text = _title_body(out)
+        return "" if title and len(text) >= 80 else "ma ktebch maqal (sswt 9sir bzaf wla ma tsm3ch?)"
+    out = gemini_json(key, models, ARTICLE_PROMPT, parts, SCHEMA, check=check)
+    title, text = _title_body(out)
+    cat = str(out.get("category", "")).strip()
+    return {"title": title, "body": text, "category": cat if cat in CATEGORIES else "مجتمع",
+            "transcript": str(out.get("transcript", "")).strip(),
+            "unclear": [str(u).strip() for u in out.get("unclear") or [] if str(u).strip()][:10],
+            "queries": _queries(out)}
+
+
+def _title_body(out: dict) -> tuple[str, str]:
+    return (str(out.get("title", "")).strip().strip("\"«»").strip(),
+            re.sub(r"\n{3,}", "\n\n", str(out.get("body", "")).strip()))
+
+
+def _queries(out: dict) -> list[str]:
+    return [q.strip() for q in (out.get("image_query") or []) if str(q).strip()][:3]
 
 
 # ── Verify before publishing: rewrite like the news bot, check the photo ──
@@ -168,7 +161,8 @@ def gemini_error(errs: list[str]) -> str:
 
 
 def gemini_json(key: str, models: list[str], system: str, parts: list[dict], schema: dict,
-                temperature: float = 0.4, timeout: float = 150) -> dict:
+                temperature: float = 0.4, timeout: float = 150, check=None) -> dict:
+    """Answer of the first model that works. check(out) returns a problem ("" = fine): then the next model is tried."""
     body = {"systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"temperature": temperature, "responseMimeType": "application/json",
@@ -176,8 +170,8 @@ def gemini_json(key: str, models: list[str], system: str, parts: list[dict], sch
     errs: list[str] = []
     for model in models:
         try:  # key in a header, never in the URL
-            r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                           headers={"x-goog-api-key": key}, json=body, timeout=timeout)
+            r = net.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                         headers={"x-goog-api-key": key}, json=body, timeout=timeout)
         except httpx.HTTPError as e:
             errs.append(f"{model}: {e.__class__.__name__}")
             continue
@@ -185,9 +179,14 @@ def gemini_json(key: str, models: list[str], system: str, parts: list[dict], sch
             errs.append(f"{model}: HTTP {r.status_code}")
             continue
         try:
-            return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+            out = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
         except (KeyError, IndexError, ValueError, TypeError):
             errs.append(f"{model}: jawb b chi 7aja ma mfhoumach")
+            continue
+        problem = check(out) if check else ""
+        if not problem:
+            return out
+        errs.append(f"{model}: {problem}")
     raise RuntimeError(gemini_error(errs))
 
 
@@ -195,13 +194,12 @@ def rewrite(key: str, models: list[str], title: str, body: str) -> dict:
     """The site version of the article, with the news bot's rules (new wording, same facts, no media names)."""
     out = gemini_json(key, models, REWRITE_PROMPT,
                       [{"text": f"العنوان: {title.strip()[:500]}\n\nالنص:\n{body.strip()[:20000]}"}], REWRITE_SCHEMA)
-    new_title = str(out.get("title", "")).strip().strip("\"«»").strip()
-    text = re.sub(r"\n{3,}", "\n\n", str(out.get("body", "")).strip())
+    new_title, text = _title_body(out)
     if not new_title or len(text) < 40:
         raise RuntimeError("Gemini ma 3awdch kteb l maqal, 3awed")
     cat = str(out.get("category", "")).strip()
     return {"title": new_title, "body": text, "category": cat if cat in CATEGORIES else "",
-            "queries": [q.strip() for q in (out.get("image_query") or []) if str(q).strip()][:3]}
+            "queries": _queries(out)}
 
 
 def exif_info(img: Image.Image) -> str:
@@ -243,7 +241,7 @@ def _wiki_thumb(url: str, width: int) -> str:
 
 def _openverse(q: str) -> list[dict]:
     try:
-        r = httpx.get("https://api.openverse.org/v1/images/", headers={"User-Agent": UA}, timeout=20,
+        r = net.get("https://api.openverse.org/v1/images/", headers={"User-Agent": UA}, timeout=20,
                       params={"q": q[:100], "license_type": "commercial,modification", "page_size": 20, "mature": "false"})
         r.raise_for_status()
         hits = [h for h in r.json().get("results", []) if h.get("license") in OPENVERSE_LICENSES
@@ -272,7 +270,7 @@ def _pexels(q: str, key: str) -> list[dict]:
     if not key:
         return []
     try:
-        r = httpx.get("https://api.pexels.com/v1/search", headers={"Authorization": key}, timeout=20,
+        r = net.get("https://api.pexels.com/v1/search", headers={"Authorization": key}, timeout=20,
                       params={"query": q, "orientation": "landscape", "per_page": 8, "size": "large"})
         r.raise_for_status()
         photos = r.json().get("photos", [])
@@ -287,7 +285,7 @@ def _pixabay(q: str, key: str) -> list[dict]:
     if not key:
         return []
     try:
-        r = httpx.get("https://pixabay.com/api/", timeout=20,
+        r = net.get("https://pixabay.com/api/", timeout=20,
                       params={"key": key, "q": q[:100], "image_type": "photo", "orientation": "horizontal",
                               "safesearch": "true", "per_page": 10, "min_width": 1920})
         r.raise_for_status()
@@ -315,9 +313,12 @@ def photos(queries: list[str], pexels_key: str = "", pixabay_key: str = "", limi
 
 
 def _photos(queries: list[str], pexels_key: str, pixabay_key: str, limit: int) -> list[dict]:
-    lists = []
-    for q in queries:
-        lists.append(_pexels(q, pexels_key) + _pixabay(q, pixabay_key) + _openverse(q))
+    if not queries:
+        return []
+    with ThreadPoolExecutor(9) as ex:  # every bank and search at the same time
+        jobs = [(ex.submit(_pexels, q, pexels_key), ex.submit(_pixabay, q, pixabay_key), ex.submit(_openverse, q))
+                for q in queries]
+        lists = [px.result() + pb.result() + ov.result() for px, pb, ov in jobs]
     out, seen = [], set()
     for i in range(max((len(x) for x in lists), default=0)):  # round robin: 1st of each search, then 2nd...
         for lst in lists:
@@ -330,7 +331,7 @@ def _photos(queries: list[str], pexels_key: str, pixabay_key: str, limit: int) -
 def download(cand: dict, min_bytes: int = 20_000) -> Image.Image:
     for url in cand["full"]:
         try:
-            r = httpx.get(url, headers={"User-Agent": UA}, timeout=40, follow_redirects=True)
+            r = net.get(url, headers={"User-Agent": UA}, timeout=40, follow_redirects=True)
             if r.status_code == 200 and len(r.content) > min_bytes:
                 img = Image.open(BytesIO(r.content))
                 img.load()

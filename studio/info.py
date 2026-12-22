@@ -22,11 +22,11 @@ import time
 import traceback
 import uuid
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote_plus, urlparse
 
-import httpx
-
+from . import net
 from .article import gemini_json
 
 MOROCCO = timezone(timedelta(hours=1))
@@ -34,7 +34,7 @@ MOROCCO = timezone(timedelta(hours=1))
 
 def _feed(name: str, url: str) -> list[dict]:
     """Items of an RSS feed: title, link, source, when (timestamp), text."""
-    r = httpx.get(url, timeout=25, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0 (SaisPress Studio)"})
+    r = net.get(url, timeout=25, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0 (SaisPress Studio)"})
     r.raise_for_status()
     root = ET.fromstring(r.content)
     out = []
@@ -186,9 +186,7 @@ class Info:
         return st
 
     def save(self, st: dict) -> None:
-        tmp = self.file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(self.file)
+        net.write_atomic(self.file, json.dumps(st, ensure_ascii=False))
 
     def ready(self) -> bool:
         return bool(self.key)
@@ -197,6 +195,10 @@ class Info:
         with self.lock:
             st = self.load()
         m = st["scan"]
+        for it in st["items"]:  # article texts are for Gemini only, the page does not show them
+            it.pop("note", None)
+            for s in it["sources"]:
+                s.pop("text", None)
         return {"items": st["items"],
                 "scan": {"ready": self.ready(), "sources": SOURCE_NAMES, "checked": m.get("checked", 0), "error": m.get("error", "")}}
 
@@ -261,9 +263,11 @@ class Info:
         with self.lock:
             seen = set(self.load()["seen"])
         arts, fails = [], []
-        for name, url in SOURCES:
+        with ThreadPoolExecutor(8) as ex:
+            jobs = [(name, ex.submit(_feed, name, url)) for name, url in SOURCES]
+        for name, job in jobs:  # same order as SOURCES
             try:
-                arts += _feed(name, url)
+                arts += job.result()
             except Exception as e:
                 fails.append(f"{name}: {e.__class__.__name__}")
         if fails and not arts:
@@ -387,13 +391,10 @@ class Info:
         with self.lock:
             it = dict(self._get(self.load(), iid))
         texts, depth = [], 0
-        for s in sorted(it["sources"], key=lambda x: -x["when"])[:5]:  # newest first: new details count
-            body = s.get("text", "")
-            if "news.google.com" not in s["link"]:
-                try:
-                    body = page_text(s["link"]) or body
-                except Exception:
-                    pass
+        srcs = sorted(it["sources"], key=lambda x: -x["when"])[:5]  # newest first: new details count
+        with ThreadPoolExecutor(5) as ex:
+            bodies = list(ex.map(_source_text, srcs))
+        for s, body in zip(srcs, bodies):
             depth += len(body)
             if body or s["title"]:
                 when = datetime.fromtimestamp(s["when"], MOROCCO).strftime("%Y-%m-%d %H:%M")
@@ -459,9 +460,20 @@ class Info:
         return self.notify("🎙 " + (it.get("title_ar") or it["title"]), body, skip=skip, url="/?tab=info")
 
 
+def _source_text(s: dict) -> str:
+    """Text of the article page, else the RSS excerpt. Google News links are not read."""
+    body = s.get("text", "")
+    if "news.google.com" not in s["link"]:
+        try:
+            body = page_text(s["link"]) or body
+        except Exception:
+            pass
+    return body
+
+
 def page_text(url: str) -> str:
     """Main text of a news page: the <p> paragraphs (enough for Moroccan news sites), else og:description."""
-    r = httpx.get(url, timeout=20, follow_redirects=True, headers=UA)
+    r = net.get(url, timeout=20, follow_redirects=True, headers=UA)
     r.raise_for_status()
     doc = r.text
     doc = re.sub(r"(?is)<(script|style|noscript|header|footer|nav|aside|form)\b.*?</\1>", " ", doc)

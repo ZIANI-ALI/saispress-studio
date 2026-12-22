@@ -10,6 +10,9 @@ from pathlib import Path
 import httpx
 from PIL import Image, ImageFilter
 
+from . import net
+from .article import gemini_json
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "vendor" / "news_bot"))
 import cover  # noqa: E402  (vendor/news_bot/cover.py: story design of the bot)
@@ -63,8 +66,8 @@ def make_story(entry: dict, title: str, cover_img: Image.Image, raw: Image.Image
 def _ig(token: str, method: str, path: str, **params) -> dict:
     params["access_token"] = token
     try:
-        r = httpx.request(method, f"{IG_API}/{path}", timeout=60,
-                          **({"params": params} if method == "GET" else {"data": params}))
+        r = net.request(method, f"{IG_API}/{path}", timeout=60,
+                        **({"params": params} if method == "GET" else {"data": params}))
     except httpx.HTTPError as e:
         raise IGError(f"Instagram ma jawebch ({e.__class__.__name__})") from None
     try:
@@ -80,8 +83,8 @@ def _ig(token: str, method: str, path: str, **params) -> dict:
 def site_media(media_url: str, secret: str, data: bytes) -> str:
     """Public JPEG on saispress.com (Instagram fetches the image by URL)."""
     try:
-        r = httpx.post(media_url, headers={"Authorization": f"Bearer {secret}"},
-                       files={"image": ("saispress-ig.jpg", data, "image/jpeg")}, timeout=90)
+        r = net.post(media_url, headers={"Authorization": f"Bearer {secret}"},
+                     files={"image": ("saispress-ig.jpg", data, "image/jpeg")}, timeout=90)
         j = r.json()
     except (httpx.HTTPError, ValueError) as e:
         raise IGError(f"Site ma 9blch tswira ({e.__class__.__name__})") from None
@@ -93,7 +96,7 @@ def site_media(media_url: str, secret: str, data: bytes) -> str:
 def _warm(url: str) -> None:
     for _ in range(3):
         try:
-            r = httpx.get(url, timeout=15, follow_redirects=False)
+            r = net.get(url, timeout=15, follow_redirects=False)
             if r.status_code == 200:
                 return
         except httpx.HTTPError:
@@ -149,24 +152,13 @@ def short_url(url: str) -> str:
 def write_facebook(key: str, models: list[str], title: str, body: str) -> str:
     if not key:
         return ""
-    req = {"systemInstruction": {"parts": [{"text": FB_PROMPT}]},
-           "contents": [{"role": "user", "parts": [{"text": f"العنوان: {title[:300]}\n\nالنص: {body[:5000]}"}]}],
-           "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json",
-                                "responseSchema": {"type": "OBJECT", "properties": {"facebook": {"type": "STRING"}},
-                                                   "required": ["facebook"]}}}
-    import json
-    for model in models:
-        try:
-            r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                           headers={"x-goog-api-key": key}, json=req, timeout=60)
-            if r.status_code != 200:
-                continue
-            text = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"]).get("facebook", "").strip()
-            if text:
-                return text
-        except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError):
-            continue
-    return ""
+    schema = {"type": "OBJECT", "properties": {"facebook": {"type": "STRING"}}, "required": ["facebook"]}
+    try:
+        out = gemini_json(key, models, FB_PROMPT, [{"text": f"العنوان: {title[:300]}\n\nالنص: {body[:5000]}"}], schema,
+                          temperature=0.6, timeout=60, check=lambda o: "" if str(o.get("facebook") or "").strip() else "khawi")
+    except RuntimeError:  # the article is already out: the link alone is enough
+        return ""
+    return str(out["facebook"]).strip()
 
 
 def facebook_post(text: str, url: str) -> str:
