@@ -68,8 +68,11 @@ Three tabs: **Site** and **Insta** (the news bot's cards, from saispress.com) an
   - "Zid khbar": a link (the page is read) or a pasted text, the sheet is written at once.
   - Each story: "F l7al9a" (for the next show), "Tsowwer", "Ma n7tajouch", edit the script, rewrite, delete.
     Stories are removed after 72 hours, except those marked "F l7al9a".
-  - «Qelleb daba» (and the scan every 10 minutes) also adds new articles to stories already kept and writes their
-    sheet again («Tafasil jdad»), except a script changed by hand.
+  - «Qelleb daba» (and the scan) also adds new articles to stories already kept. Their sheet is written again by itself
+    («Tafasil jdad») for stories «F l7al9a» or 9/10 and more, except a script changed by hand; for the others the page
+    says that new details came: «3awed kteb» adds them.
+  - Gemini is free but limited per day: new articles are grouped (30, or every 20 minutes) and 250 sheets a day are written
+    automatically. When the quota is used up the page says at what time it is back.
   - Stories with 9/10 and 10/10 go to the phones that turned on notifications in this tab.
 - **Upscale ×2**: no tab of its own. A button next to each photo you send (Site part of a card, and the free article) makes it twice
   bigger with Real-ESRGAN on CPU (same model as the news bot), then uses the bigger photo. Only for photos under 2 MP.

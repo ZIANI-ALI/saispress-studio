@@ -47,7 +47,7 @@
   .lang button { border: 0; background: none; color: #bbb; padding: 4px 10px; border-radius: 99px; font-size: 13px; cursor: pointer; font-weight: 600; }
   .lang button.on { background: var(--yellow); color: var(--ink); }
   .lang button[data-lang=ar] { font-family: var(--font-ar); }
-  .logout { background: none; border: 1px solid #2c2c2c; color: #bbb; border-radius: 99px; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; }
+  .logout { background: none; border: 1px solid #2c2c2c; color: #bbb; border-radius: 99px; width: 32px; height: 32px; padding: 0; flex: none; display: grid; place-items: center; cursor: pointer; }
   .logout:hover { color: #fff; }
 
   /* ── tabs: top on desktop, bottom on mobile ── */
@@ -71,7 +71,7 @@
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
   .card h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
   label.f { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
-  input[type=text], input[type=url], textarea, select {
+  input[type=text], input[type=url], input[type=search], textarea, select {
     width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: #fff;
     transition: border-color .15s, box-shadow .15s; }
   input:focus, textarea:focus, select:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255,194,26,.25); }
@@ -124,7 +124,9 @@
   /* ── Akhbar ── */
   .newsgrid { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
   .newsgrid > * { min-width: 0; }
-  .nlist { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 220px); overflow-y: auto; padding: 2px; }
+  .nlist { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 330px); overflow-y: auto; padding: 2px; }
+  .ntools { margin-bottom: 10px; }
+  .ntools .infilter { margin: 8px 0 0; }
   .nitem { display: flex; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; cursor: pointer; direction: rtl; text-align: right; transition: .15s; }
   .nitem:hover { border-color: #d6d0c0; }
   .nitem.on { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
@@ -212,7 +214,7 @@
     .btn:not(.sm) { width: 100%; }
     .newsgrid { grid-template-columns: minmax(0, 1fr); }
     .nlist { max-height: none; overflow: visible; }
-    .newsgrid.detail .nlist { display: none; }
+    .newsgrid.detail .ncol { display: none; }
     .newsgrid:not(.detail) #nDetail { display: none !important; }
     .back { display: inline-flex; margin: 0 0 10px; }
     .covers img { height: 220px; }
@@ -259,6 +261,21 @@
   .indet textarea { min-height: 200px; font-size: 16px; line-height: 1.8; }
   .indet .btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
   .mstatus .pill { background: #fff; color: var(--muted); border-color: var(--line); }
+  /* ── phone: buttons big enough for a thumb, publish button always in reach (last block: it wins over the rules above) ── */
+  @media (max-width: 760px) {
+    .btn, .chip, .lang button, .logout { min-height: 44px; }
+    .hbar { padding-top: max(5px, env(safe-area-inset-top)); padding-bottom: 5px; }
+    .lang { padding: 0; }
+    .lang button { padding: 4px 12px; }
+    .logout { width: 44px; }
+    .head:has(> .btns) { flex-wrap: wrap; }  /* title on its own line, then the buttons side by side */
+    .head:has(> .btns) > div { flex: 1 1 100%; }
+    .head .btns .btn { flex: 1; white-space: nowrap; }
+    #inMsg { margin-bottom: 12px; }
+    #news:has(.newsgrid.detail) .head, main:has(#news.on .newsgrid.detail) .mstatus { display: none !important; }  /* a card is open: the screen is for it */
+    #nSiteGo, #nIgGo { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px); z-index: 10; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+    #nSiteGo:disabled, #nIgGo:disabled { opacity: 1; background: #DDD9CD; color: #6E6A61; }
+  }
 </style>
 </head>
 <body>
@@ -287,7 +304,7 @@
 <!-- ───── Akhbar ───── -->
 <section id="news" class="on">
   <div class="head">
-    <div><h1 data-i18n="news.h"></h1><p id="nMsg" class="muted"></p></div>
+    <div><h1 id="nH" data-i18n="news.hSite"></h1><p id="nMsg" class="muted"></p></div>
     <div class="btns" style="margin-top:0">
     <button class="btn sm" id="nNewArt" type="button">+ <span data-i18n="news.newart"></span></button>
     <button class="btn dark sm" id="nRefresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span data-i18n="news.refresh"></span></button>
@@ -295,7 +312,10 @@
   </div>
   <div class="card" id="igPaused" role="alert"><h2>⚠️ <span data-i18n="ig.paused"></span></h2><div class="muted" data-i18n="ig.pausedSub"></div></div>
   <div class="newsgrid" id="nGrid">
-    <div id="nList" class="nlist"></div>
+    <div class="ncol">
+      <div class="ntools"><input type="search" class="ar" id="nQ" data-i18n-ph="news.search"><div class="infilter" id="nFilter"></div></div>
+      <div id="nList" class="nlist"></div>
+    </div>
     <div id="nDetail" class="card hidden">
       <button class="btn ghost sm back" id="nBack">← <span data-i18n="news.back"></span></button>
       <div class="nhead" id="nHead"></div>
@@ -480,17 +500,32 @@
 // ───────── i18n ─────────
 const T = {
   dr: {
+    'in.quota': 'Quota dyal Gemini salat l lyoum. Studio ghayrje3 yqelleb o ykteb bo7do m3a {t}. L akhbar li kaynin mazal khddamin.', 'st.quota': 'quota salat', 'srv.quota': 'Quota dyal Gemini salat. Katerja3 mn daba ~{t}.', 'in.staleNew': 'Wslo tafasil jdad 3la had l khbar: brek «3awed kteb» bach yzadou.',
+    "in.unsaved": "Had tbdil mazal ma tsjjel. Brek «Sjjel».",
+    "in.unsavedOld": "Script tbeddel f Studio men 9bel ma tsjjel dyalk. Hada dyalk: sjjlou, wla rje3 l jdid.",
+    "in.drop": "Lou7 tbdil dyali",
+    "in.dropQ": "Tlou7 dakchi li ktebti o ma sjjeltihch?",
+    "in.rewriteQ": "Script li beddelti b yeddik ghaytmse7 o ytkteb wa7ed jdid. Nkemmel?",
+    "in.old": "Script 9dim: y9der ykoun fih chi tafsil ma kaynch f l masdar. Raje3ou, wla brek «3awed kteb».",
+    "news.hSite": "Akhbar l site",
+    "news.hInsta": "Akhbar l Insta",
+    "news.search": "Qelleb f l akhbar",
+    "news.f.all": "Kolchi",
+    "news.f.todo": "Mazal ma tnchr",
+    "news.f.urgent": "3ajil",
+    "news.f.top": "9/10 o ktar",
+    "news.nomatch": "Ma l9ina walo b had l filtre.",
     'in.upd': 'Tafasil jdad', 'in.updN': '{u} t7ddo b tafasil jdad.', 'in.stale': 'Wslo tafasil jdad, walakin script tbeddel b lyed: clicki «3awed kteb» ila bghiti tzidhom.',
-    'ev.check': 'Qelleb daba', 'ev.never': 'mazal', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications mcha3lin f had l appareil: l akhbar l9wiyin (9/10 o 10/10) kaywslok.', 'ev.pushOff': 'Ch3el notifications bach ywslok l akhbar l9wiyin (9/10 o 10/10) f telephone, 7ta ila kan Studio msdod.', 'ev.pushBtn': 'Ch3el notifications', 'ev.pushStop': 'Tfi', 'ev.pushTest': 'Jerreb', 'ev.pushDenied': 'Notifications mamnou3in f navigateur: 7ellhom mn réglages dyal site (cadenas 7da l lien).', 'ev.pushIos': "F iPhone: zid Studio l écran d'accueil (Partager > Sur l'écran d'accueil), 7ellou mn tma, 3ad ch3el notifications.", 'ev.pushNo': 'Had navigateur ma kay9belch notifications.', 'ev.pushSrv': 'Notifications ma khddaminch f server.', 'ev.pushSent': 'Notification tsiftat ✓', 'ev.cancel': 'Lgha', 'ev.srcOk': 'Sources: {s} · akhir qlba: {t}', 'ev.srcNo': 'Gemini ma mrbotch: events kayzadou ghir b lyed.', 'ev.srcErr': 'Mochkil f sources: {e}',
+    'ev.check': 'Qelleb daba', 'ev.never': 'mazal', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications mcha3lin f had l appareil: l akhbar l9wiyin (9/10 o 10/10) kaywslok.', 'ev.pushOff': 'Ch3el notifications bach ywslok l akhbar l9wiyin (9/10 o 10/10) f telephone, 7ta ila kan Studio msdod.', 'ev.pushBtn': 'Ch3el notifications', 'ev.pushStop': 'Tfi', 'ev.pushTest': 'Jerreb', 'ev.pushDenied': 'Notifications mamnou3in f navigateur: 7ellhom mn réglages dyal site (cadenas 7da l lien).', 'ev.pushIos': "F iPhone: zid Studio l écran d'accueil (Partager > Sur l'écran d'accueil), 7ellou mn tma, 3ad ch3el notifications.", 'ev.pushNo': 'Had navigateur ma kay9belch notifications.', 'ev.pushSrv': 'Notifications ma khddaminch f server.', 'ev.pushSent': 'Notification tsiftat ✓', 'ev.cancel': 'Lgha', 'ev.srcOk': '{n} masdar · akhir qlba: {t}', 'ev.srcNo': 'Gemini ma mrbotch: events kayzadou ghir b lyed.', 'ev.srcErr': 'Mochkil f sources: {e}',
     'tab.info': 'Akhbar', 'in.h': 'Akhbar l moqadim', 'in.add': 'Zid khbar', 'in.link': 'Lien dyal l khbar', 'in.text': 'Wla 7tt nass l khbar', 'in.go': 'Wjjed l wr9a', 'in.need': '7tt lien wla nass.', 'in.checked': '{n} khbar tqraw, {k} jdid l l moqadim.', 'in.empty': 'Mazal ma kayn hta khbar. Studio kayqelleb kol 10 d9aye9.', 'in.all': 'Kolchi', 'in.fes': 'Fès-Meknès', 'in.maroc': 'Lmghrib', 'in.monde': "L3alam", 'in.pick': 'F l7al9a', 'in.done': 'Tsowwer ✓', 'in.skip': 'Ma n7tajouch', 'in.g.pick': 'F l7al9a', 'in.g.new': 'Jdad', 'in.g.old': 'Fatou / ma n7tajouch ({n})', 'in.hook': 'Bdya (hook)', 'in.script': 'Script (darija)', 'in.facts': 'L ma3loumat', 'in.ctx': '3lach mohim', 'in.unclear': 'Ma mt2kdch', 'in.official': 'Rasmi', 'in.titles': 'Titres', 'in.sources': 'Sources ({n})', 'in.copyScript': 'Copy script', 'in.copyCap': 'Copy caption', 'in.save': 'Sjjel', 'in.saved': 'Tsjjel ✓', 'in.write': 'Kteb tafasil', 'in.rewrite': '3awed kteb', 'in.nowrite': 'Mazal ma tketbatch l wr9a dyal had l khbar.', 'in.delQ': 'Nms7o had l khbar?', 'in.ago': '9bel {t}', 'in.src': 'sources', 'in.c.politique': 'Siyasa', 'in.c.societe': 'Mojtama3', 'in.c.faits': 'Amn / 7awadit', 'in.c.economie': 'Iqtisad', 'in.c.sport': 'Sport', 'in.c.monde': '3alam', 'in.c.autre': 'Khra', 'in.thin': 'Tafasil 9lal: 9ra l khbar 9bel ma tgoulou.',
     'in.hooks': '3 hooks (khtar wa7ed)', 'in.h.natija': 'Sadma / natija', 'in.h.ra9m': 'Ra9m', 'in.h.so2al': 'So2al', 'in.hbest': 'L a7sen', 'in.hshot': 'Awel la9ta', 'in.hnext': 'Jomla 2', 'in.hwhy': '3lach', 'in.huse': 'Khdem b hada', 'in.hused': 'Hada li f script', 'in.hnums': 'Raje3 had ra9m f l masdar: {n}', 'in.weak': 'Khbar d3if, ma fihch hook:',
     'ig.paused': 'Erreur: Instagram mw9ef daba', 'ig.pausedSub': 'Nchr f Instagram ma khddamch. Ma tnchro walo 7ta y3lemkom Ali. Tab Site khddam 3adi.', 'ig.off': 'mw9ef',
     'tab.insta': 'Insta', 'tab.site': 'Site', 'news.newart': 'Maqal jdid', 'site.back': 'Rje3',
     'net.moved': 'Studio t3awed tbda (lien jdid). 7ell mn saispress.com/studio',
-    'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ma ytnchrch daba)', 'f.publish': 'Nchr f site',
+    'f.title': 'L 3onwan', 'f.cat': 'L9ism', 'f.draft': 'Brouillon (ma ytnchrch daba)', 'f.publish': 'Nchr f site',
     'f.copy': 'Copier', 'f.copied': 'Tcopiya ✓',
-    'news.h': 'Akhbar dyal bot', 'news.refresh': 'Jdid', 'news.back': 'Rje3 l lista', 'news.dlcover': 'Cover Instagram (4:5)',
-    'news.dlraw': 'Tswira asliya', 'news.body': 'النسخة 1',
+    'news.refresh': 'Jdid', 'news.back': 'Rje3 l lista', 'news.dlcover': 'Cover Instagram (4:5)',
+    'news.dlraw': 'Tswira asliya', 'news.body': 'Nass l maqal',
     'news.crop': 'M9tou3a 16:9', 'news.full': 'Kamla', 'news.useup': 'B sora dyal upscale', 'news.caption': 'Caption Instagram',
     'news.loading': 'Kanjib l akhbar…', 'news.count': '{n} khbar (3 iyam lkhrin) · {t}', 'news.none': 'Mazal ma kayn ta khbar. L bot khasso SITE_CARDS_URL.',
     'news.open': 'Fte7 l khbar', 'news.srcimg': 'Tswira d source (bla cover)', 'news.free': '✅ 7orra', 'news.copyr': '⚠️ copyright',
@@ -508,7 +543,7 @@ const T = {
     'ver.copy': '⚠️ Tswira fiha copyright: {r}. Khtar tswira 7orra mn hado:', 'ver.none': 'Ma 3titich tswira. Khtar wa7da mn hado:',
     'ver.own': 'Tswira dyali, ana li sowwertha', 'ver.ownq': 'Mt2ekked bli nta li sowwerti had tswira (wla 3ndek l7e9 tnchrha)?',
     'ver.pick': 'Khtar tswira bach ytl3 bouton dyal nchr.',
-    'site.h': 'Article jdid', 'site.body': 'Nass (kol fi9ra f satr)', 'site.img': 'Sora',
+    'site.h': 'Maqal jdid', 'site.body': 'Nass l maqal (kol fi9ra f satr)', 'site.img': 'Tswira',
     'site.note': 'L article kaytnchr direct f saispress.com (b SEO automatique). Raje3 l3onwan, l3arbiya o tswira 9bel ma tbrek.',
     'site.nosecret': 'BOT_PUBLISH_SECRET ma kaynch f .env: had l partie ma ghadich tkhdem.',
     'pub.confirm': 'Nchr daba f saispress.com?', 'pub.sending': 'Kaytnchr…', 'pub.draft': 'Brouillon wajed: 7ello f l admin',
@@ -527,8 +562,23 @@ const T = {
     'srv.queue': 'F l queue…', 'srv.run': 'Khddam…', 'srv.done': 'Wajed', 'srv.up': 'Upscale',
   },
   ar: {
+    'in.quota': 'انتهت حصة Gemini لهذا اليوم. سيعود الاستوديو للبحث والكتابة تلقائيا على الساعة {t}. الأخبار الموجودة ما زالت متاحة.', 'st.quota': 'انتهت الحصة', 'srv.quota': 'انتهت حصة Gemini. تعود بعد حوالي {t}.', 'in.staleNew': 'وصلت تفاصيل جديدة عن هذا الخبر: اضغط «إعادة الكتابة» لإضافتها.',
+    "in.unsaved": "هذا التعديل لم يُحفظ بعد. اضغط «حفظ».",
+    "in.unsavedOld": "تغيّر السكريبت في الاستوديو قبل حفظ تعديلك. هذا نصك: احفظه أو ارجع إلى الجديد.",
+    "in.drop": "تجاهل تعديلي",
+    "in.dropQ": "هل تريد حذف ما كتبته ولم تحفظه؟",
+    "in.rewriteQ": "سيُحذف السكريبت الذي عدّلته يدويا ويُكتب آخر جديد. هل تتابع؟",
+    "in.old": "سكريبت قديم: قد يحتوي على تفصيل غير موجود في المصدر. راجعه أو اضغط «إعادة الكتابة».",
+    "news.hSite": "أخبار للموقع",
+    "news.hInsta": "أخبار لإنستغرام",
+    "news.search": "ابحث في الأخبار",
+    "news.f.all": "الكل",
+    "news.f.todo": "لم يُنشر بعد",
+    "news.f.urgent": "عاجل",
+    "news.f.top": "9/10 فأكثر",
+    "news.nomatch": "لا توجد نتيجة بهذا الفلتر.",
     'in.upd': 'تفاصيل جديدة', 'in.updN': 'تم تحديث {u} بتفاصيل جديدة.', 'in.stale': 'وصلت تفاصيل جديدة، لكن السكريبت عُدّل يدويا: اضغط «إعادة الكتابة» لإضافتها.',
-    'ev.check': 'بحث الآن', 'ev.never': 'لم يتم بعد', 'ev.pushH': 'الإشعارات', 'ev.pushOn': 'الإشعارات مفعلة على هذا الجهاز: تصلك الأخبار القوية (9/10 و10/10).', 'ev.pushOff': 'فعّل الإشعارات لتصلك الأخبار القوية (9/10 و10/10) على الهاتف، حتى والتطبيق مغلق.', 'ev.pushBtn': 'تفعيل الإشعارات', 'ev.pushStop': 'إيقاف', 'ev.pushTest': 'تجربة', 'ev.pushDenied': 'الإشعارات ممنوعة في المتصفح: فعّلها من إعدادات الموقع (القفل بجانب الرابط).', 'ev.pushIos': 'في آيفون: أضف الاستوديو إلى الشاشة الرئيسية (مشاركة > إضافة إلى الشاشة الرئيسية)، افتحه من هناك، ثم فعّل الإشعارات.', 'ev.pushNo': 'هذا المتصفح لا يدعم الإشعارات.', 'ev.pushSrv': 'الإشعارات غير مفعلة في الخادم.', 'ev.pushSent': 'تم إرسال الإشعار ✓', 'ev.cancel': 'إلغاء', 'ev.srcOk': 'المصادر: {s} · آخر بحث: {t}', 'ev.srcNo': 'Gemini غير مربوط: الأحداث تضاف يدويا فقط.', 'ev.srcErr': 'مشكل في المصادر: {e}',
+    'ev.check': 'بحث الآن', 'ev.never': 'لم يتم بعد', 'ev.pushH': 'الإشعارات', 'ev.pushOn': 'الإشعارات مفعلة على هذا الجهاز: تصلك الأخبار القوية (9/10 و10/10).', 'ev.pushOff': 'فعّل الإشعارات لتصلك الأخبار القوية (9/10 و10/10) على الهاتف، حتى والتطبيق مغلق.', 'ev.pushBtn': 'تفعيل الإشعارات', 'ev.pushStop': 'إيقاف', 'ev.pushTest': 'تجربة', 'ev.pushDenied': 'الإشعارات ممنوعة في المتصفح: فعّلها من إعدادات الموقع (القفل بجانب الرابط).', 'ev.pushIos': 'في آيفون: أضف الاستوديو إلى الشاشة الرئيسية (مشاركة > إضافة إلى الشاشة الرئيسية)، افتحه من هناك، ثم فعّل الإشعارات.', 'ev.pushNo': 'هذا المتصفح لا يدعم الإشعارات.', 'ev.pushSrv': 'الإشعارات غير مفعلة في الخادم.', 'ev.pushSent': 'تم إرسال الإشعار ✓', 'ev.cancel': 'إلغاء', 'ev.srcOk': '{n} مصدر · آخر بحث: {t}', 'ev.srcNo': 'Gemini غير مربوط: الأحداث تضاف يدويا فقط.', 'ev.srcErr': 'مشكل في المصادر: {e}',
     'tab.info': 'الأخبار', 'in.h': 'أخبار المقدم', 'in.add': 'إضافة خبر', 'in.link': 'رابط الخبر', 'in.text': 'أو الصق نص الخبر', 'in.go': 'تحضير الورقة', 'in.need': 'ضع رابطا أو نصا.', 'in.checked': 'تمت قراءة {n} خبر، {k} جديد للمقدم.', 'in.empty': 'لا توجد أخبار بعد. الاستوديو يبحث كل 10 دقائق.', 'in.all': 'الكل', 'in.fes': 'فاس مكناس', 'in.maroc': 'المغرب', 'in.monde': 'العالم', 'in.pick': 'في الحلقة', 'in.done': 'تم التصوير ✓', 'in.skip': 'لا داعي', 'in.g.pick': 'في الحلقة', 'in.g.new': 'جديدة', 'in.g.old': 'سابقة / مستبعدة ({n})', 'in.hook': 'البداية', 'in.script': 'السكريبت (دارجة)', 'in.facts': 'المعلومات', 'in.ctx': 'لماذا يهم', 'in.unclear': 'غير مؤكد', 'in.official': 'المصدر الرسمي', 'in.titles': 'العناوين', 'in.sources': 'المصادر ({n})', 'in.copyScript': 'نسخ السكريبت', 'in.copyCap': 'نسخ الوصف', 'in.save': 'حفظ', 'in.saved': 'تم الحفظ ✓', 'in.write': 'كتابة التفاصيل', 'in.rewrite': 'إعادة الكتابة', 'in.nowrite': 'لم تكتب ورقة هذا الخبر بعد.', 'in.delQ': 'حذف هذا الخبر؟', 'in.ago': 'منذ {t}', 'in.src': 'مصادر', 'in.c.politique': 'سياسة', 'in.c.societe': 'مجتمع', 'in.c.faits': 'أمن وحوادث', 'in.c.economie': 'اقتصاد', 'in.c.sport': 'رياضة', 'in.c.monde': 'دولي', 'in.c.autre': 'أخرى', 'in.thin': 'التفاصيل قليلة: اقرأ الخبر قبل تقديمه.',
     'in.hooks': '3 بدايات (اختر واحدة)', 'in.h.natija': 'صدمة / نتيجة', 'in.h.ra9m': 'رقم', 'in.h.so2al': 'سؤال', 'in.hbest': 'الأفضل', 'in.hshot': 'أول لقطة', 'in.hnext': 'الجملة 2', 'in.hwhy': 'لماذا', 'in.huse': 'استعمل هذه', 'in.hused': 'هذه هي المستعملة في السكريبت', 'in.hnums': 'راجع هذا الرقم في المصدر: {n}', 'in.weak': 'خبر ضعيف، لا توجد بداية قوية:',
     'ig.paused': 'خطأ: إنستغرام متوقف حالياً', 'ig.pausedSub': 'النشر في إنستغرام لا يعمل. لا تنشروا شيئاً حتى يخبركم علي. تبويب الموقع يعمل بشكل عادي.', 'ig.off': 'متوقف',
@@ -536,8 +586,8 @@ const T = {
     'net.moved': 'أُعيد تشغيل الاستوديو برابط جديد. افتحه من saispress.com/studio',
     'f.title': 'العنوان', 'f.cat': 'التصنيف', 'f.draft': 'مسودة (لا يُنشر الآن)', 'f.publish': 'انشر في الموقع',
     'f.copy': 'نسخ', 'f.copied': 'تم النسخ ✓',
-    'news.h': 'أخبار البوت', 'news.refresh': 'تحديث', 'news.back': 'رجوع إلى القائمة', 'news.dlcover': 'غلاف إنستغرام (4:5)',
-    'news.dlraw': 'الصورة الأصلية', 'news.body': 'النسخة 1',
+    'news.refresh': 'تحديث', 'news.back': 'رجوع إلى القائمة', 'news.dlcover': 'غلاف إنستغرام (4:5)',
+    'news.dlraw': 'الصورة الأصلية', 'news.body': 'نص المقال',
     'news.crop': 'مقصوصة 16:9', 'news.full': 'كاملة', 'news.useup': 'بالصورة المكبّرة', 'news.caption': 'وصف إنستغرام',
     'news.loading': 'جارٍ جلب الأخبار…', 'news.count': '{n} خبر (آخر 3 أيام) · {t}', 'news.none': 'لا توجد أخبار بعد. البوت يحتاج SITE_CARDS_URL.',
     'news.open': 'فتح الخبر', 'news.srcimg': 'صورة المصدر (بدون غلاف)', 'news.free': '✅ حرة', 'news.copyr': '⚠️ حقوق محفوظة',
@@ -574,8 +624,23 @@ const T = {
     'srv.queue': 'في الانتظار…', 'srv.run': 'قيد المعالجة…', 'srv.done': 'جاهز', 'srv.up': 'تكبير',
   },
   fr: {
+    'in.quota': 'Quota Gemini épuisé pour aujourd’hui. Studio reprendra tout seul la recherche et l’écriture à {t}. Les infos déjà là restent disponibles.', 'st.quota': 'quota épuisé', 'srv.quota': 'Quota Gemini épuisé. De retour dans ~{t}.', 'in.staleNew': 'Nouveaux détails sur cette info : touchez « Réécrire » pour les ajouter.',
+    "in.unsaved": "Modification pas encore enregistrée. Touchez « Enregistrer ».",
+    "in.unsavedOld": "Le script a changé dans Studio avant votre enregistrement. Ceci est votre texte : enregistrez-le ou revenez au nouveau.",
+    "in.drop": "Abandonner ma modification",
+    "in.dropQ": "Supprimer ce que vous avez écrit sans l’enregistrer ?",
+    "in.rewriteQ": "Le script modifié à la main sera effacé et réécrit. Continuer ?",
+    "in.old": "Ancien script : il peut contenir un détail absent de la source. Relisez-le ou touchez « Réécrire ».",
+    "news.hSite": "Actus pour le site",
+    "news.hInsta": "Actus pour Insta",
+    "news.search": "Chercher dans les actus",
+    "news.f.all": "Tout",
+    "news.f.todo": "Pas encore publié",
+    "news.f.urgent": "Urgent",
+    "news.f.top": "9/10 et plus",
+    "news.nomatch": "Aucun résultat avec ce filtre.",
     'in.upd': 'Mise à jour', 'in.updN': '{u} mise(s) à jour avec de nouveaux détails.', 'in.stale': 'Nouveaux détails reçus, mais le script a été modifié à la main : touchez « Réécrire » pour les ajouter.',
-    'ev.check': 'Chercher', 'ev.never': 'jamais', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications activées sur cet appareil : les infos fortes (9/10 et 10/10) arrivent ici.', 'ev.pushOff': 'Activez les notifications pour recevoir les infos fortes (9/10 et 10/10) sur le téléphone, même app fermée.', 'ev.pushBtn': 'Activer les notifications', 'ev.pushStop': 'Désactiver', 'ev.pushTest': 'Tester', 'ev.pushDenied': 'Notifications bloquées : autorisez-les dans les réglages du site (cadenas près du lien).', 'ev.pushIos': "Sur iPhone : ajoutez Studio à l'écran d'accueil (Partager > Sur l'écran d'accueil), ouvrez-le de là, puis activez.", 'ev.pushNo': 'Ce navigateur ne gère pas les notifications.', 'ev.pushSrv': 'Notifications non disponibles sur le serveur.', 'ev.pushSent': 'Notification envoyée ✓', 'ev.cancel': 'Annuler', 'ev.srcOk': 'Sources : {s} · dernière recherche : {t}', 'ev.srcNo': 'Gemini non relié : ajout à la main seulement.', 'ev.srcErr': 'Problème sources : {e}',
+    'ev.check': 'Chercher', 'ev.never': 'jamais', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications activées sur cet appareil : les infos fortes (9/10 et 10/10) arrivent ici.', 'ev.pushOff': 'Activez les notifications pour recevoir les infos fortes (9/10 et 10/10) sur le téléphone, même app fermée.', 'ev.pushBtn': 'Activer les notifications', 'ev.pushStop': 'Désactiver', 'ev.pushTest': 'Tester', 'ev.pushDenied': 'Notifications bloquées : autorisez-les dans les réglages du site (cadenas près du lien).', 'ev.pushIos': "Sur iPhone : ajoutez Studio à l'écran d'accueil (Partager > Sur l'écran d'accueil), ouvrez-le de là, puis activez.", 'ev.pushNo': 'Ce navigateur ne gère pas les notifications.', 'ev.pushSrv': 'Notifications non disponibles sur le serveur.', 'ev.pushSent': 'Notification envoyée ✓', 'ev.cancel': 'Annuler', 'ev.srcOk': '{n} sources · dernière recherche : {t}', 'ev.srcNo': 'Gemini non relié : ajout à la main seulement.', 'ev.srcErr': 'Problème sources : {e}',
     'tab.info': 'Actus', 'in.h': 'Infos du présentateur', 'in.add': 'Ajouter', 'in.link': "Lien de l'article", 'in.text': "Ou collez le texte", 'in.go': 'Préparer la fiche', 'in.need': 'Mettez un lien ou un texte.', 'in.checked': '{n} article(s) lu(s), {k} nouvelle(s) info(s).', 'in.empty': 'Aucune info pour le moment. Studio cherche toutes les 10 min.', 'in.all': 'Tout', 'in.fes': 'Fès-Meknès', 'in.maroc': 'Maroc', 'in.monde': 'Monde', 'in.pick': "Dans l'émission", 'in.done': 'Tourné ✓', 'in.skip': 'Ignorer', 'in.g.pick': "Dans l'émission", 'in.g.new': 'Nouvelles', 'in.g.old': 'Passées / ignorées ({n})', 'in.hook': 'Accroche', 'in.script': 'Script (darija)', 'in.facts': 'Les faits', 'in.ctx': 'Pourquoi c’est important', 'in.unclear': 'Non confirmé', 'in.official': 'Source officielle', 'in.titles': 'Titres', 'in.sources': 'Sources ({n})', 'in.copyScript': 'Copier le script', 'in.copyCap': 'Copier la légende', 'in.save': 'Enregistrer', 'in.saved': 'Enregistré ✓', 'in.write': 'Écrire la fiche', 'in.rewrite': 'Réécrire', 'in.nowrite': "La fiche de cette info n'est pas encore écrite.", 'in.delQ': 'Supprimer cette info ?', 'in.ago': 'il y a {t}', 'in.src': 'sources', 'in.c.politique': 'Politique', 'in.c.societe': 'Société', 'in.c.faits': 'Faits divers', 'in.c.economie': 'Économie', 'in.c.sport': 'Sport', 'in.c.monde': 'Monde', 'in.c.autre': 'Autre', 'in.thin': "Peu de détails : lisez l'article avant de le présenter.",
     'in.hooks': '3 accroches (choisissez)', 'in.h.natija': 'Choc / résultat', 'in.h.ra9m': 'Chiffre', 'in.h.so2al': 'Question', 'in.hbest': 'La meilleure', 'in.hshot': 'Premier plan', 'in.hnext': 'Phrase 2', 'in.hwhy': 'Pourquoi', 'in.huse': 'Utiliser', 'in.hused': 'Utilisée dans le script', 'in.hnums': 'Vérifiez ce chiffre dans la source : {n}', 'in.weak': 'Info faible, pas d’accroche :',
     'ig.paused': 'Erreur : Instagram est arrêté pour le moment', 'ig.pausedSub': 'La publication sur Instagram ne fonctionne pas. Ne publiez rien avant le feu vert d’Ali. L’onglet Site marche normalement.', 'ig.off': 'arrêté',
@@ -583,8 +648,8 @@ const T = {
     'net.moved': 'Studio a redémarré avec un nouveau lien. Rouvrez-le depuis saispress.com/studio',
     'f.title': 'Titre', 'f.cat': 'Catégorie', 'f.draft': 'Brouillon (ne pas publier maintenant)', 'f.publish': 'Publier sur le site',
     'f.copy': 'Copier', 'f.copied': 'Copié ✓',
-    'news.h': 'Actus du bot', 'news.refresh': 'Actualiser', 'news.back': 'Retour à la liste', 'news.dlcover': 'Cover Instagram (4:5)',
-    'news.dlraw': 'Photo originale', 'news.body': 'Version 1 (النسخة 1)',
+    'news.refresh': 'Actualiser', 'news.back': 'Retour à la liste', 'news.dlcover': 'Cover Instagram (4:5)',
+    'news.dlraw': 'Photo originale', 'news.body': 'Texte de l’article',
     'news.crop': 'Recadrée 16:9', 'news.full': 'Entière', 'news.useup': 'Avec la photo upscalée', 'news.caption': 'Légende Instagram',
     'news.loading': 'Chargement des actus…', 'news.count': '{n} actus (3 derniers jours) · {t}', 'news.none': 'Aucune actu pour le moment. Le bot a besoin de SITE_CARDS_URL.',
     'news.open': 'Ouvrir l’actu', 'news.srcimg': 'Photo de la source (sans cover)', 'news.free': '✅ Libre', 'news.copyr': '⚠️ copyright',
@@ -626,13 +691,15 @@ let LANG = T[store.get('lang')] ? store.get('lang') : 'dr';
 const t = (k, vars) => { let s = (T[LANG][k] ?? T.dr[k] ?? k); if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b); return s; };
 // Server job messages are in Darija: show them in the chosen language.
 const SRV = { 'F l queue…': 'srv.queue', 'Khddam…': 'srv.run', 'Wajed': 'srv.done' };
-const srv = (m) => !m ? '' : SRV[m] ? t(SRV[m]) : m.startsWith('Upscale ') ? t('srv.up') + m.slice(7) : m;
+const srv = (m) => !m ? '' : SRV[m] ? t(SRV[m]) : m.startsWith('Upscale ') ? t('srv.up') + m.slice(7)
+  : m.startsWith('Quota dyal Gemini') ? t('srv.quota', { t: (m.match(/~(.+)\.$/) || [])[1] || '?' }) : m;
 
 function applyLang(l) {
   LANG = l; store.set('lang', l);
   document.documentElement.lang = l === 'fr' ? 'fr' : l === 'ar' ? 'ar' : 'ar-MA';
   document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); e.setAttribute('aria-label', e.placeholder); });
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
   renderStatus();
   if (typeof inRender === 'function') inRender();
@@ -641,7 +708,7 @@ function applyLang(l) {
 
 // ───────── helpers ─────────
 const $ = (id) => document.getElementById(id);
-let CFG = null, newsState = null;
+let CFG = null, newsState = null, gQuota = 0;  // gQuota: when the Gemini quota is back (0 = not used up)
 
 // Site and Insta are the same bot cards, each with its own part; the free article opens from Site.
 let curTab = 'site';
@@ -658,8 +725,10 @@ function showTab(name) {
   if (sec === 'news') {
     $('paneIg').classList.toggle('on', name === 'insta'); $('paneSite').classList.toggle('on', name === 'site');
     $('nNewArt').classList.toggle('hidden', name !== 'site');
+    $('nH').dataset.i18n = name === 'insta' ? 'news.hInsta' : 'news.hSite'; $('nH').textContent = t($('nH').dataset.i18n);
   }
   curTab = name; igPause();
+  if (sec === 'news' && NEWS.length) renderList();  // «not published yet» differs between Site and Insta
   store.set('tab', name);
   window.scrollTo({ top: 0 });
   if (name === 'info') { inOpenSeen = inSeen; inRender(); }
@@ -692,7 +761,7 @@ async function poll(id, barEl, msgEl) {
     const j = await api('/api/jobs/' + id);
     bar(barEl, j.progress || 0); msg(msgEl, srv(j.message));
     if (j.status === 'done') return j.result;
-    if (j.status === 'error') throw new Error(j.message);
+    if (j.status === 'error') throw new Error(srv(j.message));
     await new Promise(r => setTimeout(r, 800));
   }
 }
@@ -703,6 +772,7 @@ function renderStatus() {
     const p = $(id); p.className = 'pill ' + (ok ? 'ok' : 'no');
     p.lastChild.textContent = (id.endsWith('Gemini') ? 'Gemini' : 'Site') + ' · ' + t(ok ? 'st.ok' : 'st.no');
   }
+  if (CFG.gemini && gQuota) for (const id of ['pGemini', 'mGemini']) { $(id).className = 'pill no'; $(id).lastChild.textContent = 'Gemini · ' + t('st.quota'); }
   if (!CFG.site) msg($('sCfg'), t('site.nosecret'), 'err');
   const it = CFG.ig_token;
   for (const id of ['pIg', 'mIg']) {
@@ -768,9 +838,28 @@ async function loadNews() {
   } catch (e) { newsState = e.message; }
   newsMsg();
 }
+// Search and filter of the list. Arabic letters written in several ways (أ إ آ ا, ة ه, ى ي) count as the same.
+let nFilter = '';
+const plain = s => (s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+const onSite = c => !!(c.site_url || (c.studio && c.studio.site));
+const N_FILTERS = {
+  '': () => true, todo: c => curTab === 'insta' ? !(c.studio && c.studio.ig) : !onSite(c),
+  urgent: c => !!c.urgent, top: c => c.score >= 9,
+};
+$('nQ').oninput = () => renderList();
 function renderList() {
+  const words = plain($('nQ').value).split(/\s+/).filter(Boolean);
+  const found = NEWS.filter(c => { const s = plain([c.title, c.site && c.site.title, c.source, c.ig_caption].join(' ')); return words.every(w => s.includes(w)); });
+  const F = $('nFilter'); F.innerHTML = '';
+  for (const k of Object.keys(N_FILTERS)) {
+    const b = el('button', 'chip' + (nFilter === k ? ' on' : ''), `${t('news.f.' + (k || 'all'))} · ${found.filter(N_FILTERS[k]).length}`); b.type = 'button';
+    b.onclick = () => { nFilter = k; renderList(); };
+    F.append(b);
+  }
   const list = $('nList'); list.innerHTML = '';
-  for (const c of NEWS) {
+  const shown = found.filter(N_FILTERS[nFilter]);
+  if (!shown.length && NEWS.length) list.append(el('div', 'empty', t('news.nomatch')));
+  for (const c of shown) {
     const it = el('div', 'nitem' + (cur && cur.id === c.id ? ' on' : '')); it.dataset.id = c.id;
     const first = (c.entries || []).find(e => has(c, e.cover));
     const th = el('img'); th.loading = 'lazy'; th.alt = '';
@@ -780,7 +869,7 @@ function renderList() {
     const m = el('div', 'm');
     if (c.urgent) m.append(el('span', 'badge red', 'عاجل'));
     if (c.score) m.append(el('span', 'badge', c.score + '/10'));
-    if (c.site_url) m.append(el('span', 'badge y', t('news.onsite')));
+    if (onSite(c)) m.append(el('span', 'badge y', t('news.onsite')));
     m.append(document.createTextNode(`${c.source || ''} · ${hhmm(c.ts)}`));
     box.append(m); it.append(th, box);
     it.onclick = () => openCard(c.id);
@@ -921,10 +1010,10 @@ $('nIgGo').onclick = async () => {
   $('nIgGo').disabled = true; msg($('nIgMsg'), CFG.ig ? t('pub.sending') : '');
   try {
     const r = await post('/api/news/instagram', fd);
-    cur.studio = r.state; msg($('nIgMsg'), '');
+    cur.studio = r.state; msg($('nIgMsg'), ''); renderList();
     await showIg(r, curK);
     $('nIgRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  } catch (err) { msg($('nIgMsg'), err.message, 'err'); }
+  } catch (err) { msg($('nIgMsg'), err.message, 'err'); $('nIgMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   $('nIgGo').disabled = false;
 };
 $('nSiteGo').onclick = async () => {
@@ -939,10 +1028,11 @@ $('nSiteGo').onclick = async () => {
   else if (nUpJob && $('nUseUp').checked) fd.append('image_job', nUpJob);
   fd.append('draft', $('nDraft').checked);
   $('nSiteGo').disabled = true; msg($('nSiteMsg'), t('pub.sending'));
+  $('nSiteMsg').scrollIntoView({ behavior: 'smooth', block: 'center' });
   try {
     const r = await post('/api/news/draft', fd);
     if (r.draft || !r.fb) link($('nSiteMsg'), pubText(r), r.url);
-    else { msg($('nSiteMsg'), ''); cur.studio = r.state || cur.studio; showFb(r.url, r.fb); $('nFbRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    else { msg($('nSiteMsg'), ''); cur.studio = r.state || cur.studio; renderList(); showFb(r.url, r.fb); $('nFbRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   } catch (e) { msg($('nSiteMsg'), e.message, 'err'); }
   $('nSiteGo').disabled = false;
 };
@@ -1128,16 +1218,26 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 // ───────── Info (stories for the presenter) ─────────
 let INF = [], inSeen = +(store.get('inSeen') || 0), inOpenSeen = inSeen, inScope = store.get('inScope') || '', inOpen = new Set();
 
+// Script changes not saved yet: { story id: { text, base } }, kept on this device until «Sjjel». base = the saved script they started from.
+let inDrafts = {};
+try { inDrafts = JSON.parse(store.get('inDrafts')) || {}; } catch {}
+const inKeep = () => store.set('inDrafts', JSON.stringify(inDrafts));
+const inFit = ta => { if (ta.scrollHeight) { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 4 + 'px'; } };  // the whole script is visible
+
 async function inLoad() {
   try {
     const r = await api('/api/info');
     INF = r.items || []; evKey = r.push_key || '';
+    if (INF.length) { for (const id of Object.keys(inDrafts)) if (!INF.some(x => x.id === id)) delete inDrafts[id]; inKeep(); }
     const m = r.scan;
     $('inCheck').classList.toggle('hidden', !m.ready);
+    if (gQuota !== (m.quota || 0)) { gQuota = m.quota || 0; renderStatus(); }
+    $('inSrcSt').title = m.sources.join(', ');
     $('inSrcSt').textContent = !m.ready ? t('ev.srcNo')
+      : m.quota ? t('in.quota', { t: new Date(m.quota * 1000).toLocaleTimeString('fr-MA', { hour: '2-digit', minute: '2-digit' }) })
       : m.error ? t('ev.srcErr', { e: m.error })
-      : t('ev.srcOk', { s: m.sources.join(', '), t: m.checked ? new Date(m.checked * 1000).toLocaleString(evLoc(), { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) : t('ev.never') });
-    $('inSrcSt').style.color = m.ready && m.error ? 'var(--red)' : '';
+      : t('ev.srcOk', { n: m.sources.length, t: m.checked ? new Date(m.checked * 1000).toLocaleString(evLoc(), { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) : t('ev.never') });
+    $('inSrcSt').style.color = m.ready && (m.error || m.quota) ? 'var(--red)' : '';
     inRender(); inBadge();
   } catch (e) { msg($('inMsg'), e.message, 'err'); }
 }
@@ -1225,13 +1325,32 @@ function inDetail(x) {
     D.append(el('p', 'muted', t('in.nowrite')));
     const w = btn(t('in.write'), 'dark', () => inWrite(x.id, w)); D.append(w);
   } else {
-    const ta = el('textarea', 'ar'); ta.value = x.script;
+    const ta = el('textarea', 'ar'); ta.value = inDrafts[x.id] ? inDrafts[x.id].text : x.script;
     inHooks(x, D, ta);
-    D.append(el('h4', '', t('in.script'))); D.append(ta);
+    D.append(el('h4', '', t('in.script')));
+    if (x.thin) D.append(el('div', 'msg err', t('in.thin')));
+    if (!x.hooks) D.append(el('div', 'msg err', t('in.old')));  // written before 22/12/2026, with the rules that let details be invented
+    if (x.stale) D.append(el('div', 'msg err', t(x.edited ? 'in.stale' : 'in.staleNew')));
+    D.append(ta);
+    const un = el('div', 'msg err');
+    const mark = () => {
+      const d = inDrafts[x.id]; un.classList.toggle('hidden', !d); drop.classList.toggle('hidden', !d);
+      if (d) { un.textContent = t(d.base === x.script ? 'in.unsaved' : 'in.unsavedOld'); sv.textContent = t('in.save'); }
+    };
+    ta.oninput = () => {
+      if (ta.value === x.script) delete inDrafts[x.id];
+      else inDrafts[x.id] = { text: ta.value, base: inDrafts[x.id] ? inDrafts[x.id].base : x.script };
+      inKeep(); mark(); inFit(ta);
+    };
+    requestAnimationFrame(() => inFit(ta)); ta.onfocus = () => inFit(ta);
     const bs = el('div', 'btns');
     const cs = btn('📋 ' + t('in.copyScript'), 'dark', () => inCopy(cs, ta.value));
-    const sv = btn(t('in.save'), 'ghost', async () => { await inSet(x.id, { script: ta.value }, true); sv.textContent = t('in.saved'); });
-    bs.append(cs, sv); D.append(bs);
+    const sv = btn(t('in.save'), 'ghost', async () => {
+      const it = await inSet(x.id, { script: ta.value }, true); if (!it) return;  // not saved: the error is shown, the text stays
+      x.script = it.script; sv.textContent = t('in.saved'); mark();
+    });
+    const drop = btn(t('in.drop'), 'ghost', () => { if (!confirm(t('in.dropQ'))) return; delete inDrafts[x.id]; inKeep(); inRender(); });
+    bs.append(cs, sv, drop); D.append(un, bs); mark();
     if (x.facts && x.facts.length) {
       D.append(el('h4', '', t('in.facts')));
       const ul = el('ul'); x.facts.forEach(f => ul.append(el('li', '', f))); D.append(ul);
@@ -1239,8 +1358,6 @@ function inDetail(x) {
     if (x.context) { D.append(el('h4', '', t('in.ctx'))); D.append(el('div', 'ar', x.context)); }
     if (x.official) { D.append(el('h4', '', t('in.official'))); D.append(el('div', 'ar', x.official)); }
     if (x.unclear) { D.append(el('h4', '', t('in.unclear'))); D.append(el('div', 'warn', x.unclear)); }
-    if (x.thin) D.append(el('div', 'msg err', t('in.thin')));
-    if (x.stale && x.edited) D.append(el('div', 'msg err', t('in.stale')));
     D.append(el('h4', '', t('in.titles')));
     const L = el('div', 'langs');
     if (x.title_ar) L.append(el('div', 'ar', x.title_ar));
@@ -1293,18 +1410,28 @@ function inRender() {
 
 async function inSet(id, fields, quiet) {
   const fd = new FormData(); for (const [k, v] of Object.entries(fields)) fd.append(k, v);
+  const sent = inDrafts[id];
   try {
     const it = await post('/api/info/' + id, fd);
     const i = INF.findIndex(x => x.id === id); if (i >= 0) INF[i] = it;
+    if ('script' in fields && inDrafts[id]) {
+      if (inDrafts[id] === sent) delete inDrafts[id]; else inDrafts[id].base = it.script;  // typed during the save: still a draft
+      inKeep();
+    }
+    msg($('inMsg'), '');
     if (!quiet) inRender();
-  } catch (e) { msg($('inMsg'), e.message, 'err'); }
+    return it;
+  } catch (e) { msg($('inMsg'), e.message, 'err'); $('inMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 
 async function inWrite(id, b) {
+  const x = INF.find(i => i.id === id), sent = inDrafts[id];
+  if ((sent || (x && x.edited)) && !confirm(t('in.rewriteQ'))) return;
   b.disabled = true;
   try {
     const { job } = await post('/api/info/' + id + '/write', new FormData());
     await poll(job, $('inBar'), $('inMsg')); msg($('inMsg'), '');
+    if (inDrafts[id] === sent) { delete inDrafts[id]; inKeep(); }
     inOpen.add(id); await inLoad();
   } catch (e) { msg($('inMsg'), e.message, 'err'); }
   $('inBar').classList.add('hidden'); b.disabled = false;
@@ -1332,7 +1459,8 @@ $('inCheck').onclick = async () => {
     const r = await poll(job, $('inBar'), $('inMsg'));
     msg($('inMsg'), t('in.checked', { n: r.seen, k: r.new }) + (r.updated ? ' ' + t('in.updN', { u: r.updated }) : ''), 'ok');
   } catch (e) { msg($('inMsg'), e.message, 'err'); }
-  $('inBar').classList.add('hidden'); $('inCheck').disabled = false; inLoad();
+  $('inBar').classList.add('hidden'); $('inCheck').disabled = false;
+  await inLoad(); if (gQuota) msg($('inMsg'), '');  // already said at the top
 };
 
 // ───────── start ─────────

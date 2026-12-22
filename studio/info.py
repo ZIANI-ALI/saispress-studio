@@ -27,7 +27,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import quote_plus, urlparse
 
 from . import net
-from .article import gemini_json
+from .article import GeminiQuota, gemini_json, lite_first
 
 MOROCCO = timezone(timedelta(hours=1))
 
@@ -65,6 +65,12 @@ BATCH = 60            # articles per Gemini call
 MIN_SCORE = 8         # under this, a story is not kept (7 for Fès-Meknès)
 PUSH_SCORE = 9        # from this, the story goes to the phones
 WRITE_MAX = 12        # sheets written per scan (the rest wait for the next scan)
+# Gemini is free up to about 560 calls a day for everything (voice articles, checks, Facebook texts too):
+PICK_MIN = 30         # new articles are given to Gemini when there are this many...
+PICK_WAIT = 20 * 60   # ...or when the last ones were given this long ago (seconds). «Qelleb daba» does not wait
+WRITE_DAY = 250       # automatic sheets per day, strongest stories first; the others have a button in the page
+REWRITE_SCORE = 9     # new details: the sheet is written again by itself only for the show («F l7al9a») or from this score
+REWRITE_EVERY = 2 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"}
 
 _GN = "https://news.google.com/rss/search?q={q}+when:1d&hl={hl}&gl=MA&ceid=MA:{hl}"
@@ -230,12 +236,14 @@ class Info:
         with self.lock:
             st = self.load()
         m = st["scan"]
+        quota = m.get("quota") or 0
         for it in st["items"]:  # article texts are for Gemini only, the page does not show them
             it.pop("note", None)
             for s in it["sources"]:
                 s.pop("text", None)
         return {"items": st["items"],
-                "scan": {"ready": self.ready(), "sources": SOURCE_NAMES, "checked": m.get("checked", 0), "error": m.get("error", "")}}
+                "scan": {"ready": self.ready(), "sources": SOURCE_NAMES, "checked": m.get("checked", 0), "error": m.get("error", ""),
+                         "quota": quota if quota > time.time() else 0}}  # when the Gemini quota is back, 0 = not used up
 
     def _get(self, st: dict, iid: str) -> dict:
         it = next((x for x in st["items"] if x["id"] == iid), None)
@@ -276,27 +284,35 @@ class Info:
                 self.save(st)
 
     # ── news ──
-    def check(self) -> dict:
-        """Reads the sources, keeps and writes the new stories. Returns {"new": [stories], "seen": articles read}."""
+    def check(self, force: bool = False) -> dict:
+        """Reads the sources, keeps and writes the new stories. Returns {"new": [stories], "seen": articles read}.
+        force: asked by hand, the new articles do not wait."""
         if not self.ready():
             raise RuntimeError("Gemini ma mrbotch")
         with self.check_lock:
+            quota = None  # None: Gemini was not called, the last answer stands
             try:
-                out, err = self._check(), ""
+                out, err = self._check(force), ""
+                quota = out["quota"]
+            except GeminiQuota as e:
+                out, err, quota = None, str(e), e.until
             except Exception as e:
                 traceback.print_exc()
                 out, err = None, (str(e) or e.__class__.__name__)[:300]
             with self.lock:
                 st = self.load()
-                st["scan"].update(checked=time.time(), error=err)
+                st["scan"].update(checked=time.time(), error="" if quota else err)
+                if quota is not None:
+                    st["scan"]["quota"] = quota
                 self.save(st)
             if err:
-                raise RuntimeError(err)
+                raise GeminiQuota(quota) if quota else RuntimeError(err)
             return out
 
-    def _check(self) -> dict:
+    def _check(self, force: bool) -> dict:
         with self.lock:
-            seen = set(self.load()["seen"])
+            st = self.load()
+            seen, picked = set(st["seen"]), st["scan"].get("picked", 0)
         arts, fails = [], []
         with ThreadPoolExecutor(8) as ex:
             jobs = [(name, ex.submit(_feed, name, url)) for name, url in SOURCES]
@@ -315,29 +331,45 @@ class Info:
                 continue
             titles.add(norm)
             fresh.append(a)
-        new = []
+        if not force and len(fresh) < PICK_MIN and time.time() - picked < PICK_WAIT:
+            fresh = []  # read again at the next scan
+        new, quota = [], None
         for k in range(0, len(fresh), BATCH):
             part = fresh[k:k + BATCH]
             new += self._pick(part)
             with self.lock:  # saved after each batch: a stop in the middle does not read them twice
                 st = self.load()
                 st["seen"] = (st["seen"] + [a["key"] for a in part])[-8000:]
+                st["scan"]["picked"] = time.time()
                 self.save(st)
         with self.lock:  # new ones first, then those left from the last scans, strongest first
-            todo = [x for x in self.load()["items"] if x["status"] not in ("skip", "done")
-                    and (not x["written"] or (x.get("stale") and not x.get("edited")))]
+            st = self.load()
+        todo = [x for x in st["items"] if _due(x)]
+        day = int((time.time() - 8 * 3600) // 86400)  # the quota starts again at 08:00 UTC (midnight in California, winter)
+        done = st["scan"].get("writes", 0) if st["scan"].get("day") == day else 0
         ids = {x["id"] for x in new}
         todo.sort(key=lambda x: (x["id"] not in ids, not x.get("stale"), -x["score"], -x["created"]))
         updated = 0
-        for it in todo[:WRITE_MAX]:
+        if fresh:
+            quota = 0
+        for it in todo[:max(0, min(WRITE_MAX, WRITE_DAY - done))]:
+            done += 1
             try:
-                self.write(it["id"])
+                self.write(it["id"], auto=True)
+                quota = 0
                 updated += bool(it.get("stale"))
+            except GeminiQuota as e:  # the rest waits for the quota
+                quota = e.until
+                done -= 1
+                break
             except Exception as e:
                 print("info write:", e, flush=True)
         with self.lock:
-            items = {x["id"]: x for x in self.load()["items"]}
-        return {"new": [items[x["id"]] for x in new if x["id"] in items], "seen": len(fresh), "updated": updated}
+            st = self.load()
+            st["scan"].update(day=day, writes=done)
+            self.save(st)
+            items = {x["id"]: x for x in st["items"]}
+        return {"new": [items[x["id"]] for x in new if x["id"] in items], "seen": len(fresh), "updated": updated, "quota": quota}
 
     def _pick(self, arts: list[dict]) -> list[dict]:
         lines = []
@@ -347,7 +379,7 @@ class Info:
         with self.lock:
             old = [x for x in self.load()["items"] if x["created"] > time.time() - 48 * 3600]
         known = "\n".join(f"{x['id']}: {x['title_ar'] or x['title']}" for x in old[-80:]) or "(لا شيء)"
-        out = gemini_json(self.key, self.models, PICK.format(now=now_str()),
+        out = gemini_json(self.key, lite_first(self.models), PICK.format(now=now_str()),
                           [{"text": "الأخبار:\n" + "\n".join(lines) + "\n\nالقصص المحفوظة:\n" + known}], PICK_SCHEMA,
                           temperature=0.1, timeout=150)
         new = []
@@ -421,7 +453,7 @@ class Info:
                 return x["id"]
         return ""
 
-    def write(self, iid: str) -> dict:
+    def write(self, iid: str, auto: bool = False) -> dict:
         """The presenter's sheet, from the text of the articles (read from the sites, else the RSS excerpt)."""
         with self.lock:
             it = dict(self._get(self.load(), iid))
@@ -442,7 +474,7 @@ class Info:
         if not texts:
             raise RuntimeError("Ma l9itch nass dyal l khbar")
         thin = depth < 500  # only titles: a long script would be filled with invented details
-        out = gemini_json(self.key, self.models, WRITE.format(now=now_str()),
+        out = gemini_json(self.key, lite_first(self.models) if auto else self.models, WRITE.format(now=now_str()),
                           [{"text": (THIN if thin else "") + "\n\n---\n\n".join(texts)}],
                           WRITE_SCHEMA, temperature=0.3, timeout=150)
         with self.lock:
@@ -457,7 +489,7 @@ class Info:
             cur["facts"] = [f for f in (_clean(x, 300) for x in out.get("facts") or []) if f][:10]
             if cur["written"]:
                 cur["refreshed"] = time.time()  # written again (new details or by hand)
-            cur["written"] = True
+            cur["written"], cur["written_at"] = True, time.time()
             cur["stale"] = cur["edited"] = False
             cur["thin"] = thin  # the presenter must read the article
             if cur["title_ar"]:
@@ -498,6 +530,22 @@ class Info:
         n = len({s["name"] for s in it["sources"]})
         body = (it.get("hook") or it.get("context") or "")[:200] + (f" · {n} sources" if n > 1 else "")
         return self.notify("🎙 " + (it.get("title_ar") or it["title"]), body, skip=skip, url="/?tab=info")
+
+
+def _old_thin(it: dict) -> bool:
+    """Sheet written from a title only, before the 3 hooks (22/12/2026): Gemini filled it with invented details."""
+    return bool(it.get("thin")) and "hooks" not in it
+
+
+def _due(it: dict) -> bool:
+    """Sheet to write by itself: never written, or new details on a story that matters."""
+    if it["status"] in ("skip", "done"):
+        return False
+    if not it["written"]:
+        return True
+    return bool((it.get("stale") or _old_thin(it)) and not it.get("edited")
+                and (it["status"] == "pick" or it["score"] >= REWRITE_SCORE)
+                and time.time() - it.get("written_at", 0) >= REWRITE_EVERY)
 
 
 def _numbers(text: str) -> set[str]:

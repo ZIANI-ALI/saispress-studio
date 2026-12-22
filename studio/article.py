@@ -12,6 +12,7 @@ import json
 import re
 import shutil
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
@@ -153,11 +154,39 @@ PHOTO_SCHEMA = {"type": "OBJECT",
 
 
 def gemini_error(errs: list[str]) -> str:
-    """One line with every model's error. 429 = quota of the key, 404 = model gone."""
+    """One line with every model's error. 429 = too many calls at once (the daily quota is GeminiQuota), 404 = model gone."""
     if not errs:
         return "Gemini ma jawebch"
-    hint = " (quota dyal l key sala)" if any("HTTP 429" in e for e in errs) else ""
+    hint = " (bzaf d talabat f nefs l we9t: 3awed mn b3d d9i9a)" if any("HTTP 429" in e for e in errs) else ""
     return "Gemini: " + "; ".join(errs) + hint
+
+
+class GeminiQuota(RuntimeError):
+    """The free daily quota is used up. until: time it is back. The page translates the message (srv.quota)."""
+
+    def __init__(self, until: float):
+        left = max(60, until - time.time())
+        super().__init__(f"Quota dyal Gemini salat. Katerja3 mn daba ~{f'{left / 3600:.0f} h' if left >= 5400 else f'{left / 60:.0f} min'}.")
+        self.until = until
+
+
+_spent: dict[str, tuple[float, float]] = {}  # model without daily quota: (time to try again, time the quota is back)
+
+
+def _daily_quota(r: httpx.Response) -> float:
+    """Seconds until the daily quota is back; 0 when the refusal is not about the daily quota."""
+    try:
+        details = r.json()["error"].get("details") or []
+        if not any("PerDay" in str(v.get("quotaId")) for d in details for v in d.get("violations") or []):
+            return 0
+        return next((float(d["retryDelay"].rstrip("s")) for d in details if d.get("retryDelay")), 3600)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return 0
+
+
+def lite_first(models: list[str]) -> list[str]:
+    """For automatic work: the lite models have 500 free calls a day, the others 20, kept for what a person asks."""
+    return sorted(models, key=lambda m: "lite" not in m)
 
 
 def gemini_json(key: str, models: list[str], system: str, parts: list[dict], schema: dict,
@@ -168,7 +197,12 @@ def gemini_json(key: str, models: list[str], system: str, parts: list[dict], sch
             "generationConfig": {"temperature": temperature, "responseMimeType": "application/json",
                                  "responseSchema": schema}}
     errs: list[str] = []
+    back: list[float] = []
     for model in models:
+        again, until = _spent.get(model, (0, 0))
+        if again > time.time():
+            back.append(until)
+            continue
         try:  # key in a header, never in the URL
             r = net.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                          headers={"x-goog-api-key": key}, json=body, timeout=timeout)
@@ -177,7 +211,13 @@ def gemini_json(key: str, models: list[str], system: str, parts: list[dict], sch
             continue
         if r.status_code != 200:
             errs.append(f"{model}: HTTP {r.status_code}")
+            wait = _daily_quota(r) if r.status_code == 429 else 0
+            if wait:  # not asked again for 30 minutes
+                now = time.time()
+                _spent[model] = (now + min(wait, 1800), now + wait)
+                back.append(now + wait)
             continue
+        _spent.pop(model, None)
         try:
             out = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
         except (KeyError, IndexError, ValueError, TypeError):
@@ -187,6 +227,10 @@ def gemini_json(key: str, models: list[str], system: str, parts: list[dict], sch
         if not problem:
             return out
         errs.append(f"{model}: {problem}")
+    if back:
+        if errs:
+            print("gemini:", "; ".join(errs), flush=True)
+        raise GeminiQuota(min(back))
     raise RuntimeError(gemini_error(errs))
 
 

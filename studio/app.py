@@ -879,8 +879,8 @@ INFO = inf.Info(DATA, GEMINI_KEY, GEMINI_MODELS, notify=PUSH.notify)
 INFO_ID = re.compile(r"[0-9a-f]{10}")
 
 
-def info_check() -> dict:
-    out = INFO.check()
+def info_check(force: bool = False) -> dict:
+    out = INFO.check(force)
     for it in out["new"]:
         if it["score"] >= inf.PUSH_SCORE and it.get("written"):
             INFO.notify_story(it)
@@ -961,7 +961,7 @@ def api_info_check():
     if not INFO.ready():
         raise HTTPException(400, "Gemini ma mrbotch (GEMINI_API_KEY).")
     jid, _ = new_job("info", files=False)
-    run_job(SCAN_POOL, jid, info_check)
+    run_job(SCAN_POOL, jid, lambda: info_check(force=True))
     return {"job": jid}
 
 

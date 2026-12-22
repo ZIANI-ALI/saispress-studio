@@ -157,9 +157,32 @@ Notes below by part (older notes on removed tabs were shortened).
   Older sheets have no `hooks`: «3awed kteb» makes them.
   - Found while testing: with only a title (Google News), Gemini filled the 130 words with invented details. Now `THIN`
     asks for 40-70 words and nothing else when there is less than 500 characters of text.
-  - The first version of the prompt was tried on 4 real stories; the last corrections (shots without the presenter,
-    `next` that does not give the answer, THIN) were NOT tried with Gemini: the daily quota was used up.
+  - The first version of the prompt was tried on 4 real stories. The last corrections (shots without the presenter,
+    `next` that does not give the answer, THIN) were tried on one title-only story (44 words, 3 parts, 2 shots of 3 without
+    the presenter, says that details are missing); then the daily quota was used up. Still to try on stories with full text.
   - Gemini free quota: 20 requests a day for each flash model, 500 for each lite model, shared by all who use the key.
+
+- Fixes (2026-12-22, "solve all the problems"):
+  - Akhbar: a script typed and not saved is kept (`inDrafts`, localStorage of the device) through refreshes, tab changes and
+    reloads, with a note until «Sjjel»; if the saved script changed meanwhile the page says so. A failed save no longer says
+    "saved". «3awed kteb» asks first when the script was changed by hand. The script box shows the whole text.
+  - Sheets without `hooks` (older prompt) show a warning. Those made from a title only and not edited are written again by
+    the scan (`_old_thin`), because their details may be invented.
+  - Site / Insta list: search (Arabic letter variants count as the same) and filters (all, not published yet, urgent, 9/10+).
+  - Phone: buttons at least 44 px, publish button always on screen, page header hidden while a card is open.
+  - Labels: one language per label, and Site and Insta have their own list title.
+
+- Gemini daily quota (2026-12-22, the user saw raw "HTTP 429" errors on his phone; all 5 models were out until 08:00 UTC):
+  - `article.GeminiQuota`: raised when a refusal is about the daily quota (`quotaId` has "PerDay"), with the time it is
+    back. A model without quota is not asked again for 30 minutes. The page shows one clear line with the time, and the
+    Gemini pill turns red (`scan.quota` in `/api/info`).
+  - Less automatic use (constants at the top of `info.py`): new articles go to Gemini by 30 or every 20 minutes
+    (`PICK_MIN`, `PICK_WAIT`; «Qelleb daba» does not wait), at most 250 automatic sheets a day (`WRITE_DAY`), new details
+    rewrite a sheet by themselves only for «F l7al9a» or score 9+, every 2 h at most (`REWRITE_*`); the others show a note
+    and the button. Automatic work uses the lite models first, so the 20 daily calls of the better models stay for what a
+    person asks (site articles, photo check, «3awed kteb»).
+  - Tested with fake answers and with one real refusal. The real number of calls per day is not measured: check that the
+    quota lasts a whole day after this is online.
 
 ## Not tested yet
 - A real Akhbar (Info) notification on a phone.
