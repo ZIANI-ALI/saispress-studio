@@ -245,6 +245,13 @@
   .indet h4:first-child { margin-top: 2px; }
   .indet .ar { direction: rtl; text-align: right; }
   .indet ul { margin: 0; padding: 0 20px 0 0; direction: rtl; text-align: right; line-height: 1.7; }
+  .hookc { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; direction: rtl; text-align: right; }
+  .hookc.on { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
+  .hookc .say { font-family: var(--font-ar); font-size: 18px; font-weight: 700; line-height: 1.5; margin: 6px 0; }
+  .hookc .scr { display: inline-block; background: var(--ink); color: var(--yellow); font-family: var(--font-ar); font-weight: 800; font-size: 16px; border-radius: 6px; padding: 3px 10px; }
+  .hookc .ln { font-size: 14px; line-height: 1.6; margin-top: 6px; }
+  .hookc .ln b { color: var(--muted); font-weight: 600; }
+  .hookc .btn { min-height: 44px; margin-top: 10px; }
   .indet .warn { background: var(--red-soft); color: var(--red); border-radius: 8px; padding: 8px 12px; direction: rtl; text-align: right; font-size: 14px; }
   .indet .langs div { margin-bottom: 4px; font-size: 14px; }
   .indet .srcs a { display: block; font-size: 13px; margin-bottom: 4px; color: var(--ink); }
@@ -476,6 +483,7 @@ const T = {
     'in.upd': 'Tafasil jdad', 'in.updN': '{u} t7ddo b tafasil jdad.', 'in.stale': 'Wslo tafasil jdad, walakin script tbeddel b lyed: clicki «3awed kteb» ila bghiti tzidhom.',
     'ev.check': 'Qelleb daba', 'ev.never': 'mazal', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications mcha3lin f had l appareil: l akhbar l9wiyin (9/10 o 10/10) kaywslok.', 'ev.pushOff': 'Ch3el notifications bach ywslok l akhbar l9wiyin (9/10 o 10/10) f telephone, 7ta ila kan Studio msdod.', 'ev.pushBtn': 'Ch3el notifications', 'ev.pushStop': 'Tfi', 'ev.pushTest': 'Jerreb', 'ev.pushDenied': 'Notifications mamnou3in f navigateur: 7ellhom mn réglages dyal site (cadenas 7da l lien).', 'ev.pushIos': "F iPhone: zid Studio l écran d'accueil (Partager > Sur l'écran d'accueil), 7ellou mn tma, 3ad ch3el notifications.", 'ev.pushNo': 'Had navigateur ma kay9belch notifications.', 'ev.pushSrv': 'Notifications ma khddaminch f server.', 'ev.pushSent': 'Notification tsiftat ✓', 'ev.cancel': 'Lgha', 'ev.srcOk': 'Sources: {s} · akhir qlba: {t}', 'ev.srcNo': 'Gemini ma mrbotch: events kayzadou ghir b lyed.', 'ev.srcErr': 'Mochkil f sources: {e}',
     'tab.info': 'Akhbar', 'in.h': 'Akhbar l moqadim', 'in.add': 'Zid khbar', 'in.link': 'Lien dyal l khbar', 'in.text': 'Wla 7tt nass l khbar', 'in.go': 'Wjjed l wr9a', 'in.need': '7tt lien wla nass.', 'in.checked': '{n} khbar tqraw, {k} jdid l l moqadim.', 'in.empty': 'Mazal ma kayn hta khbar. Studio kayqelleb kol 10 d9aye9.', 'in.all': 'Kolchi', 'in.fes': 'Fès-Meknès', 'in.maroc': 'Lmghrib', 'in.monde': "L3alam", 'in.pick': 'F l7al9a', 'in.done': 'Tsowwer ✓', 'in.skip': 'Ma n7tajouch', 'in.g.pick': 'F l7al9a', 'in.g.new': 'Jdad', 'in.g.old': 'Fatou / ma n7tajouch ({n})', 'in.hook': 'Bdya (hook)', 'in.script': 'Script (darija)', 'in.facts': 'L ma3loumat', 'in.ctx': '3lach mohim', 'in.unclear': 'Ma mt2kdch', 'in.official': 'Rasmi', 'in.titles': 'Titres', 'in.sources': 'Sources ({n})', 'in.copyScript': 'Copy script', 'in.copyCap': 'Copy caption', 'in.save': 'Sjjel', 'in.saved': 'Tsjjel ✓', 'in.write': 'Kteb tafasil', 'in.rewrite': '3awed kteb', 'in.nowrite': 'Mazal ma tketbatch l wr9a dyal had l khbar.', 'in.delQ': 'Nms7o had l khbar?', 'in.ago': '9bel {t}', 'in.src': 'sources', 'in.c.politique': 'Siyasa', 'in.c.societe': 'Mojtama3', 'in.c.faits': 'Amn / 7awadit', 'in.c.economie': 'Iqtisad', 'in.c.sport': 'Sport', 'in.c.monde': '3alam', 'in.c.autre': 'Khra', 'in.thin': 'Tafasil 9lal: 9ra l khbar 9bel ma tgoulou.',
+    'in.hooks': '3 hooks (khtar wa7ed)', 'in.h.natija': 'Sadma / natija', 'in.h.ra9m': 'Ra9m', 'in.h.so2al': 'So2al', 'in.hbest': 'L a7sen', 'in.hshot': 'Awel la9ta', 'in.hnext': 'Jomla 2', 'in.hwhy': '3lach', 'in.huse': 'Khdem b hada', 'in.hused': 'Hada li f script', 'in.hnums': 'Raje3 had ra9m f l masdar: {n}', 'in.weak': 'Khbar d3if, ma fihch hook:',
     'ig.paused': 'Erreur: Instagram mw9ef daba', 'ig.pausedSub': 'Nchr f Instagram ma khddamch. Ma tnchro walo 7ta y3lemkom Ali. Tab Site khddam 3adi.', 'ig.off': 'mw9ef',
     'tab.insta': 'Insta', 'tab.site': 'Site', 'news.newart': 'Maqal jdid', 'site.back': 'Rje3',
     'net.moved': 'Studio t3awed tbda (lien jdid). 7ell mn saispress.com/studio',
@@ -522,6 +530,7 @@ const T = {
     'in.upd': 'تفاصيل جديدة', 'in.updN': 'تم تحديث {u} بتفاصيل جديدة.', 'in.stale': 'وصلت تفاصيل جديدة، لكن السكريبت عُدّل يدويا: اضغط «إعادة الكتابة» لإضافتها.',
     'ev.check': 'بحث الآن', 'ev.never': 'لم يتم بعد', 'ev.pushH': 'الإشعارات', 'ev.pushOn': 'الإشعارات مفعلة على هذا الجهاز: تصلك الأخبار القوية (9/10 و10/10).', 'ev.pushOff': 'فعّل الإشعارات لتصلك الأخبار القوية (9/10 و10/10) على الهاتف، حتى والتطبيق مغلق.', 'ev.pushBtn': 'تفعيل الإشعارات', 'ev.pushStop': 'إيقاف', 'ev.pushTest': 'تجربة', 'ev.pushDenied': 'الإشعارات ممنوعة في المتصفح: فعّلها من إعدادات الموقع (القفل بجانب الرابط).', 'ev.pushIos': 'في آيفون: أضف الاستوديو إلى الشاشة الرئيسية (مشاركة > إضافة إلى الشاشة الرئيسية)، افتحه من هناك، ثم فعّل الإشعارات.', 'ev.pushNo': 'هذا المتصفح لا يدعم الإشعارات.', 'ev.pushSrv': 'الإشعارات غير مفعلة في الخادم.', 'ev.pushSent': 'تم إرسال الإشعار ✓', 'ev.cancel': 'إلغاء', 'ev.srcOk': 'المصادر: {s} · آخر بحث: {t}', 'ev.srcNo': 'Gemini غير مربوط: الأحداث تضاف يدويا فقط.', 'ev.srcErr': 'مشكل في المصادر: {e}',
     'tab.info': 'الأخبار', 'in.h': 'أخبار المقدم', 'in.add': 'إضافة خبر', 'in.link': 'رابط الخبر', 'in.text': 'أو الصق نص الخبر', 'in.go': 'تحضير الورقة', 'in.need': 'ضع رابطا أو نصا.', 'in.checked': 'تمت قراءة {n} خبر، {k} جديد للمقدم.', 'in.empty': 'لا توجد أخبار بعد. الاستوديو يبحث كل 10 دقائق.', 'in.all': 'الكل', 'in.fes': 'فاس مكناس', 'in.maroc': 'المغرب', 'in.monde': 'العالم', 'in.pick': 'في الحلقة', 'in.done': 'تم التصوير ✓', 'in.skip': 'لا داعي', 'in.g.pick': 'في الحلقة', 'in.g.new': 'جديدة', 'in.g.old': 'سابقة / مستبعدة ({n})', 'in.hook': 'البداية', 'in.script': 'السكريبت (دارجة)', 'in.facts': 'المعلومات', 'in.ctx': 'لماذا يهم', 'in.unclear': 'غير مؤكد', 'in.official': 'المصدر الرسمي', 'in.titles': 'العناوين', 'in.sources': 'المصادر ({n})', 'in.copyScript': 'نسخ السكريبت', 'in.copyCap': 'نسخ الوصف', 'in.save': 'حفظ', 'in.saved': 'تم الحفظ ✓', 'in.write': 'كتابة التفاصيل', 'in.rewrite': 'إعادة الكتابة', 'in.nowrite': 'لم تكتب ورقة هذا الخبر بعد.', 'in.delQ': 'حذف هذا الخبر؟', 'in.ago': 'منذ {t}', 'in.src': 'مصادر', 'in.c.politique': 'سياسة', 'in.c.societe': 'مجتمع', 'in.c.faits': 'أمن وحوادث', 'in.c.economie': 'اقتصاد', 'in.c.sport': 'رياضة', 'in.c.monde': 'دولي', 'in.c.autre': 'أخرى', 'in.thin': 'التفاصيل قليلة: اقرأ الخبر قبل تقديمه.',
+    'in.hooks': '3 بدايات (اختر واحدة)', 'in.h.natija': 'صدمة / نتيجة', 'in.h.ra9m': 'رقم', 'in.h.so2al': 'سؤال', 'in.hbest': 'الأفضل', 'in.hshot': 'أول لقطة', 'in.hnext': 'الجملة 2', 'in.hwhy': 'لماذا', 'in.huse': 'استعمل هذه', 'in.hused': 'هذه هي المستعملة في السكريبت', 'in.hnums': 'راجع هذا الرقم في المصدر: {n}', 'in.weak': 'خبر ضعيف، لا توجد بداية قوية:',
     'ig.paused': 'خطأ: إنستغرام متوقف حالياً', 'ig.pausedSub': 'النشر في إنستغرام لا يعمل. لا تنشروا شيئاً حتى يخبركم علي. تبويب الموقع يعمل بشكل عادي.', 'ig.off': 'متوقف',
     'tab.insta': 'إنستغرام', 'tab.site': 'الموقع', 'news.newart': 'مقال جديد', 'site.back': 'رجوع',
     'net.moved': 'أُعيد تشغيل الاستوديو برابط جديد. افتحه من saispress.com/studio',
@@ -568,6 +577,7 @@ const T = {
     'in.upd': 'Mise à jour', 'in.updN': '{u} mise(s) à jour avec de nouveaux détails.', 'in.stale': 'Nouveaux détails reçus, mais le script a été modifié à la main : touchez « Réécrire » pour les ajouter.',
     'ev.check': 'Chercher', 'ev.never': 'jamais', 'ev.pushH': 'Notifications', 'ev.pushOn': 'Notifications activées sur cet appareil : les infos fortes (9/10 et 10/10) arrivent ici.', 'ev.pushOff': 'Activez les notifications pour recevoir les infos fortes (9/10 et 10/10) sur le téléphone, même app fermée.', 'ev.pushBtn': 'Activer les notifications', 'ev.pushStop': 'Désactiver', 'ev.pushTest': 'Tester', 'ev.pushDenied': 'Notifications bloquées : autorisez-les dans les réglages du site (cadenas près du lien).', 'ev.pushIos': "Sur iPhone : ajoutez Studio à l'écran d'accueil (Partager > Sur l'écran d'accueil), ouvrez-le de là, puis activez.", 'ev.pushNo': 'Ce navigateur ne gère pas les notifications.', 'ev.pushSrv': 'Notifications non disponibles sur le serveur.', 'ev.pushSent': 'Notification envoyée ✓', 'ev.cancel': 'Annuler', 'ev.srcOk': 'Sources : {s} · dernière recherche : {t}', 'ev.srcNo': 'Gemini non relié : ajout à la main seulement.', 'ev.srcErr': 'Problème sources : {e}',
     'tab.info': 'Actus', 'in.h': 'Infos du présentateur', 'in.add': 'Ajouter', 'in.link': "Lien de l'article", 'in.text': "Ou collez le texte", 'in.go': 'Préparer la fiche', 'in.need': 'Mettez un lien ou un texte.', 'in.checked': '{n} article(s) lu(s), {k} nouvelle(s) info(s).', 'in.empty': 'Aucune info pour le moment. Studio cherche toutes les 10 min.', 'in.all': 'Tout', 'in.fes': 'Fès-Meknès', 'in.maroc': 'Maroc', 'in.monde': 'Monde', 'in.pick': "Dans l'émission", 'in.done': 'Tourné ✓', 'in.skip': 'Ignorer', 'in.g.pick': "Dans l'émission", 'in.g.new': 'Nouvelles', 'in.g.old': 'Passées / ignorées ({n})', 'in.hook': 'Accroche', 'in.script': 'Script (darija)', 'in.facts': 'Les faits', 'in.ctx': 'Pourquoi c’est important', 'in.unclear': 'Non confirmé', 'in.official': 'Source officielle', 'in.titles': 'Titres', 'in.sources': 'Sources ({n})', 'in.copyScript': 'Copier le script', 'in.copyCap': 'Copier la légende', 'in.save': 'Enregistrer', 'in.saved': 'Enregistré ✓', 'in.write': 'Écrire la fiche', 'in.rewrite': 'Réécrire', 'in.nowrite': "La fiche de cette info n'est pas encore écrite.", 'in.delQ': 'Supprimer cette info ?', 'in.ago': 'il y a {t}', 'in.src': 'sources', 'in.c.politique': 'Politique', 'in.c.societe': 'Société', 'in.c.faits': 'Faits divers', 'in.c.economie': 'Économie', 'in.c.sport': 'Sport', 'in.c.monde': 'Monde', 'in.c.autre': 'Autre', 'in.thin': "Peu de détails : lisez l'article avant de le présenter.",
+    'in.hooks': '3 accroches (choisissez)', 'in.h.natija': 'Choc / résultat', 'in.h.ra9m': 'Chiffre', 'in.h.so2al': 'Question', 'in.hbest': 'La meilleure', 'in.hshot': 'Premier plan', 'in.hnext': 'Phrase 2', 'in.hwhy': 'Pourquoi', 'in.huse': 'Utiliser', 'in.hused': 'Utilisée dans le script', 'in.hnums': 'Vérifiez ce chiffre dans la source : {n}', 'in.weak': 'Info faible, pas d’accroche :',
     'ig.paused': 'Erreur : Instagram est arrêté pour le moment', 'ig.pausedSub': 'La publication sur Instagram ne fonctionne pas. Ne publiez rien avant le feu vert d’Ali. L’onglet Site marche normalement.', 'ig.off': 'arrêté',
     'tab.insta': 'Insta', 'tab.site': 'Site', 'news.newart': 'Nouvel article', 'site.back': 'Retour',
     'net.moved': 'Studio a redémarré avec un nouveau lien. Rouvrez-le depuis saispress.com/studio',
@@ -1180,6 +1190,29 @@ function inItem(x) {
   return d;
 }
 
+// The 3 hooks of the story. «Use» puts the hook and its second sentence in part 1 of the script, and saves.
+function inHooks(x, D, ta) {
+  if (x.weak) { D.append(el('h4', '', t('in.hook'))); D.append(el('div', 'warn', t('in.weak') + ' ' + x.weak)); return; }
+  if (!x.hooks || !x.hooks.length) { if (x.hook) { D.append(el('h4', '', t('in.hook'))); D.append(el('div', 'ar', x.hook)); } return; }
+  D.append(el('h4', '', t('in.hooks')));
+  x.hooks.forEach((h, i) => {
+    const used = h.say === x.hook, c = el('div', 'hookc' + (used ? ' on' : ''));
+    const top = el('div', 'evtop'); top.append(el('span', 'badge', t('in.h.' + h.type)));
+    if (i === x.best) top.append(el('span', 'badge y', '★ ' + t('in.hbest')));
+    c.append(top, el('div', 'say', h.say), el('div', 'scr', h.screen));
+    const ln = (k, v) => { if (!v) return; const d = el('div', 'ln'); d.append(el('b', '', t(k) + ': '), document.createTextNode(v)); c.append(d); };
+    ln('in.hshot', h.shot); ln('in.hnext', h.next);
+    if (i === x.best) ln('in.hwhy', x.best_why);
+    if (h.nums && h.nums.length) c.append(el('div', 'warn', t('in.hnums', { n: h.nums.join('، ') })));
+    if (used) c.append(el('div', 'ln', '✓ ' + t('in.hused')));
+    else c.append(btn(t('in.huse'), 'dark', async e => {
+      const b = e.currentTarget, part1 = 'المقطع 1: ' + h.say + (h.next ? ' ' + h.next : ''), rest = ta.value.replace(/^\s*المقطع\s*1\s*:[^\n]*\n?/, '');
+      b.disabled = true; await inSet(x.id, { hook: h.say, script: part1 + '\n' + rest }); b.disabled = false;
+    }));
+    D.append(c);
+  });
+}
+
 function inDetail(x) {
   const D = el('div', 'indet');
   const st = el('div', 'btns'); st.style.marginTop = '0';
@@ -1192,9 +1225,9 @@ function inDetail(x) {
     D.append(el('p', 'muted', t('in.nowrite')));
     const w = btn(t('in.write'), 'dark', () => inWrite(x.id, w)); D.append(w);
   } else {
-    if (x.hook) { D.append(el('h4', '', t('in.hook'))); D.append(el('div', 'ar', x.hook)); }
-    D.append(el('h4', '', t('in.script')));
-    const ta = el('textarea', 'ar'); ta.value = x.script; D.append(ta);
+    const ta = el('textarea', 'ar'); ta.value = x.script;
+    inHooks(x, D, ta);
+    D.append(el('h4', '', t('in.script'))); D.append(ta);
     const bs = el('div', 'btns');
     const cs = btn('📋 ' + t('in.copyScript'), 'dark', () => inCopy(cs, ta.value));
     const sv = btn(t('in.save'), 'ghost', async () => { await inSet(x.id, { script: ta.value }, true); sv.textContent = t('in.saved'); });

@@ -4,7 +4,7 @@
 - Gemini picks the stories that work for the show (strong, new, that people talk about) and gives each a score.
   The same story seen in another outlet adds a source to the story already kept, it does not make a new one.
 - For each new story Studio reads the article pages and Gemini writes the presenter's sheet: titles in
-  Arabic / French / English, the hook, the Darija script, the key facts, the context, what is not confirmed.
+  Arabic / French / English, 3 hooks (the best one opens the script), the Darija script, the key facts, the context, what is not confirmed.
 - Stories with a high score go to the phones (Web Push, the same subscriptions as the Events tab).
 - A story can also be added by hand from a link or a pasted text.
 
@@ -136,10 +136,36 @@ WRITE = """نتا كاتب سكربتات إخبارية محترف لفيديو
 - المدة: بين 50 و55 ثانية فالقراءة: السكربت كامل خاصو يكون بين 130 و150 كلمة (ماشي أقل من 130).
 - مقسم مقطع بمقطع، من 5 حتى 6 مقاطع، كل مقطع فسطر بوحدو كيبدا بـ "المقطع 1:"، "المقطع 2:"...
 
-3. قواعد الـ Hook والكتابة:
-- المقطع 1 (الـ Hook): قصير، خفيف فالنطق، وما كيتلفش. كيبدا مباشرة بأقوى رقم، واقعة، ولا سؤال صادم، وكيتختم بسؤال
-  خفيف كيشعل الفضول بحال "أشنو واقع؟" ولا "شنو القصة بالضبط؟".
-- ممنوع المقدمات الطويلة بحال "خبر جديد..."، وممنوع تماما: "والنتيجة؟"، "والحكم؟"، "ردوا بالكم".
+3. الـ Hooks (hooks): أهم حاجة فالفيديو. الهدف: قل من 30% ديال الناس يدوزو الفيديو فالثواني الأولى.
+كتب 3 hooks مختلفين بصح (ماشي نفس الجملة معاودة)، واحد من كل نوع، بهاد الترتيب:
+- type = natija (صدمة / نتيجة): بدا بآخر القصة: الحكم، الخسارة، شنو وقع.
+- type = ra9m (رقم ولا فلوس): رقم واحد بوحدو (ماشي جوج) فالبداية، من النصوص. إيلا ما كاين حتى رقم مهم، ما تكتبش هاد النوع.
+- type = so2al (سؤال): سؤال كيمس المتفرج فحياتو: الفلوس، الولاد، الصحة، الخدمة.
+لكل hook:
+- say (الكلام): دارجة بالحروف العربية، ماشي فصحى، 12 كلمة على الأكثر، كيتقال ف3 ثواني.
+- screen (الكتابة فالشاشة): من 3 حتى 6 كلمات، قوية، ماشي نفس الكلام ديال say بالحرف.
+- shot (أول لقطة): شنو يبان فأول ثانية. الأول: لقطة ديال الخبر براسو (البلاصة من برا، الشارع، السلعة، الوثيقة، صورة
+  ولا فيديو منشور). المقدم يبان غير إيلا ما كاين حتى لقطة أخرى، وكيكون كيتحرك ولا شاد شي حاجة. على الأكثر hook واحد
+  من 3 تكون فيه لقطة ديال المقدم. ما توصفش مشهد كأنه وقع إيلا ما كانش فالنصوص.
+- next (الجملة 2): جملة قصيرة كتخلي سؤال محلول فراس المتفرج. ما تعطيش فيها السبب ولا الجواب: الجواب كيجي غير فالمقطع
+  الأخير ديال السكربت. وما توعدش بجواب ما كاينش فالنصوص.
+مثال للشكل فقط (خبر آخر، ما تاخدش منو معلومات): say "حمام فطنجة تسد، والسبب ما كان متوقعو حد." screen "حمام تسد فجأة"
+shot "باب الحمام مسدود وعليه ورقة الإغلاق" next "والزبناء ما عرفو والو حتى لآخر لحظة."
+ممنوع فـ say و screen و next:
+- "سلام"، "مرحبا بيكم"، "فهاد الفيديو"، "خبر جديد"، "ردوا بالكم"، وأي تقديم للمقدم ولا لسايس بريس.
+- البداية بتاريخ، ولا بسمية مؤسسة، ولا بـ "أفادت مصادر" ولا "حسب".
+- الكذب باش تجبد الناس: كل كلمة وكل رقم خاصهم يكونو فالنصوص.
+- اتهام شي واحد بلا حكم: إيلا القضية مازال، قول "مشتبه فيه" ولا "حسب المعطيات" (وسط الجملة).
+best: رقم الترتيب ديال أحسن hook (1، 2 ولا 3). best_why: علاش، فجملة وحدة بالدارجة، بلا ما تذكر سميات الحقول (say، next...).
+weak: إيلا الخبر ضعيف وما فيه حتى hook حقيقي، قول علاش فجملة وحدة وخلي hooks = [] و best = 0. ما تخترعش. وإلا "".
+
+4. قواعد الكتابة:
+- المقطع 1 = say ديال أحسن hook ومن بعدها next ديالو، بنفس الكلمات بالضبط وبلا زيادة. إيلا كان weak: بدا مباشرة بأهم
+  معلومة. المقطع 2 كيكمل القصة بلا ما يعاود المقطع 1.
+- المقطع الأخير خاصو يجاوب على السؤال اللي تحل فـ next، قبل الخاتمة، بلا ما تقول "الجواب هو".
+- 130 كلمة كتطبق غير إيلا كانت المعلومات كافية. ما تعمرش السكربت بتفاصيل من راسك (سبيطار، حراسة نظرية، نيابة عامة،
+  ردود فعل الناس...) إيلا ما كانوش مكتوبين فالنصوص.
+- ممنوع تماما: "والنتيجة؟"، "والحكم؟"، "ردوا بالكم".
 - نسب المعلومات للمصادر ديالها وسط الكلام بطريقة خفيفة ما كتثقلش الإيقاع ("حسب جريدة..."، "وفق بلاغ...").
 - الخاتمة: قصيرة ومباشرة، كتربط المتابع بسؤال للنقاش ولا بمتابعة مستجدات الملف، وكتسالي بـ "تهلاو!".
 
@@ -147,18 +173,27 @@ WRITE = """نتا كاتب سكربتات إخبارية محترف لفيديو
 - title_ar: عنوان الخبر بالعربية الفصحى، جملة وحدة واضحة فيها الأهم (شكون؟ شنو؟ فين؟ رقم إيلا كان).
 - title_fr: نفس العنوان بالفرنسية.
 - title_en: نفس العنوان بالإنجليزية.
-- hook: نص المقطع 1 بوحدو (بلا "المقطع 1:").
+- hooks، best، best_why، weak: كيف ما فالنقطة 3.
 - script: السكربت النهائي كامل، مقسم وجاهز للتصوير.
 - facts: خلاصة قصيرة للمعطيات المؤكدة، من 3 حتى 7 نقط قصيرة.
 - context: سطر ولا جوج: الخلفية وعلاش الخبر كيهم المغاربة.
 - unclear: النقط اللي خاصها تحقق قبل التصوير (اللي ما مأكداش، اللي كتختالف فيه المصادر، اللي ناقص)، ولا "".
 - official: الجهة الرسمية اللي علنات الخبر (وزارة، بلاغ، محكمة...) إيلا تذكرات، ولا ""."""
 
-WRITE_SCHEMA = {"type": "OBJECT",
-                "properties": {k: {"type": "STRING"} if k != "facts" else {"type": "ARRAY", "items": {"type": "STRING"}}
-                               for k in ("title_ar", "title_fr", "title_en", "hook", "script", "facts", "context", "unclear", "official")},
-                "required": ["title_ar", "title_fr", "title_en", "hook", "script", "facts", "context", "unclear", "official"],
-                "propertyOrdering": ["title_ar", "title_fr", "title_en", "hook", "script", "facts", "context", "unclear", "official"]}
+HOOK_TYPES = ("natija", "ra9m", "so2al")
+HOOK_KEYS = ("type", "say", "screen", "shot", "next")
+_HOOK = {"type": "OBJECT",
+         "properties": {k: {"type": "STRING", **({"enum": list(HOOK_TYPES)} if k == "type" else {})} for k in HOOK_KEYS},
+         "required": list(HOOK_KEYS), "propertyOrdering": list(HOOK_KEYS)}
+# Order matters: facts and hooks first, then the script that uses them.
+_W = {**{k: {"type": "STRING"} for k in ("title_ar", "title_fr", "title_en", "weak", "best_why", "script", "context", "unclear", "official")},
+      "facts": {"type": "ARRAY", "items": {"type": "STRING"}}, "hooks": {"type": "ARRAY", "items": _HOOK}, "best": {"type": "INTEGER"}}
+_W_ORDER = ["title_ar", "title_fr", "title_en", "facts", "weak", "hooks", "best", "best_why", "script", "context", "unclear", "official"]
+WRITE_SCHEMA = {"type": "OBJECT", "properties": _W, "required": _W_ORDER, "propertyOrdering": _W_ORDER}
+THIN = """[تنبيه مهم: ما عندنا غير العنوان، التفاصيل ما كايناش. السكربت يكون قصير: من 40 حتى 70 كلمة، 3 مقاطع، غير باللي
+مكتوب هنا لتحت، والقاعدة ديال 130 كلمة ما كتطبقش. قول فالسكربت بلي التفاصيل مازال ما خرجاتش.]
+
+"""
 SHEET = ("title_ar", "title_fr", "title_en", "hook", "script", "context", "unclear", "official")
 
 
@@ -406,12 +441,17 @@ class Info:
             depth += len(it["note"])
         if not texts:
             raise RuntimeError("Ma l9itch nass dyal l khbar")
-        out = gemini_json(self.key, self.models, WRITE.format(now=now_str()), [{"text": "\n\n---\n\n".join(texts)}],
+        thin = depth < 500  # only titles: a long script would be filled with invented details
+        out = gemini_json(self.key, self.models, WRITE.format(now=now_str()),
+                          [{"text": (THIN if thin else "") + "\n\n---\n\n".join(texts)}],
                           WRITE_SCHEMA, temperature=0.3, timeout=150)
         with self.lock:
             st = self.load()
             cur = self._get(st, iid)
+            cur.update(_hooks(out, "\n".join(texts)))
             for k in SHEET:
+                if k == "hook":  # the best of the 3, set by _hooks
+                    continue
                 cur[k] = _clean(out.get(k, ""), 3000 if k == "script" else 600, keep_lines=k == "script")
             cur["script"] = re.sub(r"\s*(المقطع\s*\d+\s*:)", r"\n\1", cur["script"]).strip()  # one part per line
             cur["facts"] = [f for f in (_clean(x, 300) for x in out.get("facts") or []) if f][:10]
@@ -419,7 +459,7 @@ class Info:
                 cur["refreshed"] = time.time()  # written again (new details or by hand)
             cur["written"] = True
             cur["stale"] = cur["edited"] = False
-            cur["thin"] = depth < 500  # only titles: the presenter must read the article
+            cur["thin"] = thin  # the presenter must read the article
             if cur["title_ar"]:
                 cur["title"] = cur["title_ar"]
             self.save(st)
@@ -458,6 +498,32 @@ class Info:
         n = len({s["name"] for s in it["sources"]})
         body = (it.get("hook") or it.get("context") or "")[:200] + (f" · {n} sources" if n > 1 else "")
         return self.notify("🎙 " + (it.get("title_ar") or it["title"]), body, skip=skip, url="/?tab=info")
+
+
+def _numbers(text: str) -> set[str]:
+    return set(re.findall(r"\d+", re.sub(r"(?<=\d)[.,\s](?=\d{3}\b)", "", text)))
+
+
+def _hooks(out: dict, source: str) -> dict:
+    """The 3 hooks, checked. best is an index in hooks (-1 = none), hook is the spoken text of the best one.
+    nums: numbers of the hook not written in the articles (may be there in letters): the page asks to check them."""
+    known = _numbers(source)
+    hooks, best = [], -1
+    try:
+        want = int(out.get("best") or 0) - 1
+    except (TypeError, ValueError):
+        want = 0
+    for n, h in enumerate((out.get("hooks") or [])[:3]):
+        h = {k: _clean(h.get(k), 300) for k in HOOK_KEYS} if isinstance(h, dict) else {}
+        if h.get("say") and h["type"] in HOOK_TYPES:
+            if n == want:
+                best = len(hooks)
+            h["nums"] = sorted(_numbers(f"{h['say']} {h['screen']} {h['next']}") - known)
+            hooks.append(h)
+    if hooks and best < 0:
+        best = 0
+    return {"hooks": hooks, "best": best, "hook": hooks[best]["say"] if hooks else "",
+            "best_why": _clean(out.get("best_why"), 300) if hooks else "", "weak": "" if hooks else _clean(out.get("weak"), 300)}
 
 
 def _source_text(s: dict) -> str:

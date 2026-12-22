@@ -62,7 +62,7 @@ Three tabs: **Site** and **Insta** (the news bot's cards, from saispress.com) an
     Hibapress, Kifache, Febrayer, Assabah, Lakome, FesNews) and Google News (Morocco top news + Fès-Meknès), list
     `SOURCES` in `studio/info.py`. Gemini groups the articles by story, keeps the ones that work for the show with a
     score out of 10 (8 and more, 7 for Fès-Meknès) and adds new outlets to a story already kept.
-  - For each story Studio reads the article pages and Gemini writes the presenter's sheet: hook, Darija facecam
+  - For each story Studio reads the article pages and Gemini writes the presenter's sheet: 3 hooks to choose from, Darija facecam
     script (50-55 s, 5 or 6 parts «المقطع 1...», ends with «تهلاو!»), key facts, why it matters, what is not confirmed, the official source, titles in Arabic, French and
     English, and the sources. "Copy caption" gives the caption: the three titles and the sources.
   - "Zid khbar": a link (the page is read) or a pasted text, the sheet is written at once.

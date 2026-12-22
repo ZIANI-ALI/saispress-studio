@@ -149,6 +149,18 @@ Notes below by part (older notes on removed tabs were shortened).
   `/api/news/instagram` answers 503 (also for pages already open). To open it again: variable `STUDIO_IG_PAUSED` = `0`
   in saispress-studio (or in `.env` on the PC), then a new run. The Instagram token is still extended meanwhile.
 
+- Hooks (2026-12-22, user's request; his analysis of 69 reels: skip rate under 30% = over 10k views, his reels are at
+  about 55%). Each new Info sheet has 3 hooks (`hooks`: type natija / ra9m / so2al, `say` 12 words max, `screen` 3-6
+  words, `shot`, `next`), `best`, `best_why`, or `weak` (why the story has no hook, then no hooks at all). Part 1 of
+  the script = `say` + `next` of the best one; `hook` = its `say`. In the page «Khdem b hada» swaps part 1 and saves.
+  `nums` = digits of a hook not found in the articles (may be there in letters): the page asks to check them.
+  Older sheets have no `hooks`: «3awed kteb» makes them.
+  - Found while testing: with only a title (Google News), Gemini filled the 130 words with invented details. Now `THIN`
+    asks for 40-70 words and nothing else when there is less than 500 characters of text.
+  - The first version of the prompt was tried on 4 real stories; the last corrections (shots without the presenter,
+    `next` that does not give the answer, THIN) were NOT tried with Gemini: the daily quota was used up.
+  - Gemini free quota: 20 requests a day for each flash model, 500 for each lite model, shared by all who use the key.
+
 ## Not tested yet
 - A real Akhbar (Info) notification on a phone.
 - The presenter using the Info tab for a real show.
