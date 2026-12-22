@@ -134,7 +134,7 @@ Notes below by part (older notes on removed tabs were shortened).
   is the existing secret `STUDIO_PASSWORD`, so the change was reverted and nothing was pushed. If per-tab codes come
   back: role in the cookie ("<exp>.<role>.<hmac>"), `tabs` in `/api/config`, 403 on the other tabs' APIs.
 
-- Speed (2026-12-22, user's request; not pushed yet). Same features, same results:
+- Speed (2026-12-22, user's request; pushed as 98bad3c). Same features, same results:
   - `studio/net.py`: every HTTP call goes through it (certificates read once: 0.4 s less per call) and state files are
     written with `write_atomic` (no half-written JSON).
   - Bot cards: `site_cards(max_age)` shares one copy of the list (880 KB) for 15 s (list) or 60 s (one card).
@@ -144,6 +144,10 @@ Notes below by part (older notes on removed tabs were shortened).
     because of the quota. A scan by hand has its own queue (`SCAN_POOL`).
   - Upscale: bytes in place of floats, less RAM, identical pixels. Push: 8 phones at a time.
   - The page sends no timed requests in the background, and refreshes when it comes back after 2 minutes.
+
+- Insta stopped for the team (2026-12-22, user's request, until he works on it): the tab shows an error card and
+  `/api/news/instagram` answers 503 (also for pages already open). To open it again: variable `STUDIO_IG_PAUSED` = `0`
+  in saispress-studio (or in `.env` on the PC), then a new run. The Instagram token is still extended meanwhile.
 
 ## Not tested yet
 - A real Akhbar (Info) notification on a phone.

@@ -71,6 +71,8 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ vars.IG_USER_ID }}
+          # Insta tab stopped unless the variable is 0 (then start a new run)
+          STUDIO_IG_PAUSED: ${{ vars.STUDIO_IG_PAUSED || '1' }}
           CLOUDFLARE_TUNNEL_TOKEN: ${{ secrets.CLOUDFLARE_TUNNEL_TOKEN }}
           STUDIO_PUBLIC_URL: ${{ vars.STUDIO_PUBLIC_URL }}
 

@@ -79,6 +79,8 @@ PASSWORD = CFG.get("STUDIO_PASSWORD", "")
 PASSWORD_AKHBAR = CFG.get("STUDIO_PASSWORD_AKHBAR", "")
 IG_TOKEN = CFG.get("IG_ACCESS_TOKEN", "")
 IG_USER_ID = CFG.get("IG_USER_ID", "")
+# Insta tab stopped for the team (2026-12-22, user's request). STUDIO_IG_PAUSED=0 opens it again.
+IG_PAUSED = CFG.get("STUDIO_IG_PAUSED", "") != "0"
 # Login through saispress.com/admin/studio (Studio running on GitHub Actions, see studio/worker.py).
 # The site signs a short token with a key made from BOT_PUBLISH_SECRET; no password is needed then.
 SITE_LOGIN = CFG.get("STUDIO_SITE_LOGIN", "")
@@ -351,7 +353,8 @@ def config(req: Request):
         return {"gemini": bool(GEMINI_KEY), "site": False, "categories": CATEGORIES, "auth": True, "ig": False,
                 "ig_token": None, "tabs": AKHBAR_TABS}
     return {"gemini": bool(GEMINI_KEY), "site": bool(SITE_SECRET), "site_url": SITE_URL,
-            "categories": CATEGORIES, "auth": bool(PASSWORD), "site_login": SITE_LOGIN, "ig": ig_ready(), "ig_token": ig_status()}
+            "categories": CATEGORIES, "auth": bool(PASSWORD), "site_login": SITE_LOGIN, "ig": ig_ready(), "ig_token": ig_status(),
+            "ig_paused": IG_PAUSED}
 
 
 @app.get("/api/jobs/{jid}")
@@ -774,6 +777,8 @@ def card_story(cid: str, c: dict, e: dict) -> str:
 @app.post("/api/news/instagram")
 def api_news_instagram(cid: str = Form(...), k: int = Form(...), caption: str = Form(""), manual: bool = Form(False)):
     """Post on Instagram (or mark it as posted by hand), then give the story of the same cover."""
+    if IG_PAUSED:  # also stops pages opened before the pause
+        raise HTTPException(503, "Erreur: Instagram mw9ef daba. Ma tnchro walo 7ta y3lemkom Ali.")
     c = get_card(cid)
     e = card_entry(c, k)
     permalink = ""
