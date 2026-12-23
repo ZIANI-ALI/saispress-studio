@@ -1,10 +1,11 @@
 """Info: the news our presenter will tell on camera (a daily news show in Darija, like the big Moroccan news pages).
 
 - Every 10 minutes Studio reads the RSS of Moroccan news sites and Google News (Morocco + Fès-Meknès).
-- Gemini picks the stories that work for the show (strong, new, that people talk about) and gives each a score.
+- Gemini picks the stories that work for the show and gives points (picture, people, shock, share); the score out of 10 is
+  the chance that the video goes far.
   The same story seen in another outlet adds a source to the story already kept, it does not make a new one.
 - For each new story Studio reads the article pages and Gemini writes the presenter's sheet: titles in
-  Arabic / French / English, 3 hooks (the best one opens the script), the Darija script, the key facts, the context, what is not confirmed.
+  Arabic / French / English, 3 hooks (the best one opens the script), the Darija script, what the screen shows, the key facts, the context, what is not confirmed.
 - Stories with a high score go to the phones (Web Push, the same subscriptions as the Events tab).
 - A story can also be added by hand from a link or a pasted text.
 
@@ -93,22 +94,57 @@ SOURCES = [  # (name, url): checked from the PC on 2026-12-06
 ]
 SOURCE_NAMES = sorted({n for n, _ in SOURCES})
 
+# The score = the chance that the VIDEO goes far, not the importance of the story. Weights from 600 reels of the account
+# (4 Oct - 22 Dec 2026; hit = 3 times the median of its month, 20% of all reels): crime and police 33%, a striking real
+# picture 27%, politics 11%, football 10%, prices and money 9%; a number in the title did not help (15% against 21%).
+# Then checked on 230 reels of 8 other pages, 150 strong and 80 weak (23/12/2026, Marketing/Base-videos): daily life, money and
+# safety are 41% of the strong and 19% of the weak; culture, history and foreign news 14% and 33%; a dry opening 4 of 69 and 11 of 39.
+# "open" = how the video can begin. A story with no strong opening is not kept. No controversy opening (user's rule, 23/12/2026).
+OPENS = ("khatar", "waqe3", "tahdir", "naf3", "tswira", "tanaqod", "walou")
+OPEN_MAX = 6  # no strong opening
+USEFUL = ("naf3", "tahdir")  # money or a warning that concerns everybody: not shocking, but it goes far too, so shock is counted full
+POINTS = {"image": 3, "people": 3, "shock": 2, "share": 1, "fresh": 1}  # fresh is counted here, from the date
+DRY_MAX = 5
+OLD_MAX = 3  # the story must be new (user's rule, 23/12/2026): what is told happened today or yesterday, else it is not kept
+VIRAL = """viral: فرصة أن ينتشر الفيديو على إنستغرام (وليس أهمية الخبر). كن صارما: أغلب الأخبار لا تنتشر.
+  - image من 0 إلى 3: الصورة. 3 = يوجد فيديو أو صورة حقيقية قوية للحدث نفسه؛ 2 = مكان أو شيء معروف يسهل تصويره؛ 1 = صورة عامة فقط؛ 0 = لا شيء يُرى.
+  - people من 0 إلى 3: يمس الناس. 3 = خطر يمكن أن يقع لأي شخص أو لأولاده (الأكل، المدرسة، الطريق، البيت)؛ 2 = يغير الحياة اليومية لكثيرين؛
+    1 = يهم فئة صغيرة، أو خبر من الخارج لا يغير شيئا عند المغاربة؛ 0 = يهم المسؤولين فقط، أو ثقافة وتاريخ بلا أثر على حياة الناس.
+    اسأل: هل يمس جيب المتفرج أو بيته أو سلامته أو أولاده؟ إذا كان الجواب لا، فلا تعط أكثر من 1.
+  - shock من 0 إلى 2: 2 = جريمة أو حادث أو أمر لا يتوقعه أحد؛ 1 = مفاجأة متوسطة؛ 0 = خبر متوقع.
+  - share 0 أو 1: 1 = سيرسله الشخص لعائلته أو أصدقائه، أو سيسأل "أين؟ من؟".
+  - dry: true إذا كان الخبر مجرد إجراء أو نشاط رسمي (تأجيل، تعيين، إعفاء، بلاغ، استقبال، تصريح) أو مباراة عادية أو أرقام اقتصادية عامة،
+    بلا ضحايا ولا ضرر مباشر للناس.
+  - open: بماذا يمكن أن تبدأ الجملة الأولى في الفيديو، بما هو مكتوب فقط: khatar = خطر أو ضرر وقع للناس؛ waqe3 = حدث ملموس يصلح بعد "شنو واقع؟"؛
+    tahdir = شيء قادم يجب أن يحتاط منه الناس؛ naf3 = شيء محدد يتغير في مال الناس أو يومهم؛ tswira = فيديو أو صورة حقيقية قوية للحدث؛
+    tanaqod = حقيقتان لا تجتمعان عادة؛ walou = لا شيء من هذا (إجراء، تصريح، رد على تصريح، جدل وضجة بلا حدث).
+  - day: تاريخ آخر شيء وقع فعلا في هذه القصة (YYYY-MM-DD): يوم الحادث، يوم الحكم، يوم الإعلان. ليس تاريخ نشر المقال، ولا موعدا قادما.
+    مقال جديد عن حدث قديم = التاريخ القديم. إذا كان النص يقول "اليوم" أو "أمس" فاحسبه من تاريخ المقال. إذا لم يظهر أي تاريخ: "".
+  - why: جملة واحدة بالدارجة المغربية بالحروف العربية: ما الذي يرفع الفرصة وما الذي ينقصها."""
+_V = {"type": "OBJECT", "properties": {**{k: {"type": "INTEGER"} for k in ("image", "people", "shock", "share")},
+                                       "dry": {"type": "BOOLEAN"},
+                                       "open": {"type": "STRING", "enum": list(OPENS)}, "day": {"type": "STRING"}, "why": {"type": "STRING"}},
+      "required": ["image", "people", "shock", "share", "dry", "open", "day", "why"],
+      "propertyOrdering": ["image", "people", "shock", "share", "dry", "open", "day", "why"]}
+
 PICK = """أنت رئيس تحرير برنامج أخبار يومي على إنستغرام لجريدة "سايس بريس" (فاس، المغرب).
-مقدم البرنامج شاب يحكي الأخبار بالدارجة أمام الكاميرا في فيديو قصير (30 إلى 60 ثانية)، بأسلوب الصفحات المغربية الكبيرة:
+مقدم البرنامج يحكي الأخبار بالدارجة أمام الكاميرا في فيديو قصير (35 إلى 40 ثانية)، بأسلوب الصفحات المغربية الكبيرة:
 خبر قوي، واضح، يهم المغاربة ويتحدثون عنه، مع المصادر.
 تاريخ ومكان الآن: {now} (توقيت المغرب).
 تصلك قائمة أخبار مرقمة (المصدر، ساعة النشر، العنوان، مقتطف)، ثم قائمة القصص التي احتفظنا بها من قبل (id: العنوان).
-اجمع الأخبار التي تحكي نفس القصة، واختر القصص الصالحة للبرنامج:
+اجمع الأخبار التي تحكي نفس القصة، واختر القصص الصالحة للبرنامج. الأولوية لما يمس حياة الناس وجيبهم وسلامتهم:
 - قرارات الحكومة والبرلمان والقوانين التي تمس حياة الناس، الأسعار والضرائب والأجور، التعليم والصحة والنقل.
 - قضايا الأمن والجرائم الكبيرة والمحاكمات التي يتابعها الرأي العام، الحوادث الكبيرة.
 - علاقات المغرب الخارجية والصحراء والجزائر، المنتخب والكرة حين يكون الخبر كبيرا، المغاربة في الخارج.
-- الجدل على مواقع التواصل، الأرقام المفاجئة، أخبار فاس ومكناس والجهة إذا كانت مهمة.
+- الأرقام المفاجئة، أخبار فاس ومكناس والجهة إذا كانت مهمة.
 - الأخبار الدولية فقط إذا كانت كبيرة جدا أو تمس المغرب.
-لا تختر: البلاغات الروتينية، الأنشطة البروتوكولية، المقالات التحليلية والآراء، الإعلانات، أخبار المشاهير التافهة، النتائج الرياضية العادية، الطقس العادي.
+لا تختر أبدا خبرا قديما: يجب أن يكون الحدث نفسه (أو تطور جديد فيه) وقع اليوم أو أمس، ولو كان المقال جديدا.
+لا تختر: البلاغات الروتينية، الأنشطة البروتوكولية، المقالات التحليلية والآراء، الجدل والضجة على مواقع التواصل والردود بين السياسيين أو المشاهير
+(إلا إذا وقع حدث فعلي: قرار، توقيف، ضرر؛ حينها احكم على الحدث وحده)، الإعلانات، أخبار المشاهير التافهة، النتائج الرياضية العادية، الطقس العادي.
 لكل قصة:
 - items: أرقام الأخبار التي تحكيها (رقم واحد أو أكثر).
 - match: id القصة القديمة إذا كانت نفس القصة (نفس الحدث بالضبط)، وإلا "".
-- score: من 1 إلى 10، قوة الخبر للبرنامج (10 = الكل سيتحدث عنه اليوم). احتفظ فقط بما يستحق 8 فما فوق (7 لأخبار جهة فاس مكناس)، إلا إذا كان match.
+- {viral}
 - scope: fes (جهة فاس مكناس)، maroc، monde.
 - cat: politique، societe، faits (أمن وجرائم وحوادث)، economie، sport، monde، autre.
 - title: عنوان قصير بالعربية.
@@ -116,16 +152,19 @@ PICK = """أنت رئيس تحرير برنامج أخبار يومي على إ�
 
 _ST = {"type": "OBJECT",
        "properties": {"items": {"type": "ARRAY", "items": {"type": "INTEGER"}}, "match": {"type": "STRING"},
-                      "score": {"type": "INTEGER"}, "scope": {"type": "STRING", "enum": list(SCOPES)},
+                      "viral": _V, "scope": {"type": "STRING", "enum": list(SCOPES)},
                       "cat": {"type": "STRING", "enum": list(CATS)}, "title": {"type": "STRING"}},
        # all required: with fewer, Gemini leaves the rest out
-       "required": ["items", "match", "score", "scope", "cat", "title"],
-       "propertyOrdering": ["items", "match", "score", "scope", "cat", "title"]}
+       "required": ["items", "match", "viral", "scope", "cat", "title"],
+       "propertyOrdering": ["items", "match", "viral", "scope", "cat", "title"]}
 PICK_SCHEMA = {"type": "OBJECT", "properties": {"stories": {"type": "ARRAY", "items": _ST}}, "required": ["stories"]}
 
-WRITE = """نتا كاتب سكربتات إخبارية محترف لفيديوهات قصيرة (Reels / TikTok) كتتصور مباشرة قدام الكاميرا (Facecam)
-بلا تصاور وبلا مونتاج معقد، بإيقاع سريع ومباشر بأسلوب "HugoDécrypte"، لجريدة "سايس بريس" (فاس).
+WRITE = """نتا كاتب سكربتات إخبارية محترف لفيديوهات قصيرة (Reels / TikTok) لجريدة "سايس بريس" (فاس).
+الفيديو: المقدم كيهضر قدام الكاميرا فالجهة الفوقانية ديال الشاشة، وصورة ديال الخبر لتحت من أول ثانية، وعنوان كبير الفوق.
 تاريخ الآن: {now}. كتوصلك نصوص الخبر من مصدر ولا كثر (كل نص قدامو [اسم المنبر، التاريخ]).
+اللي تعلمنا من 600 فيديو ديالنا ومن 230 فيديو ديال 8 صفحات كبار (150 ناجح و80 طايح): اللي كيخرج كيخرج فأول 3 ثواني.
+اللي نجح بدا بالخطر اللي يقدر يوقع لأي واحد ("تسمم 12 زبون") ولا بـ "شنو واقع" ومعاها الحدث.
+واللي طاح بدا بالإجراء ("تأجيل محاكمة..."، "عزل قائد...") ولا بوجه المقدم بوحدو بلا صورة ديال الخبر.
 
 1. التدقيق (إجباري):
 - خدم غير بالمعلومات اللي فالنصوص، وما تخترع حتى تفصيل من راسك. قارن بين المصادر: الأرقام، التواريخ، المدن،
@@ -135,69 +174,112 @@ WRITE = """نتا كاتب سكربتات إخبارية محترف لفيديو
 - إيلا كانت شي معلومة ناقصة ولا ما مأكداش، قولها بصراحة فـ unclear. تجاهل تعليقات القراء إيلا كانو فالنص.
 - إيلا كان النص قليل (عنوان بوحدو مثلا)، كتب سكربت قصير غير باللي كاين، وقول فـ unclear بلي التفاصيل ناقصة.
 
-2. شكل السكربت (script):
-- دارجة مغربية نقية ومهنية مكتوبة بالحروف العربية (بلا لاتينية إلا فسميات خاصة ضرورية)، بحال شي شاب مغربي كيهضر
-  قدام الكاميرا. ممنوع نسخ جمل الفصحى من المقال ("شهد الإقليم"، "خلف الحادث"، "في حين"، "حيث"): عاود قولها بالدارجة.
-  الأسماء الرسمية والأرقام كيبقاو كيف ما هوما.
-- المدة: بين 50 و55 ثانية فالقراءة: السكربت كامل خاصو يكون بين 130 و150 كلمة (ماشي أقل من 130).
-- مقسم مقطع بمقطع، من 5 حتى 6 مقاطع، كل مقطع فسطر بوحدو كيبدا بـ "المقطع 1:"، "المقطع 2:"...
+2. الزاوية (angle): قبل ما تكتب، قلب فالنصوص على أقوى حاجة إنسانية: شكون تضرر، شحال، فين، وشنو يقدر يوقع لأي واحد فينا.
+بزاف ديال المرات كتكون مدفونة فآخر المقال. كتبها فجملة وحدة. هي اللي كتبدا، ماشي المحكمة ولا الوزارة ولا التاريخ.
+مثال للفكرة فقط: الخبر "تأجيل محاكمة فملف انهيار عمارة" كيبدا بشحال ديال الناس ماتو، ومن بعد التأجيل.
 
-3. الـ Hooks (hooks): أهم حاجة فالفيديو. الهدف: قل من 30% ديال الناس يدوزو الفيديو فالثواني الأولى.
-كتب 3 hooks مختلفين بصح (ماشي نفس الجملة معاودة)، واحد من كل نوع، بهاد الترتيب:
-- type = natija (صدمة / نتيجة): بدا بآخر القصة: الحكم، الخسارة، شنو وقع.
-- type = ra9m (رقم ولا فلوس): رقم واحد بوحدو (ماشي جوج) فالبداية، من النصوص. إيلا ما كاين حتى رقم مهم، ما تكتبش هاد النوع.
-- type = so2al (سؤال): سؤال كيمس المتفرج فحياتو: الفلوس، الولاد، الصحة، الخدمة.
+3. الـ Hooks (hooks): أهم حاجة فالفيديو. الهدف: قل من 35% ديال الناس يخرجو فأول 3 ثواني.
+كتب 3 hooks مختلفين بصح (ماشي نفس الجملة معاودة)، بهاد الترتيب:
+- الأول: type = waqe3 (شنو واقع؟): كيبدا بـ "شنو واقع" ومعاها البلاصة ولا الناس، ومن بعدها مباشرة الحدث براسو فنفس الجملة.
+  ممنوع "شنو واقع؟" بوحدها بلا حدث، وممنوع يكون الحدث إجراء ("تأجلات"، "تعين").
+- الثاني: type = khatar (خطر / شنو وقع للناس): بدا بالضرر ولا بالخطر اللي يقدر يوقع لأي واحد: شحال تضرر، فين، بآش.
+  إيلا ما كاين فالنصوص حتى خطر ولا ضرر حقيقي، ما تخترعوش: كتب بلاصتو نوع آخر من اللائحة اللي لتحت.
+- الثالث: اختار النوع اللي كيليق بالخبر بصح. إيلا ما كيليق حتى واحد، كتب غير جوج hooks:
+  - type = tahdir (تحذير): حاجة جاية ولا واقعة دابا وخاص الناس يعرفوها باش يحميو راسهم ولا فلوسهم، مع الوقت ولا البلاصة.
+    بدا بالحاجة براسها ("هاد النوع ديال التمر فيه مادة سامة")، ماشي بـ "ردوا بالكم" ولا "رد البال".
+  - type = naf3 (كيمس الجيب ولا النهار): شنو غادي يتبدل للمتفرج: الثمن، الوقت، الورقة، الخدمة. قول الحاجة بالضبط، ماشي "قرار جديد مهم".
+  - type = tswira (شوف هاد التصويرة): "هاد الفيديو اللي كتشوفو..." غير إيلا كان مكتوب فالنصوص بلي كاين فيديو ولا تصويرة ديال الحدث براسو.
+  - type = tanaqod (جوج حوايج ما كيتجمعوش): جوج حقائق من النصوص، وحدة عكس اللي كيتسنى المتفرج.
 لكل hook:
-- say (الكلام): دارجة بالحروف العربية، ماشي فصحى، 12 كلمة على الأكثر، كيتقال ف3 ثواني.
-- screen (الكتابة فالشاشة): من 3 حتى 6 كلمات، قوية، ماشي نفس الكلام ديال say بالحرف.
-- shot (أول لقطة): شنو يبان فأول ثانية. الأول: لقطة ديال الخبر براسو (البلاصة من برا، الشارع، السلعة، الوثيقة، صورة
-  ولا فيديو منشور). المقدم يبان غير إيلا ما كاين حتى لقطة أخرى، وكيكون كيتحرك ولا شاد شي حاجة. على الأكثر hook واحد
-  من 3 تكون فيه لقطة ديال المقدم. ما توصفش مشهد كأنه وقع إيلا ما كانش فالنصوص.
-- next (الجملة 2): جملة قصيرة كتخلي سؤال محلول فراس المتفرج. ما تعطيش فيها السبب ولا الجواب: الجواب كيجي غير فالمقطع
-  الأخير ديال السكربت. وما توعدش بجواب ما كاينش فالنصوص.
-مثال للشكل فقط (خبر آخر، ما تاخدش منو معلومات): say "حمام فطنجة تسد، والسبب ما كان متوقعو حد." screen "حمام تسد فجأة"
+- say (الكلام): دارجة بالحروف العربية، ماشي فصحى، من 5 حتى 9 كلمات، كيتقال ف3 ثواني. مباشر: شكون + شنو دار ولا شنو وقع ليه + فين. الفعل قريب من البداية.
+  السن، التواريخ، والأوصاف ("فجريمة أسرية"، "فحادث مأساوي") ما كيدخلوش هنا: بلاصتهم فالمقطع 2.
+  مباشر: "مغربي مشتبه فيه بقتل مراتو وبنتو فإيطاليا." ماشي مباشر: "أم وبنتها البالغة من العمر 22 سنة تقتلو فجريمة أسرية بإيطاليا."
+- screen (الكتابة فالشاشة): من 2 حتى 5 كلمات، كتفهم الخبر بلا صوت. فالنوع waqe3 تقدر تكون "شنو واقع: " ومعاها الحدث. ممنوع عنوان رسمي ديال جريدة.
+- shot (الصورة لتحت من أول ثانية): البلاصة من برا، الشارع، السلعة، الوثيقة، خريطة. حاجة نقدرو نصوروها ولا نلقاوها، وما فيهاش المقدم
+  ولا وجه ديال ضحية ولا ديال طفل. ما توصفش مشهد كأنه وقع إيلا ما كانش فالنصوص.
+- next (الجملة 2): جملة قصيرة كتقول علاش هادشي كيهم المتفرج، ولا كتخلي سؤال محلول فراسو. ما تعطيش فيها الجواب، وما توعدش بجواب ما
+  كاينش فالنصوص.
+أمثلة للشكل فقط (خبر آخر، ما تاخدش منو معلومات):
+waqe3: say "شنو واقع فحمامات طنجة؟ حمام تسد والزبناء وسطو." screen "شنو واقع: حمام تسد"
+khatar: say "عشرة ديال الناس تخنقو فحمام فطنجة." screen "10 تخنقو فحمام"
 shot "باب الحمام مسدود وعليه ورقة الإغلاق" next "والزبناء ما عرفو والو حتى لآخر لحظة."
+الرقم ماشي نوع بوحدو: إيلا كاين رقم قوي فالنصوص، دخلو فـ waqe3 ولا khatar، رقم واحد بوحدو ومعاه الناس ولا الضرر.
 ممنوع فـ say و screen و next:
+- الجدل: "جدل"، "ضجة"، "انقسام"، "الناس مقسومين"، "شعلات مواقع التواصل"، "فلان كيرد على فلان". هاد البداية ممنوعة تماما: قول شنو وقع بصح.
+- البداية بسؤال "واش...؟": السؤال الوحيد المسموح فالبداية هو "شنو واقع". أسئلة المتفرج بلاصتها فآخر السكربت.
 - "سلام"، "مرحبا بيكم"، "فهاد الفيديو"، "خبر جديد"، "ردوا بالكم"، وأي تقديم للمقدم ولا لسايس بريس.
-- البداية بتاريخ، ولا بسمية مؤسسة، ولا بـ "أفادت مصادر" ولا "حسب".
-- الكذب باش تجبد الناس: كل كلمة وكل رقم خاصهم يكونو فالنصوص.
-- اتهام شي واحد بلا حكم: إيلا القضية مازال، قول "مشتبه فيه" ولا "حسب المعطيات" (وسط الجملة).
-best: رقم الترتيب ديال أحسن hook (1، 2 ولا 3). best_why: علاش، فجملة وحدة بالدارجة، بلا ما تذكر سميات الحقول (say، next...).
-weak: إيلا الخبر ضعيف وما فيه حتى hook حقيقي، قول علاش فجملة وحدة وخلي hooks = [] و best = 0. ما تخترعش. وإلا "".
+- البداية بتاريخ، ولا بسمية مؤسسة ولا محكمة، ولا بـ "أفادت مصادر" ولا "حسب"، ولا بإجراء ("تأجيل"، "عزل"، "إدانة"، "قضت").
+- الكذب باش تجبد الناس: كل كلمة وكل رقم خاصهم يكونو فالنصوص. إيلا كانت غير شبهة، قول "شبهة".
+- اتهام شي واحد بلا حكم: إيلا القضية مازال، قول "مشتبه فيه" ولا "حسب المعطيات" (وسط الجملة). ممنوع "تورط"، "فضيحة"، "مشبوهة"
+  على شي واحد ولا شركة مازال غير خاضعين للبحث، حتى فـ screen و shot و scenes.
+- فالجرائم اللي مازال ما تحكمش فيها: بقا مباشر وبدا بالشخص، غير زيد "مشتبه فيه" ("مغربي مشتبه فيه بقتل...")، ولا قول الحاجة المؤكدة اللي دار
+  ("مغربي سلّم راسو للبوليس، ومراتو وبنتو مقتولين"). ممنوع "فلان قتل" بوحدها. إيلا كاين حكم، قولها مباشرة.
+- الجمل الخاوية اللي غير كتوعد: "التفاصيل كتصدم"، "هزات المدينة"، "الناس مصدومين"، "ظروف غامضة". كل جملة فيها معلومة من النصوص.
+- وصف ما كاينش فالنصوص ("كبير"، "مشهور"، "خطير").
+- رقم تبدل ليه المعنى: "طفل فالرابعة من عمرو" ماشي "أربع سنين ديال الانتظار". كل رقم كيبقى مع الحاجة ديالو.
+- كلام ديال مواطن واحد ولا شكاية على أنه حقيقة: قول "حسب الرواية ديالو" (وسط الجملة)، وكتبها فـ unclear.
+best: رقم الترتيب ديال أحسن hook (1، 2 ولا 3). إيلا كان ضرر ولا خطر حقيقي على الناس: khatar. إيلا لا: اللي كيفهمو واحد ما سمعش بالخبر من قبل
+من أول جملة.
+best_why: علاش، فجملة وحدة بالدارجة، بلا ما تذكر سميات الحقول (say، next...).
+weak: إيلا الخبر ضعيف وما فيه حتى hook حقيقي (إجراء بلا أثر على الناس، ولا غير جدل وتصريحات)، قول علاش فجملة وحدة وخلي hooks = [] و best = 0.
+ما تخترعش. وإلا "".
 
-4. قواعد الكتابة:
-- المقطع 1 = say ديال أحسن hook ومن بعدها next ديالو، بنفس الكلمات بالضبط وبلا زيادة. إيلا كان weak: بدا مباشرة بأهم
-  معلومة. المقطع 2 كيكمل القصة بلا ما يعاود المقطع 1.
-- المقطع الأخير خاصو يجاوب على السؤال اللي تحل فـ next، قبل الخاتمة، بلا ما تقول "الجواب هو".
-- 130 كلمة كتطبق غير إيلا كانت المعلومات كافية. ما تعمرش السكربت بتفاصيل من راسك (سبيطار، حراسة نظرية، نيابة عامة،
-  ردود فعل الناس...) إيلا ما كانوش مكتوبين فالنصوص.
-- ممنوع تماما: "والنتيجة؟"، "والحكم؟"، "ردوا بالكم".
-- نسب المعلومات للمصادر ديالها وسط الكلام بطريقة خفيفة ما كتثقلش الإيقاع ("حسب جريدة..."، "وفق بلاغ...").
-- الخاتمة: قصيرة ومباشرة، كتربط المتابع بسؤال للنقاش ولا بمتابعة مستجدات الملف، وكتسالي بـ "تهلاو!".
+4. شكل السكربت (script):
+- دارجة مغربية نقية ومهنية مكتوبة بالحروف العربية (بلا لاتينية إلا فسميات خاصة ضرورية)، بحال إيلا كتعاود لصاحبك فالقهوة.
+  ممنوع نسخ جمل الفصحى من المقال ("شهد الإقليم"، "خلف الحادث"، "في حين"، "حيث"، "إثر"، "أسفر"): عاود قولها بالدارجة.
+  الأسماء الرسمية والأرقام كيبقاو كيف ما هوما.
+- المدة: بين 35 و40 ثانية فالقراءة: السكربت كامل بين 90 و105 كلمة، وما يفوتش 110. إيلا كانت المعلومات قليلة، قصر وما تعمرش.
+- جمل قصار: فكرة وحدة فكل جملة، 12 كلمة على الأكثر.
+- 5 مقاطع، كل مقطع فسطر بوحدو كيبدا بـ "المقطع 1:"، "المقطع 2:"...
+  المقطع 1 (0-7 ث) = say ديال أحسن hook ومن بعدها next ديالو، بنفس الكلمات بالضبط وبلا زيادة. إيلا كان weak: بدا مباشرة بأهم معلومة.
+  المقطع 2 (7-14 ث) = فين ووقتاش وشكون، بلا ما يعاود المقطع 1. هنا كيجي المصدر ("حسب جريدة..."، "وفق بلاغ...") مرة وحدة، بخفة.
+  المقطع 3 والمقطع 4 (14-30 ث) = الحقائق، من الصغيرة للكبيرة. كل جملة فيها معلومة جديدة. ما تعاودش نفس المعلومة بكلمات خرين.
+  المقطع 5 (30-40 ث) = الجواب على السؤال اللي تحل فـ next، شنو جاي من بعد، ثم سؤال واحد ساهل يجاوب عليه أي واحد من حياتو، و"تهلاو!".
+- ما تعمرش السكربت بتفاصيل من راسك (سبيطار، حراسة نظرية، نيابة عامة، ردود فعل الناس، نصائح...) إيلا ما كانوش مكتوبين فالنصوص.
+- ممنوع تماما: "والنتيجة؟"، "والحكم؟"، "ردوا بالكم"، "الجواب هو"، "ونتوما شنو رأيكم فهاد الموضوع".
+
+5. الصور (scenes): من المقطع 2 حتى لآخر مقطع، سطر واحد لكل مقطع (الصورة ديال المقطع 1 هي shot):
+- part: رقم المقطع. show: شنو يبان فالشاشة: جوج لقطات مختلفين على الأقل، ساهلين يتصورو ولا يتلقاو (بلاصة، خريطة، وثيقة، حاجة، رقم كبير).
+  ممنوع تصاور عامة بحال المطرقة ديال القاضي ولا المينوط، وممنوع وجه ديال ضحية ولا طفل. المقطع الأخير: المقدم وجهو قريب.
+- text: الكتابة الكبيرة ديال هاد المقطع: رقم ولا من 1 حتى 4 كلمات، من السكربت.
 
 عطيني:
 - title_ar: عنوان الخبر بالعربية الفصحى، جملة وحدة واضحة فيها الأهم (شكون؟ شنو؟ فين؟ رقم إيلا كان).
 - title_fr: نفس العنوان بالفرنسية.
 - title_en: نفس العنوان بالإنجليزية.
+- facts: خلاصة قصيرة للمعطيات المؤكدة، من 3 حتى 7 نقط قصيرة.
+- angle: كيف ما فالنقطة 2.
 - hooks، best، best_why، weak: كيف ما فالنقطة 3.
 - script: السكربت النهائي كامل، مقسم وجاهز للتصوير.
-- facts: خلاصة قصيرة للمعطيات المؤكدة، من 3 حتى 7 نقط قصيرة.
+- scenes: كيف ما فالنقطة 5.
+- {viral}
 - context: سطر ولا جوج: الخلفية وعلاش الخبر كيهم المغاربة.
 - unclear: النقط اللي خاصها تحقق قبل التصوير (اللي ما مأكداش، اللي كتختالف فيه المصادر، اللي ناقص)، ولا "".
 - official: الجهة الرسمية اللي علنات الخبر (وزارة، بلاغ، محكمة...) إيلا تذكرات، ولا ""."""
 
-HOOK_TYPES = ("natija", "ra9m", "so2al")
+HOOK_TYPES = ("waqe3", "khatar", "tahdir", "naf3", "tswira", "tanaqod")  # sheets from before 23/12/2026: natija, ra9m, so2al
 HOOK_KEYS = ("type", "say", "screen", "shot", "next")
+COLD = re.compile(r"(حسب|وفق|أفاد|كشف|أعلن|علن|البارح|اليوم|أمس|تأجيل|تأجل|عزل|إعفاء|إدانة|قضت|أصدرت|المحكمة|محكمة|القضاء|وزارة|الوزارة|النيابة|بلاغ|سلام|السلام|مرحبا|خبر جديد|واش\b|رد\w*\s+(?:ال)?بال)")
+# Empty sentences that only promise ("the details will shock you"): taken out of the second sentence of the hook.
+FILLER = re.compile(r"(?:ال)?تفاصيل|هز\w*\s+(?:المدينة|الرأي|المغرب)|صدم\w*\s+(?:الجميع|كاع|الناس)|مصدوم|ظروف غامضة|عاصفة")
+# Somebody is said to have done it while no court has decided: the page asks to say "suspect".
+ACCUSE = re.compile(r"(?<!جريمة )(?<!محاولة )(?<!ملف )\bو?(?:قتل|قتلات|دبح|ذبح|سرق|سرقات|غتصب|اغتصب|نصب|ختلس|اختلس|عتدى|اعتدى|هرس|طعن|حرق)\b")
+SUSPECT = re.compile(r"مشتبه|يشتبه|متهم|شبهة|حسب")
+JUDGED = re.compile(r"\b[وف]?(?:أدانت|أدانته|أدين|أدينت|إدانة|إدانته|مدان|مدانا|أيدت|تؤيد|حكمت|قضت|قضى)\b|(?:المؤبد|الإعدام)\s+(?:ل|في حق|فحق|بحق)|(?:سجنا|حبسا) نافذ")
+JADAL = re.compile(r"\b[وفبل]{0,2}(?:ال)?(?:جدل|ضجة|ضجّة|انقسام|مقسومين|مقسومة)\b|شعل\w*\s+(?:مواقع|الفايسبوك|الفيسبوك)|حرب كلامية")
 _HOOK = {"type": "OBJECT",
          "properties": {k: {"type": "STRING", **({"enum": list(HOOK_TYPES)} if k == "type" else {})} for k in HOOK_KEYS},
          "required": list(HOOK_KEYS), "propertyOrdering": list(HOOK_KEYS)}
-# Order matters: facts and hooks first, then the script that uses them.
-_W = {**{k: {"type": "STRING"} for k in ("title_ar", "title_fr", "title_en", "weak", "best_why", "script", "context", "unclear", "official")},
-      "facts": {"type": "ARRAY", "items": {"type": "STRING"}}, "hooks": {"type": "ARRAY", "items": _HOOK}, "best": {"type": "INTEGER"}}
-_W_ORDER = ["title_ar", "title_fr", "title_en", "facts", "weak", "hooks", "best", "best_why", "script", "context", "unclear", "official"]
+_SCENE = {"type": "OBJECT", "properties": {"part": {"type": "INTEGER"}, "show": {"type": "STRING"}, "text": {"type": "STRING"}},
+          "required": ["part", "show", "text"], "propertyOrdering": ["part", "show", "text"]}
+# Order matters: facts, angle and hooks first, then the script that uses them.
+_W = {**{k: {"type": "STRING"} for k in ("title_ar", "title_fr", "title_en", "angle", "weak", "best_why", "script", "context", "unclear", "official")},
+      "facts": {"type": "ARRAY", "items": {"type": "STRING"}}, "hooks": {"type": "ARRAY", "items": _HOOK}, "best": {"type": "INTEGER"},
+      "scenes": {"type": "ARRAY", "items": _SCENE}, "viral": _V}
+_W_ORDER = ["title_ar", "title_fr", "title_en", "facts", "angle", "weak", "hooks", "best", "best_why", "script", "scenes", "viral", "context", "unclear", "official"]
 WRITE_SCHEMA = {"type": "OBJECT", "properties": _W, "required": _W_ORDER, "propertyOrdering": _W_ORDER}
 THIN = """[تنبيه مهم: ما عندنا غير العنوان، التفاصيل ما كايناش. السكربت يكون قصير: من 40 حتى 70 كلمة، 3 مقاطع، غير باللي
-مكتوب هنا لتحت، والقاعدة ديال 130 كلمة ما كتطبقش. قول فالسكربت بلي التفاصيل مازال ما خرجاتش.]
+مكتوب هنا لتحت، والقاعدة ديال 90 كلمة ما كتطبقش. قول فالسكربت بلي التفاصيل مازال ما خرجاتش.]
 
 """
 SHEET = ("title_ar", "title_fr", "title_en", "hook", "script", "context", "unclear", "official")
@@ -379,12 +461,12 @@ class Info:
         with self.lock:
             old = [x for x in self.load()["items"] if x["created"] > time.time() - 48 * 3600]
         known = "\n".join(f"{x['id']}: {x['title_ar'] or x['title']}" for x in old[-80:]) or "(لا شيء)"
-        out = gemini_json(self.key, lite_first(self.models), PICK.format(now=now_str()),
+        out = gemini_json(self.key, lite_first(self.models), PICK.format(now=now_str(), viral=VIRAL),
                           [{"text": "الأخبار:\n" + "\n".join(lines) + "\n\nالقصص المحفوظة:\n" + known}], PICK_SCHEMA,
                           temperature=0.1, timeout=150)
         new = []
         for s in out.get("stories") or []:
-            srcs = []
+            srcs, v = [], s.get("viral")
             for i in s.get("items") or []:
                 try:
                     a = arts[int(i)]
@@ -394,23 +476,22 @@ class Info:
             if not srcs:
                 continue
             match = str(s.get("match") or "").strip()
-            if match and self._add_sources(match, srcs):
+            viral, score = _viral(v, min(x["when"] for x in srcs))
+            if match and self._add_sources(match, srcs, viral.get("day", "")):
                 continue
-            try:
-                score = max(1, min(10, int(s.get("score") or 0)))
-            except (TypeError, ValueError):
-                score = 0
+            if _past(viral.get("day"), min(x["when"] for x in srcs)):
+                continue
             if score < MIN_SCORE - (s.get("scope") == "fes") or not str(s.get("title") or "").strip():
                 continue
             dup = self._similar(str(s["title"]))
-            if dup and self._add_sources(dup, srcs):
+            if dup and self._add_sources(dup, srcs, viral.get("day", "")):
                 continue
-            new.append(self._new(str(s["title"]), srcs, score, s.get("scope"), s.get("cat"), "web"))
+            new.append(self._new(str(s["title"]), srcs, score, s.get("scope"), s.get("cat"), "web", viral))
         return new
 
-    def _new(self, title: str, srcs: list[dict], score: int, scope, cat, source: str) -> dict:
+    def _new(self, title: str, srcs: list[dict], score: int, scope, cat, source: str, viral: dict | None = None) -> dict:
         it = {"id": uuid.uuid4().hex[:10], "source": source, "status": "new", "created": time.time(),
-              "first": min(x["when"] for x in srcs), "title": _clean(title, 300), "score": score,
+              "first": min(x["when"] for x in srcs), "title": _clean(title, 300), "score": score, "viral": viral or {},
               "scope": scope if scope in SCOPES else "maroc", "cat": cat if cat in CATS else "autre",
               "sources": srcs[:12], "written": False, "facts": [], **{k: "" for k in SHEET}}
         with self.lock:
@@ -419,7 +500,7 @@ class Info:
             self.save(st)
         return it
 
-    def _add_sources(self, iid: str, srcs: list[dict]) -> bool:
+    def _add_sources(self, iid: str, srcs: list[dict], day: str = "") -> bool:
         with self.lock:
             st = self.load()
             try:
@@ -435,6 +516,8 @@ class Info:
                     added += 1
             it["sources"] = sorted(it["sources"], key=lambda x: -x["when"])[:12]
             it["updated"] = time.time()
+            if day > ((it.get("viral") or {}).get("day") or ""):  # something new happened: the story is new again
+                it["viral"] = {**(it.get("viral") or {}), "day": day}
             if added and it.get("written"):
                 it["stale"] = True  # new details: the sheet is written again at the next scan
             self.save(st)
@@ -474,7 +557,7 @@ class Info:
         if not texts:
             raise RuntimeError("Ma l9itch nass dyal l khbar")
         thin = depth < 500  # only titles: a long script would be filled with invented details
-        out = gemini_json(self.key, lite_first(self.models) if auto else self.models, WRITE.format(now=now_str()),
+        out = gemini_json(self.key, lite_first(self.models) if auto else self.models, WRITE.format(now=now_str(), viral=VIRAL),
                           [{"text": (THIN if thin else "") + "\n\n---\n\n".join(texts)}],
                           WRITE_SCHEMA, temperature=0.3, timeout=150)
         with self.lock:
@@ -485,7 +568,11 @@ class Info:
                 if k == "hook":  # the best of the 3, set by _hooks
                     continue
                 cur[k] = _clean(out.get(k, ""), 3000 if k == "script" else 600, keep_lines=k == "script")
-            cur["script"] = re.sub(r"\s*(المقطع\s*\d+\s*:)", r"\n\1", cur["script"]).strip()  # one part per line
+            cur["script"] = _part1(re.sub(r"\s*(المقطع\s*\d+\s*:)", r"\n\1", cur["script"]).strip(), cur)  # one part per line
+            cur["scenes"] = _scenes(out)
+            viral, score = _viral(out.get("viral"), cur["first"])
+            if viral:  # judged again with the whole text of the articles
+                cur["viral"], cur["score"] = viral, score
             cur["facts"] = [f for f in (_clean(x, 300) for x in out.get("facts") or []) if f][:10]
             if cur["written"]:
                 cur["refreshed"] = time.time()  # written again (new details or by hand)
@@ -541,6 +628,8 @@ def _due(it: dict) -> bool:
     """Sheet to write by itself: never written, or new details on a story that matters."""
     if it["status"] in ("skip", "done"):
         return False
+    if it["status"] != "pick" and _past((it.get("viral") or {}).get("day"), it["first"]):
+        return False  # no longer news: the button in the page still writes it
     if not it["written"]:
         return True
     return bool((it.get("stale") or _old_thin(it)) and not it.get("edited")
@@ -552,11 +641,21 @@ def _numbers(text: str) -> set[str]:
     return set(re.findall(r"\d+", re.sub(r"(?<=\d)[.,\s](?=\d{3}\b)", "", text)))
 
 
+SAY_MAX = 10  # words
+
+
+def h_words(say: str) -> list[str]:
+    return re.findall(r"\w+", say)
+
+
+JADAL_ONLY = "البداية ما لقات غير الجدل، وما فيها حتى حدث. ما تصوروهش هكا."
+
+
 def _hooks(out: dict, source: str) -> dict:
     """The 3 hooks, checked. best is an index in hooks (-1 = none), hook is the spoken text of the best one.
     nums: numbers of the hook not written in the articles (may be there in letters): the page asks to check them."""
     known = _numbers(source)
-    hooks, best = [], -1
+    hooks, best, jadal = [], -1, False
     try:
         want = int(out.get("best") or 0) - 1
     except (TypeError, ValueError):
@@ -564,14 +663,93 @@ def _hooks(out: dict, source: str) -> dict:
     for n, h in enumerate((out.get("hooks") or [])[:3]):
         h = {k: _clean(h.get(k), 300) for k in HOOK_KEYS} if isinstance(h, dict) else {}
         if h.get("say") and h["type"] in HOOK_TYPES:
+            if JADAL.search(f"{h['say']} {h['screen']} {h['next']}"):  # never offered (user's rule)
+                jadal = True
+                continue
             if n == want:
                 best = len(hooks)
+            if FILLER.search(h["next"]):
+                h["next"] = ""
+            said = f"{h['say']} {h['screen']} {h['next']}"
+            h["care"] = bool(ACCUSE.search(said) and not SUSPECT.search(said) and not JUDGED.search(source))
             h["nums"] = sorted(_numbers(f"{h['say']} {h['screen']} {h['next']}") - known)
             hooks.append(h)
     if hooks and best < 0:
         best = 0
+    asked = best
+    good = [i for i, h in enumerate(hooks) if not _cold(h["say"]) and not h["care"]]  # not the procedure, no accusation
+    short = [i for i in good if len(h_words(hooks[i]["say"])) <= SAY_MAX]  # direct: said in 3 seconds
+    if hooks and best not in (short or good):
+        best = (short or good or [best])[0]
     return {"hooks": hooks, "best": best, "hook": hooks[best]["say"] if hooks else "",
-            "best_why": _clean(out.get("best_why"), 300) if hooks else "", "weak": "" if hooks else _clean(out.get("weak"), 300)}
+            "best_why": _clean(out.get("best_why"), 300) if hooks and best == asked else "", "weak": "" if hooks else _clean(out.get("weak"), 300) or (JADAL_ONLY if jadal else "")}
+
+
+def _day(v) -> str:
+    """YYYY-MM-DD, or "" when it is not a date or is in the future."""
+    try:
+        d = datetime.strptime(str(v or "").strip()[:10], "%Y-%m-%d").strftime("%Y-%m-%d")
+    except ValueError:
+        return ""
+    return d if d <= now_str()[:10] else ""
+
+
+def _past(day, first: float) -> bool:
+    """The story is not new: it happened before yesterday. Date not known: the date of the oldest source."""
+    day = _day(day) or datetime.fromtimestamp(first, MOROCCO).strftime("%Y-%m-%d")
+    return day < (datetime.now(MOROCCO) - timedelta(days=1)).strftime("%Y-%m-%d")
+
+
+def _viral(v, first: float) -> tuple[dict, int]:
+    """Points given by Gemini, checked, and the score out of 10 (added here, not by Gemini). first = date of the oldest source."""
+    if not isinstance(v, dict):
+        return {}, 0
+    pts = {}
+    for k, top in POINTS.items():
+        try:
+            pts[k] = max(0, min(top, int(v.get(k) or 0)))
+        except (TypeError, ValueError):
+            pts[k] = 0
+    past = _past(v.get("day"), first)
+    pts["fresh"] = int(not past)
+    how = v.get("open") if v.get("open") in OPENS else ""  # "" = judged before this rule: no limit
+    if how in USEFUL and pts["people"] == 3:
+        pts["shock"] = POINTS["shock"]
+    dry, total = v.get("dry") is True, sum(pts.values())
+    top = OLD_MAX if past else DRY_MAX if dry else OPEN_MAX if how == "walou" else 10
+    return {**pts, "dry": dry, "open": how, "day": _day(v.get("day")), "why": _clean(v.get("why"), 300)}, max(1, min(total, top))
+
+
+def _cold(say: str) -> bool:
+    """A hook that opens on the procedure, the date, the source or a "wach" question: those reels lost 52 to 66% of people in
+    3 seconds. Also "chnou wa9e3?" with no event after it, or with a procedure or a court after it."""
+    say = say.strip(' "«')
+    m = re.match(r"شنو\s+واقع\b", say)
+    if m:
+        event = re.split(r"[؟?:]", say[m.end():], maxsplit=1)[-1].strip()
+        return len(re.findall(r"\w+", event)) < 3 or bool(COLD.match(event))
+    return bool(COLD.match(say))
+
+
+def _part1(script: str, it: dict) -> str:
+    """Part 1 is exactly the chosen hook and its second sentence, also when Gemini changed a word or _hooks chose another one."""
+    if not it["hooks"]:
+        return script
+    h = it["hooks"][it["best"]]
+    first = ("المقطع 1: " + h["say"] + " " + h["next"]).strip()
+    return re.sub(r"\Aالمقطع\s*1\s*:[^\n]*", lambda _: first, script)
+
+
+def _scenes(out: dict) -> list[dict]:
+    """What the screen shows from part 2 on (part 1 = the shot of the hook), one line per part."""
+    res = {}
+    for x in out.get("scenes") or []:
+        if not isinstance(x, dict) or not str(x.get("part", "")).isdigit():
+            continue
+        n, show = int(x["part"]), _clean(x.get("show"), 300)
+        if 2 <= n <= 8 and show:
+            res.setdefault(n, {"part": n, "show": show, "text": _clean(x.get("text"), 60)})
+    return [res[n] for n in sorted(res)]
 
 
 def _source_text(s: dict) -> str:
@@ -585,12 +763,20 @@ def _source_text(s: dict) -> str:
     return body
 
 
+# Start of the readers' comments (WordPress and similar). They are not facts: a script once took its question from one.
+COMMENTS = re.compile(r"""(?is)<(?:div|section|ol|ul|h2|h3|li)\b[^>]*\b(?:id|class)\s*=\s*["'](?:[^"']*[\s_-])?"""
+                      r"""(?:comments|comments-title|comments-area|comment-list|commentlist|comments-head)(?=["'\s])""")
+
+
 def page_text(url: str) -> str:
     """Main text of a news page: the <p> paragraphs (enough for Moroccan news sites), else og:description."""
     r = net.get(url, timeout=20, follow_redirects=True, headers=UA)
     r.raise_for_status()
     doc = r.text
     doc = re.sub(r"(?is)<(script|style|noscript|header|footer|nav|aside|form)\b.*?</\1>", " ", doc)
+    m = COMMENTS.search(doc)
+    if m and len(re.findall(r"(?i)<p\b", doc[:m.start()])) >= 2:  # never cut the article itself
+        doc = doc[:m.start()]
     paras = []
     for p in re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", doc):
         t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", p))).strip()

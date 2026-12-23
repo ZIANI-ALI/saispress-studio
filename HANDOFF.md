@@ -1,6 +1,6 @@
 # SaisPress Studio: handoff
 
-Last update: 2026-12-20. Read this first in a new conversation, then `README.md`.
+Last update: 2026-12-23. Read this first in a new conversation, then `README.md`.
 
 ## What the app is
 Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, Arabic and French.
@@ -171,6 +171,45 @@ Notes below by part (older notes on removed tabs were shortened).
   - Site / Insta list: search (Arabic letter variants count as the same) and filters (all, not published yet, urgent, 9/10+).
   - Phone: buttons at least 44 px, publish button always on screen, page header hidden while a card is open.
   - Labels: one language per label, and Site and Insta have their own list title.
+
+- Scripts follow the analysis of the presenter reels (2026-12-23, user's request; report
+  `C:\Users\Lenovo\Desktop\Marketing\Analyse-videos-moqadimin-2026-12-23.html`: 17 presenter reels, 610 reels, 6 competitors).
+  Pushed to main on 2026-12-23. What changed in `info.py`:
+  - `WRITE`: 90-105 words in 5 parts (35-40 s) in place of 130-150 (people watch about 10 s whatever the length; our presenters
+    say 2.6 words a second); no longer «bla tswira»; new field `angle` (the strongest human fact, found before the hooks, not kept);
+    a hook never opens on the procedure, the date, the court or the source; `screen` 2-4 words; `shot` = the picture under the
+    presenter from second 0; the question hook is chosen last (questions brought comments, not views). «تهلاو!» is kept.
+  - `scenes` (new field): what the screen shows for parts 2 to 5, shown under the script («Chnou yban f l ecran»).
+  - In code: `_part1` makes part 1 equal to the chosen hook; `_cold` replaces a best hook that opens on the procedure.
+  - Score (user's request, same day) = the chance that the video goes viral, not the importance of the story. Gemini gives points
+    (`VIRAL` in `info.py`, used by `PICK` and again by `WRITE` with the whole text), the code adds them (`_viral`, `POINTS`):
+    image 3, people 3, shock 2, share 1, fresh 1 (from the date); `dry` (procedure, ordinary match) = 5 at most. Weights from 600
+    reels. The page shows the points, one reason, and 8+ «Forsa kbira», 6-7 «Momkin», under 6 «D3ifa». An estimate: to be compared
+    with real views (80 reels, waiting for the Gemini quota); `MIN_SCORE` may need to go down if too few stories are kept.
+  - The story must be new (user's rule, same day): Gemini gives `viral.day`, the date of the last thing that really happened (not of the
+    article); before yesterday = not kept (`_past`), and a sheet found old with the whole text gets 3 at most (`OLD_MAX`). No date in
+    the text: the date of the oldest source counts. A new development (`match` with a later `day`) makes the story new again. In the
+    page, stories that are no longer new go to a closed group «Fat 3lihom l we9t» and are not written by themselves.
+  - Pictures: Akhbar does not search or generate any. `shot` and `scenes` are only a description of what to film or find.
+  - Page: word count and seconds under the script, red over 110 words.
+  - Tested with fake answers and in the page, then in part with the real Gemini (2026-12-23).
+
+- Akhbar follows the comparison of strong and weak reels (2026-12-23 evening, user's request; 150 strong and 80 weak reels of 8 pages,
+  `C:\Users\Lenovo\Desktop\Marketing\Base-videos`). Pushed to main on 2026-12-23. What changed in `info.py` and `index.html`:
+  - Hooks: `natija`, `ra9m`, `so2al` are replaced by `waqe3` («شنو واقع» + the event), `khatar` (danger or harm first), and one that
+    fits: `tahdir`, `naf3` (money, daily life), `tswira`, `tanaqod`; 2 hooks are enough when no third fits. Old sheets keep their labels.
+  - No controversy (user's rule: he finds it weak, although it does well at Hespress): `JADAL` removes such hooks, and stories that are only
+    a controversy or an exchange of statements are not chosen.
+  - `_cold` also refuses a hook that opens with «واش», «ردوا بالكم», «شنو واقع؟» with no event, or with a court or procedure after it.
+  - `FILLER`: a second sentence that only promises («التفاصيل كتصدم») is removed. `ACCUSE`: a hook saying somebody did it when the
+    articles mention no verdict gets a warning in the page (`care`) and is not chosen if another one is fine.
+  - Direct (user, same evening): 5 to 9 words, who + what + where, no age or adjective; an unjudged case keeps the person first and adds
+    «مشتبه فيه» (a version that began with the victim was refused as not direct). Over `SAY_MAX` (10 words) another hook is chosen if there is one.
+  - Score: `viral.open` = how the video can begin. `walou` (nothing strong) = 6 at most, so not kept. `naf3` and `tahdir` that concern
+    everybody count shock in full: before, a pension increase got 6 and was lost. Foreign and culture stories get 1 at most for people.
+  - Tried with the real Gemini on the news of the day, in a test folder: 2 selections (120 and 60 articles) and 5 stories written twice.
+    Only the lite models answered (the others gave 429). Hooks followed the rules; the scripts still have odd Darija and sometimes add a
+    word («مسكين», «تخنق»): the presenter must reread. The news bot (`vendor/news_bot`: Site, Insta) was not changed.
 
 - Gemini daily quota (2026-12-22, the user saw raw "HTTP 429" errors on his phone; all 5 models were out until 08:00 UTC):
   - `article.GeminiQuota`: raised when a refusal is about the daily quota (`quotaId` has "PerDay"), with the time it is

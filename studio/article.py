@@ -157,7 +157,7 @@ def gemini_error(errs: list[str]) -> str:
     """One line with every model's error. 429 = too many calls at once (the daily quota is GeminiQuota), 404 = model gone."""
     if not errs:
         return "Gemini ma jawebch"
-    hint = " (bzaf d talabat f nefs l we9t: 3awed mn b3d d9i9a)" if any("HTTP 429" in e for e in errs) else ""
+    hint = " (bzaf d talabat f nefs l we9t: 3awed mn b3d d9i9a)" if any(re.search(r"HTTP (429|5\d\d)", e) for e in errs) else ""
     return "Gemini: " + "; ".join(errs) + hint
 
 
@@ -227,7 +227,7 @@ def gemini_json(key: str, models: list[str], system: str, parts: list[dict], sch
         if not problem:
             return out
         errs.append(f"{model}: {problem}")
-    if back:
+    if back and not any(re.search(r"HTTP 5\d\d", e) for e in errs):  # a busy model (5xx) works again in minutes: not the quota
         if errs:
             print("gemini:", "; ".join(errs), flush=True)
         raise GeminiQuota(min(back))
