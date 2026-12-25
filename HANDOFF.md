@@ -226,6 +226,17 @@ Notes below by part (older notes on removed tabs were shortened).
     gendarmerie). Part 2 still opens on the court or the union in about half of the scripts, and 2 scripts of 14 came in one paragraph
     without «المقطع 1:» (the old rules did both too). Page checked on a throwaway copy, 420 px wide, in the three languages.
 
+- The source is never named in a script (2026-12-25, user's rule). `WRITE` asks for «حسب بعض المصادر», once, at the end of a sentence;
+  `NAMED` / `_unnamed` in `info.py` replace «حسب <paper, site, union, ministry>» when Gemini writes it anyway, in the hooks and the script.
+  «حسب الرواية ديالو» and «حسب المعطيات» stay. An institution may still appear when it is the one acting in the story. The page still lists
+  the real sources. Scripts written before the change are not rewritten. Tried on 5 real stories with the lite models: no source named.
+
+- Numbers (2026-12-25, user's request: a script said «خمسة دراهم» for 500 dirhams, another gave 29 and 45 for 49.5). `WRITE` asks for digits, copied
+  as they are. `_numbers` reads digits and Arabic / Darija number words; `known` (new field) = the numbers of the articles, `nums` (new field) = the
+  numbers of the script and of the screen texts that are not among them. The page lists them in red under the script (`in.snums`), and checks
+  again when the script is saved. Sheets written before have no `known`: not checked. Not seen by this check: a right number given to the wrong
+  thing, a number that is wrong in the article itself, and 1 or 2.
+
 - Gemini daily quota (2026-12-22, the user saw raw "HTTP 429" errors on his phone; all 5 models were out until 08:00 UTC):
   - `article.GeminiQuota`: raised when a refusal is about the daily quota (`quotaId` has "PerDay"), with the time it is
     back. A model without quota is not asked again for 30 minutes. The page shows one clear line with the time, and the

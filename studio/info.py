@@ -231,16 +231,22 @@ weak: إيلا الخبر ضعيف وما فيه حتى hook حقيقي (إجر�
 4. شكل السكربت (script):
 - دارجة مغربية نقية ومهنية مكتوبة بالحروف العربية (بلا لاتينية إلا فسميات خاصة ضرورية)، بحال إيلا كتعاود لصاحبك فالقهوة.
   ممنوع نسخ جمل الفصحى من المقال ("شهد الإقليم"، "خلف الحادث"، "في حين"، "حيث"، "إثر"، "أسفر"): عاود قولها بالدارجة.
-  الأسماء الرسمية والأرقام كيبقاو كيف ما هوما.
+  الأسماء الرسمية كيبقاو كيف ما هوما.
+- الأرقام: كتبهم ديما بالأرقام، ماشي بالحروف: "500 درهم" ماشي "خمسمائة درهم"، "49,5" ماشي "تسعة وأربعين"، "2027"، "87%". نقل كل رقم كيف ما هو
+  فالنص بالضبط، مع الوحدة ديالو (درهم، سنتيم، فالمية، لكل 100 ألف). ممنوع تحسب، تجمع، تحول الدرهم للسنتيم، ولا تقرب. قبل ما تسالي، راجع كل رقم
+  فالسكربت و hooks و scenes مع النص. جوج وواحد عادي بالحروف.
 - المدة: بين 35 و40 ثانية فالقراءة: السكربت كامل بين 90 و105 كلمة، وما يفوتش 110. إيلا كانت المعلومات قليلة، قصر وما تعمرش.
 - جمل قصار: فكرة وحدة فكل جملة، 12 كلمة على الأكثر.
 - 5 مقاطع، كل مقطع فسطر بوحدو كيبدا بـ "المقطع 1:"، "المقطع 2:"...
   المقطع 1 (0-7 ث) = say ديال أحسن hook ومن بعدها next ديالو، بنفس الكلمات بالضبط وبلا زيادة. إيلا كان weak: بدا مباشرة بأهم معلومة.
-  المقطع 2 (7-14 ث) = حاجة جديدة على الحدث، بلا ما يعاود المقطع 1. كيبدا بالبلاصة، ولا بالوقت، ولا بكيفاش وقع. المصدر ("حسب جريدة كذا")
-  كيجي مرة وحدة، ف4 كلمات على الأكثر، فآخر الجملة. ممنوع يبدا بـ "حسب" ولا "وفق" ولا بالمحكمة ولا بالوزارة ولا بالنقابة ولا بالجمعية.
-  مثال للشكل فقط: "الدخان دخل للحمام على الستة ديال العشية، والباب كان مسدود، حسب جريدة كذا."
+  المقطع 2 (7-14 ث) = حاجة جديدة على الحدث، بلا ما يعاود المقطع 1. كيبدا بالبلاصة، ولا بالوقت، ولا بكيفاش وقع. المصدر كيتقال غير هكا:
+  "حسب بعض المصادر"، مرة وحدة فالسكربت كامل، فآخر الجملة. ممنوع يبدا بـ "حسب" ولا "وفق" ولا بالمحكمة ولا بالوزارة ولا بالنقابة ولا بالجمعية.
+  مثال للشكل فقط: "الدخان دخل للحمام على الستة ديال العشية، والباب كان مسدود، حسب بعض المصادر."
   المقطع 3 والمقطع 4 (14-30 ث) = الحقائق، من الصغيرة للكبيرة. كل جملة فيها معلومة جديدة. ما تعاودش نفس المعلومة بكلمات خرين.
   المقطع 5 (30-40 ث) = شنو جاي من بعد ولا شنو مازال ما تعرفش، ثم سؤال واحد ساهل يجاوب عليه أي واحد من حياتو، و"تهلاو!".
+- ممنوع تذكر سمية المنبر اللي جا منو الخبر (جريدة، موقع، قناة، وكالة أنباء) فالسكربت ولا فـ hooks ولا فـ scenes، وممنوع "حسب النقابة" ولا "حسب الوزارة"
+  ولا أي "حسب" بسمية: قول "حسب بعض المصادر". مؤسسة تقدر تبان غير إيلا كانت هي اللي دارت شي حاجة فالخبر ("النقابة كتطالب بتحقيق").
+  إيلا كاين غير اتهام ولا رقم كتقولو جهة وحدة، كتب فـ unclear شكون قالو.
 - ما تعمرش السكربت بتفاصيل من راسك (سبيطار، حراسة نظرية، نيابة عامة، ردود فعل الناس، نصائح...) إيلا ما كانوش مكتوبين فالنصوص.
 - ممنوع تماما: "والنتيجة؟"، "والحكم؟"، "ردوا بالكم"، "الجواب هو"، "ونتوما شنو رأيكم فهاد الموضوع".
 
@@ -271,6 +277,15 @@ FILLER = re.compile(r"(?:ال)?تفاصيل|هز\w*\s+(?:المدينة|الرأ
 # The second sentence must be a second fact. Measured on 24/12/2026: our two reels that went far gave 2 and 4 facts in the first 6 seconds
 # (people stayed 19 and 21 s); five others gave one, then a question or the source (9 to 12 s). A question or the source is taken out.
 NOFACT = re.compile(r"[؟?]|\A\W*و?(?:حسب|وفق|شنو\s+(?:واقع|وقع|القصة|القضية|الحكاية))\b")
+# The source is never named in what the presenter says (user's rule, 25/12/2026): "according to <paper, site, union, ministry>" becomes
+# "according to some sources", once. The page still shows the real sources. "According to his account / the data" is kept.
+SOME = "حسب بعض المصادر"
+OUTLET = (r"هسبريس|هيبريس|هيبابريس|هيب\s*بريس|هبة\s*بريس|مدار\s*(?:21|واحد\s+وعشرين)|برلمان(?:\.?كوم)?|كيفاش|فبراير|الصباح|لكم|فاس\s*نيوز|لاماب|"
+          r"العمق(?:\s+المغربي)?|بلبريس|اليوم\s*24|الأخبار|المساء|لو360|Le\s?360|Hespress\w*|MAP|Madar\s?21|Barlamane|Hibapress|Kifache|Febrayer|"
+          r"Assabah|Lakome\d?|FesNews|Medias24")
+NAMED = re.compile(r"(?:\bو)?\b(?:ب?حسب|وفقا?)\s+(?:ل|ما\s+\w+\s+)?(?=[^،,.؛:؟?!\n]*?(?:\b(?:ال|لل|ل)?(?:جريدة|صحيفة|موقع|منصة|قناة|وكالة|مجلة|بلاغ|بيان|"
+                   r"نقابة|وزارة|وزير|جمعية|محكمة|نيابة|ولاية|مرصد|هيئة|مديرية|مصدر|مصادر)\b|" + OUTLET + r"))(?!بعض\s+المصادر)"
+                   r"(?:[^\s،,.؛:؟?!]+(?:\s+|(?=[،,.؛:؟?!\n]|\Z))){1,8}?(?=[،,.؛:؟?!\n]|\Z)")
 # Somebody is said to have done it while no court has decided: the page asks to say "suspect".
 ACCUSE = re.compile(r"(?<!جريمة )(?<!محاولة )(?<!ملف )\bو?(?:قتل|قتلات|دبح|ذبح|سرق|سرقات|غتصب|اغتصب|نصب|ختلس|اختلس|عتدى|اعتدى|هرس|طعن|حرق)\b")
 SUSPECT = re.compile(r"مشتبه|يشتبه|متهم|شبهة|حسب")
@@ -351,6 +366,7 @@ class Info:
                     it[k] = _clean(fields[k], 3000 if k == "script" else 600, keep_lines=k == "script")
             if "script" in fields:
                 it["edited"] = True  # never overwritten by an automatic rewrite
+                it["nums"] = _script_nums(it)
             if "facts" in fields:
                 it["facts"] = [f for f in (_clean(x, 300) for x in str(fields["facts"]).split("\n")) if f][:10]
             if fields.get("status") in STATUSES:
@@ -577,8 +593,10 @@ class Info:
                 if k == "hook":  # the best of the 3, set by _hooks
                     continue
                 cur[k] = _clean(out.get(k, ""), 3000 if k == "script" else 600, keep_lines=k == "script")
-            cur["script"] = _part1(re.sub(r"\s*(المقطع\s*\d+\s*:)", r"\n\1", cur["script"]).strip(), cur)  # one part per line
+            cur["script"] = _part1(re.sub(r"\s*(المقطع\s*\d+\s*:)", r"\n\1", _unnamed(cur["script"])).strip(), cur)  # one part per line
             cur["scenes"] = _scenes(out)
+            cur["known"] = _known("\n".join(texts))
+            cur["nums"] = _script_nums(cur)
             viral, score = _viral(out.get("viral"), cur["first"])
             if viral:  # judged again with the whole text of the articles
                 cur["viral"], cur["score"] = viral, score
@@ -646,8 +664,103 @@ def _due(it: dict) -> bool:
                 and time.time() - it.get("written_at", 0) >= REWRITE_EVERY)
 
 
-def _numbers(text: str) -> set[str]:
-    return set(re.findall(r"\d+", re.sub(r"(?<=\d)[.,\s](?=\d{3}\b)", "", text)))
+# Numbers in letters, in Arabic and Darija, spelled the way _plain leaves them (no hamza, final ta marbuta written as ha).
+_UNITS = {"ثلاثه": 3, "ثلاث": 3, "تلاته": 3, "تلات": 3, "تلت": 3, "اربعه": 4, "اربع": 4, "ربعه": 4, "خمسه": 5, "خمس": 5, "سته": 6, "ست": 6, "ستت": 6,
+          "سبعه": 7, "سبع": 7, "ثمانيه": 8, "ثماني": 8, "ثمان": 8, "ثمنيه": 8, "تمنيه": 8, "تمن": 8, "تسعه": 9, "تسع": 9, "تسعود": 9,
+          "عشره": 10, "عشر": 10, "عشرت": 10, "واحد": 1, "احد": 1, "احدي": 1, "اثنان": 2, "اثنين": 2, "اثنا": 2, "اثني": 2, "تنين": 2, "جوج": 2,
+          "حداش": 11, "طناش": 12, "تلطاش": 13, "تلتاش": 13, "ربعطاش": 14, "خمسطاش": 15, "ستاش": 16, "سطاش": 16, "سبعطاش": 17, "تمنطاش": 18, "تسعطاش": 19}
+_TENS = {w + end: n for w, n in (("عشر", 20), ("ثلاث", 30), ("تلات", 30), ("اربع", 40), ("ربع", 40), ("خمس", 50), ("ست", 60), ("سبع", 70), ("ثمان", 80),
+                                 ("تمان", 80), ("تمن", 80), ("تسع", 90)) for end in ("ين", "ون")}
+_HUNDREDS = {"مائه": 100, "ميه": 100, "مئه": 100, "ميا": 100, "مائتين": 200, "مائتي": 200, "مئتين": 200, "مئتي": 200, "ميتين": 200, "ميتاين": 200}
+_HUNDREDS |= {w + h: n * 100 for w, n in (("ثلاث", 3), ("تلت", 3), ("اربع", 4), ("ربع", 4), ("خمس", 5), ("ست", 6), ("سبع", 7), ("ثمان", 8), ("ثماني", 8), ("تمن", 8), ("تسع", 9))
+              for h in ("مائه", "ميه", "مئه")}
+_SCALES = {"الف": 1000, "الاف": 1000, "الفا": 1000, "الفين": 2000, "الفي": 2000, "مليون": 10**6, "ملايين": 10**6, "مليونا": 10**6, "مليونين": 2 * 10**6,
+           "مليار": 10**9, "ملايير": 10**9, "مليارات": 10**9, "مليارين": 2 * 10**9, "mille": 1000, "million": 10**6, "millions": 10**6, "milliard": 10**9, "milliards": 10**9}
+_WORDS = {**_UNITS, **_TENS, **_HUNDREDS, **_SCALES}
+_TOKEN = re.compile(r"\d+(?:[.,]\d+)?|[^\W\d]+|[^\w\s]")
+
+
+def _plain(text: str) -> str:
+    text = re.sub(r"[\u064b-\u0652\u0670\u0640]", "", text).translate(str.maketrans("أإآٱىة٠١٢٣٤٥٦٧٨٩٫", "ااااي" + "ه0123456789."))
+    text = re.sub(r"\b(?:في?\s*|ب)ال(?:مائه|مئه|ميه)\b", "%", text)  # "per cent" is not the number 100
+    return re.sub(r"(?<=\d)[.,\s\u00a0\u202f](?=\d{3}(?!\d))", "", text)
+
+
+def _numbers(text: str) -> dict[float, str]:
+    """The numbers of a text, in digits or in letters, as {value: how it is written}. "10 آلاف", "عشرة آلاف" and "10.000" are all 10000."""
+    res, cur, group, last, said = {}, 0.0, 0.0, 0, []  # cur = finished thousands and millions, group = under a thousand
+
+    def close():
+        nonlocal cur, group, last, said
+        if said:
+            res.setdefault(round(cur + group, 3), " ".join(said))
+        cur, group, last, said = 0.0, 0.0, 0, []
+
+    for tok in _TOKEN.findall(_plain(text).lower()):
+        bare = tok[1:] if tok[0] == "و" and len(tok) > 3 else tok
+        joined = bare != tok
+        if bare not in _WORDS:  # "l khamsa", "al khamsa"
+            bare = next((w for w in (bare[1:], bare[2:], bare[3:]) if w in _WORDS and re.fullmatch(r"[لبف]?(?:ال|ل)?", bare[:len(bare) - len(w)])), bare)
+        if tok[0].isdigit():
+            close()
+            group, last, said = float(tok.replace(",", ".")), 1, [tok]
+        elif bare in _SCALES:
+            n = _SCALES[bare]
+            if not said and bare in ("الاف", "ملايين", "ملايير", "مليارات", "millions", "milliards"):
+                continue  # "thousands of people": no number
+            if said and not joined and last <= 100:
+                cur, group = cur + group * n, 0.0
+            else:
+                if last < 1000:
+                    close()
+                cur += n
+            last, said = max(1000, n), said + [tok]
+        elif bare in _HUNDREDS:
+            n = _HUNDREDS[bare]
+            if said and not joined and last == 1 and n == 100 and 3 <= group <= 9:
+                group *= 100
+            else:
+                if last < 1000 or not joined:
+                    close()
+                group += n
+            last, said = 100, said + [tok]
+        elif bare in _TENS:
+            if not (joined and said and (last >= 100 or (last == 1 and group % 100 < 10))):
+                close()
+            group, last, said = group + _TENS[bare], 10, said + [tok]
+        elif bare in _UNITS:
+            n = _UNITS[bare]
+            if n == 10 and said and not joined and last == 1 and group % 100 < 10:
+                pass  # 15 = "five ten"
+            elif not (joined and said and last >= 100):
+                close()
+            group, last, said = group + n, 1, said + [tok]
+        else:
+            close()
+    close()
+    return res
+
+
+def _known(source: str) -> list[float]:
+    """The numbers written in the articles. A decimal may be said rounded."""
+    source = re.sub(r"(\d{4}-\d\d-\d\d) \d\d:\d\d\]", r"\1]", source)  # the hour of the article is not a fact
+    known = set(_numbers(source))
+    known |= {float(f(x)) for x in known if x % 1 for f in (int, round)} | {int(x) + 1.0 for x in known if x % 1}
+    return sorted(known)
+
+
+def _unsure(text: str, known) -> list[str]:
+    """The numbers of a text that are not in the articles: "350", or "45 (khamsa w arba3in)" when it is in letters. One and two are ordinary words («جوج», «واحد»): not checked."""
+    text = re.sub(r"المقطع\s*\d+\s*:", ". ", text)
+    known = set(known)
+    return [how if how[0].isdigit() else f"{n:g} ({how})" if n < 10**6 else how for n, how in _numbers(text).items() if n > 2 and n not in known]
+
+
+def _script_nums(it: dict) -> list[str]:
+    """Numbers to check in the script and in the big texts of the screen."""
+    if "known" not in it:  # written before 25/12/2026
+        return []
+    return _unsure("\n".join([it.get("script") or "", *(x.get("text") or "" for x in it.get("scenes") or [])]), it["known"])
 
 
 SAY_MAX = 10  # words
@@ -662,16 +775,16 @@ JADAL_ONLY = "البداية ما لقات غير الجدل، وما فيها �
 
 def _hooks(out: dict, source: str) -> dict:
     """The 3 hooks, checked. best is an index in hooks (-1 = none), hook is the spoken text of the best one.
-    nums: numbers of the hook not written in the articles (may be there in letters): the page asks to check them.
+    nums: numbers of the hook not written in the articles, in digits or in letters: the page asks to check them.
     one: no second fact after the hook."""
-    known = _numbers(source)
+    known = _known(source)
     hooks, best, jadal = [], -1, False
     try:
         want = int(out.get("best") or 0) - 1
     except (TypeError, ValueError):
         want = 0
     for n, h in enumerate((out.get("hooks") or [])[:3]):
-        h = {k: _clean(h.get(k), 300) for k in HOOK_KEYS} if isinstance(h, dict) else {}
+        h = {k: _unnamed(_clean(h.get(k), 300)) for k in HOOK_KEYS} if isinstance(h, dict) else {}
         if h.get("say") and h["type"] in HOOK_TYPES:
             if JADAL.search(f"{h['say']} {h['screen']} {h['next']}"):  # never offered (user's rule)
                 jadal = True
@@ -683,7 +796,7 @@ def _hooks(out: dict, source: str) -> dict:
             h["one"] = not h["next"]  # only one fact at the start: the page asks for a second one
             said = f"{h['say']} {h['screen']} {h['next']}"
             h["care"] = bool(ACCUSE.search(said) and not SUSPECT.search(said) and not JUDGED.search(source))
-            h["nums"] = sorted(_numbers(f"{h['say']} {h['screen']} {h['next']}") - known)
+            h["nums"] = _unsure(f"{h['say']}\n{h['screen']}\n{h['next']}", known)
             hooks.append(h)
     if hooks and best < 0:
         best = 0
@@ -742,6 +855,16 @@ def _cold(say: str) -> bool:
         return (len(re.findall(r"\w+", event)) < 3 or bool(COLD.match(event))
                 or bool(where and re.search(r"محكمة|وزارة|النيابة|القضاء", where[0])))
     return bool(COLD.match(say))
+
+
+def _unnamed(text: str) -> str:
+    """The source by name becomes SOME, said once in the text (the next ones are taken out)."""
+    text = NAMED.sub(SOME, text)
+    head, sep, rest = text.partition(SOME)
+    if sep:
+        rest = re.sub(r"[ \t]*[،,]?[ \t]*" + SOME + r"(?=[ \t]*[،,.؛؟?!\n]|\Z)", "", rest)
+        rest = re.sub(r"(المقطع\s*\d+\s*:)\s*[،,]\s*", r"\1 ", rest)
+    return head + sep + rest
 
 
 def _part1(script: str, it: dict) -> str:
