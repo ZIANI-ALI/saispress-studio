@@ -165,6 +165,8 @@ WRITE = """نتا كاتب سكربتات إخبارية محترف لفيديو
 اللي تعلمنا من 600 فيديو ديالنا ومن 230 فيديو ديال 8 صفحات كبار (150 ناجح و80 طايح): اللي كيخرج كيخرج فأول 3 ثواني.
 اللي نجح بدا بالخطر اللي يقدر يوقع لأي واحد ("تسمم 12 زبون") ولا بـ "شنو واقع" ومعاها الحدث.
 واللي طاح بدا بالإجراء ("تأجيل محاكمة..."، "عزل قائد...") ولا بوجه المقدم بوحدو بلا صورة ديال الخبر.
+واللي بقاو الناس كيتفرجو فيه عطا جوج معلومات ولا كثر فأول 6 ثواني، والثانية كتكبر الأولى. اللي عطا معلومة وحدة ومن بعدها "شنو واقع؟"
+ولا المحكمة ولا المصدر، الناس خرجو منو فالثانية 10.
 
 1. التدقيق (إجباري):
 - خدم غير بالمعلومات اللي فالنصوص، وما تخترع حتى تفصيل من راسك. قارن بين المصادر: الأرقام، التواريخ، المدن،
@@ -197,12 +199,14 @@ WRITE = """نتا كاتب سكربتات إخبارية محترف لفيديو
 - screen (الكتابة فالشاشة): من 2 حتى 5 كلمات، كتفهم الخبر بلا صوت. فالنوع waqe3 تقدر تكون "شنو واقع: " ومعاها الحدث. ممنوع عنوان رسمي ديال جريدة.
 - shot (الصورة لتحت من أول ثانية): البلاصة من برا، الشارع، السلعة، الوثيقة، خريطة. حاجة نقدرو نصوروها ولا نلقاوها، وما فيهاش المقدم
   ولا وجه ديال ضحية ولا ديال طفل. ما توصفش مشهد كأنه وقع إيلا ما كانش فالنصوص.
-- next (الجملة 2): جملة قصيرة كتقول علاش هادشي كيهم المتفرج، ولا كتخلي سؤال محلول فراسو. ما تعطيش فيها الجواب، وما توعدش بجواب ما
-  كاينش فالنصوص.
+- next (الجملة 2): المعلومة الثانية: جديدة، وكتكبر الأولى. شكون تضرر ولا شكون كان فيها، شحال، شنو الخطر اللي زاد، ولا شنو وقع من بعد.
+  من 4 حتى 8 كلمات، باش say و next بجوج يتقالو ف6 ثواني. خاصها تكون مكتوبة فالنصوص، ومختلفة فكل hook إيلا كانت كاينة.
+  ممنوع فيها: السؤال ("شنو واقع؟"، "شنو القصة؟")، المصدر، المحكمة، التاريخ، ومعاودة say بكلمات خرين ("تحكم عليه بالحبس" ومن بعدها "تسلطات عليه العقوبة").
+  إيلا ما كاينة فالنصوص حتى معلومة ثانية بصح: "".
 أمثلة للشكل فقط (خبر آخر، ما تاخدش منو معلومات):
 waqe3: say "شنو واقع فحمامات طنجة؟ حمام تسد والزبناء وسطو." screen "شنو واقع: حمام تسد"
 khatar: say "عشرة ديال الناس تخنقو فحمام فطنجة." screen "10 تخنقو فحمام"
-shot "باب الحمام مسدود وعليه ورقة الإغلاق" next "والزبناء ما عرفو والو حتى لآخر لحظة."
+shot "باب الحمام مسدود وعليه ورقة الإغلاق" next "وبيناتهم عروسة كانت كتوجد للعرس ديالها."
 الرقم ماشي نوع بوحدو: إيلا كاين رقم قوي فالنصوص، دخلو فـ waqe3 ولا khatar، رقم واحد بوحدو ومعاه الناس ولا الضرر.
 ممنوع فـ say و screen و next:
 - الجدل: "جدل"، "ضجة"، "انقسام"، "الناس مقسومين"، "شعلات مواقع التواصل"، "فلان كيرد على فلان". هاد البداية ممنوعة تماما: قول شنو وقع بصح.
@@ -232,9 +236,11 @@ weak: إيلا الخبر ضعيف وما فيه حتى hook حقيقي (إجر�
 - جمل قصار: فكرة وحدة فكل جملة، 12 كلمة على الأكثر.
 - 5 مقاطع، كل مقطع فسطر بوحدو كيبدا بـ "المقطع 1:"، "المقطع 2:"...
   المقطع 1 (0-7 ث) = say ديال أحسن hook ومن بعدها next ديالو، بنفس الكلمات بالضبط وبلا زيادة. إيلا كان weak: بدا مباشرة بأهم معلومة.
-  المقطع 2 (7-14 ث) = فين ووقتاش وشكون، بلا ما يعاود المقطع 1. هنا كيجي المصدر ("حسب جريدة..."، "وفق بلاغ...") مرة وحدة، بخفة.
+  المقطع 2 (7-14 ث) = حاجة جديدة على الحدث، بلا ما يعاود المقطع 1. كيبدا بالبلاصة، ولا بالوقت، ولا بكيفاش وقع. المصدر ("حسب جريدة كذا")
+  كيجي مرة وحدة، ف4 كلمات على الأكثر، فآخر الجملة. ممنوع يبدا بـ "حسب" ولا "وفق" ولا بالمحكمة ولا بالوزارة ولا بالنقابة ولا بالجمعية.
+  مثال للشكل فقط: "الدخان دخل للحمام على الستة ديال العشية، والباب كان مسدود، حسب جريدة كذا."
   المقطع 3 والمقطع 4 (14-30 ث) = الحقائق، من الصغيرة للكبيرة. كل جملة فيها معلومة جديدة. ما تعاودش نفس المعلومة بكلمات خرين.
-  المقطع 5 (30-40 ث) = الجواب على السؤال اللي تحل فـ next، شنو جاي من بعد، ثم سؤال واحد ساهل يجاوب عليه أي واحد من حياتو، و"تهلاو!".
+  المقطع 5 (30-40 ث) = شنو جاي من بعد ولا شنو مازال ما تعرفش، ثم سؤال واحد ساهل يجاوب عليه أي واحد من حياتو، و"تهلاو!".
 - ما تعمرش السكربت بتفاصيل من راسك (سبيطار، حراسة نظرية، نيابة عامة، ردود فعل الناس، نصائح...) إيلا ما كانوش مكتوبين فالنصوص.
 - ممنوع تماما: "والنتيجة؟"، "والحكم؟"، "ردوا بالكم"، "الجواب هو"، "ونتوما شنو رأيكم فهاد الموضوع".
 
@@ -262,6 +268,9 @@ HOOK_KEYS = ("type", "say", "screen", "shot", "next")
 COLD = re.compile(r"(حسب|وفق|أفاد|كشف|أعلن|علن|البارح|اليوم|أمس|تأجيل|تأجل|عزل|إعفاء|إدانة|قضت|أصدرت|المحكمة|محكمة|القضاء|وزارة|الوزارة|النيابة|بلاغ|سلام|السلام|مرحبا|خبر جديد|واش\b|رد\w*\s+(?:ال)?بال)")
 # Empty sentences that only promise ("the details will shock you"): taken out of the second sentence of the hook.
 FILLER = re.compile(r"(?:ال)?تفاصيل|هز\w*\s+(?:المدينة|الرأي|المغرب)|صدم\w*\s+(?:الجميع|كاع|الناس)|مصدوم|ظروف غامضة|عاصفة")
+# The second sentence must be a second fact. Measured on 24/12/2026: our two reels that went far gave 2 and 4 facts in the first 6 seconds
+# (people stayed 19 and 21 s); five others gave one, then a question or the source (9 to 12 s). A question or the source is taken out.
+NOFACT = re.compile(r"[؟?]|\A\W*و?(?:حسب|وفق|شنو\s+(?:واقع|وقع|القصة|القضية|الحكاية))\b")
 # Somebody is said to have done it while no court has decided: the page asks to say "suspect".
 ACCUSE = re.compile(r"(?<!جريمة )(?<!محاولة )(?<!ملف )\bو?(?:قتل|قتلات|دبح|ذبح|سرق|سرقات|غتصب|اغتصب|نصب|ختلس|اختلس|عتدى|اعتدى|هرس|طعن|حرق)\b")
 SUSPECT = re.compile(r"مشتبه|يشتبه|متهم|شبهة|حسب")
@@ -653,7 +662,8 @@ JADAL_ONLY = "البداية ما لقات غير الجدل، وما فيها �
 
 def _hooks(out: dict, source: str) -> dict:
     """The 3 hooks, checked. best is an index in hooks (-1 = none), hook is the spoken text of the best one.
-    nums: numbers of the hook not written in the articles (may be there in letters): the page asks to check them."""
+    nums: numbers of the hook not written in the articles (may be there in letters): the page asks to check them.
+    one: no second fact after the hook."""
     known = _numbers(source)
     hooks, best, jadal = [], -1, False
     try:
@@ -668,8 +678,9 @@ def _hooks(out: dict, source: str) -> dict:
                 continue
             if n == want:
                 best = len(hooks)
-            if FILLER.search(h["next"]):
+            if FILLER.search(h["next"]) or NOFACT.search(h["next"]):
                 h["next"] = ""
+            h["one"] = not h["next"]  # only one fact at the start: the page asks for a second one
             said = f"{h['say']} {h['screen']} {h['next']}"
             h["care"] = bool(ACCUSE.search(said) and not SUSPECT.search(said) and not JUDGED.search(source))
             h["nums"] = sorted(_numbers(f"{h['say']} {h['screen']} {h['next']}") - known)
@@ -722,12 +733,14 @@ def _viral(v, first: float) -> tuple[dict, int]:
 
 def _cold(say: str) -> bool:
     """A hook that opens on the procedure, the date, the source or a "wach" question: those reels lost 52 to 66% of people in
-    3 seconds. Also "chnou wa9e3?" with no event after it, or with a procedure or a court after it."""
+    3 seconds. Also "chnou wa9e3?" with no event after it, or with a procedure or a court in the question or after it."""
     say = say.strip(' "«')
     m = re.match(r"شنو\s+واقع\b", say)
     if m:
-        event = re.split(r"[؟?:]", say[m.end():], maxsplit=1)[-1].strip()
-        return len(re.findall(r"\w+", event)) < 3 or bool(COLD.match(event))
+        *where, event = re.split(r"[؟?:]", say[m.end():], maxsplit=1)
+        event = event.strip()
+        return (len(re.findall(r"\w+", event)) < 3 or bool(COLD.match(event))
+                or bool(where and re.search(r"محكمة|وزارة|النيابة|القضاء", where[0])))
     return bool(COLD.match(say))
 
 

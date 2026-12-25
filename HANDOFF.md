@@ -1,6 +1,6 @@
 # SaisPress Studio: handoff
 
-Last update: 2026-12-23. Read this first in a new conversation, then `README.md`.
+Last update: 2026-12-25. Read this first in a new conversation, then `README.md`.
 
 ## What the app is
 Web app for the SaisPress team, in `studio/` (FastAPI), with a page in Darija, Arabic and French.
@@ -210,6 +210,21 @@ Notes below by part (older notes on removed tabs were shortened).
   - Tried with the real Gemini on the news of the day, in a test folder: 2 selections (120 and 60 articles) and 5 stories written twice.
     Only the lite models answered (the others gave 429). Hooks followed the rules; the scripts still have odd Darija and sometimes add a
     word («مسكين», «تخنق»): the presenter must reread. The news bot (`vendor/news_bot`: Site, Insta) was not changed.
+
+- Two facts at the start of a script (2026-12-24, user's request; pushed to main on 2026-12-25). Read from Instagram: the
+  two reels that went far (poisoned restaurant, school break-in) gave 4 and 2 facts in the first 6 seconds, and people stayed 21 and 19 s. The
+  others gave one fact, then «شنو واقع؟» or the source, and people left at 9 to 12 s. What changed in `info.py` and `index.html`:
+  - `next` (second sentence of a hook) is a second fact: who was hurt, how many, the danger that grew, what happened next. It used to ask for
+    a question left open: that is where «وعلاش...؟» and «شنو واقع؟» came from. No second fact in the articles: it stays empty.
+  - `NOFACT`: a second sentence that is a question or opens on the source is removed. `one` = the hook has no second fact; the page then shows
+    a warning (`in.hone`, three languages). The label of the second sentence is now «Ma3louma 2».
+  - Part 2 of the script opens on the place, the time or how it happened; the source comes once, in 4 words, at the end of the sentence.
+    Part 5 no longer promises "the answer to the question".
+  - `_cold`: «شنو واقع فالمحكمة...؟» is now refused like a court after the question.
+  - Tried with the real Gemini (lite models, test folder) on 5 stories of the day, old rules against new: second sentence with a fact in 3
+    hooks of 15 before, in all 39 of the three tries after. Facts checked against the articles: one detail was wrong («البوليس» for the
+    gendarmerie). Part 2 still opens on the court or the union in about half of the scripts, and 2 scripts of 14 came in one paragraph
+    without «المقطع 1:» (the old rules did both too). Page checked on a throwaway copy, 420 px wide, in the three languages.
 
 - Gemini daily quota (2026-12-22, the user saw raw "HTTP 429" errors on his phone; all 5 models were out until 08:00 UTC):
   - `article.GeminiQuota`: raised when a refusal is about the daily quota (`quotaId` has "PerDay"), with the time it is
