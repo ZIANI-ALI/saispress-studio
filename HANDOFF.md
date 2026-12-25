@@ -333,3 +333,8 @@ User chose: the whole Python Studio runs on GitHub Actions (no rewrite in Next.j
 - Patch scripts: write them as files in the scratchpad. A bash heredoc breaks on apostrophes.
 - Import `studio.app` before `studio.covermaker`, because `bin/` must be on PATH for raqm and fribidi.
 - To test, start a second server: `PORT=8797 STUDIO_PASSWORD= .venv/Scripts/python.exe -m studio.app`. The user's app runs on port 8765.
+
+- **Everybody is innocent until proven guilty** (user's rule, 25/12/2026). WRITE asks for «متهم» / «مشتبه فيه» in every sentence that says who did it,
+  forbids naming a private person and questions that make viewers name a culprit, and ends such scripts with «وكل متهم بريء حتى تثبت إدانتو.». A judgement that can
+  still change is said as such. `_accused` lists the sentences that break this (new field `accused`; `court` = "", "first" or "final", read in the articles);
+  the page shows them in red under the script (`in.accused`, `in.first`) and checks again after «Sjjel». Older scripts have no list until they are saved or written again.

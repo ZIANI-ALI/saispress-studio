@@ -210,8 +210,15 @@ WRITE = """نتا كاتب سكربتات إخبارية محترف لفيديو
 1. التدقيق (إجباري):
 - خدم غير بالمعلومات اللي فالنصوص، وما تخترع حتى تفصيل من راسك. قارن بين المصادر: الأرقام، التواريخ، المدن،
   الصفات القانونية، وشنو اللي جديد مقارنة بالقديم. إيلا تختالفو فشي رقم ولا معلومة، قولها فـ unclear.
-- فالملفات القضائية: احترم قرينة البراءة، فرّق مزيان بين "خاضع للتحقيق / متهم" و"مدان"، وبيّن واش الحكم ابتدائي
-  (قابل للاستئناف) ولا نهائي.
+- القاعدة الأساس فكل خبر على جريمة ولا شبهة: كل متهم بريء حتى تثبت إدانته. طبقها فكل بلاصة (title_ar، title_fr، title_en، facts، angle، hooks، script، scenes، context):
+  * قبل الحكم: "مشتبه فيه" ولا "متهم" فكل جملة كتنسب ليه الفعل، ماشي غير فالأولى. ممنوع "فلان قتل / سرق / نصب" بوحدها، وممنوع نهائيا
+    "القاتل"، "المجرم"، "الجاني"، "الشفار"، "النصاب"، "السفاح"، "تورط"، "فضيحة". "حسب بعض المصادر" بوحدها ما كتكفيش: كلمة "متهم" ولا "مشتبه فيه" خاصها تبقى.
+  * التوقيف، الحراسة نظرية، المتابعة، والاعتراف ماشي إدانة. الاعتراف كيتقال غير هكا: "حسب البحث، اعترف".
+  * حكم ابتدائي ماشي نهائي: قول "المحكمة حكمات عليه ابتدائيا"، وقول بلي الحكم قابل للاستئناف. غير الحكم النهائي كيسمح بـ "مدان".
+  * سمية المتهم ولا التصويرة ديالو ولا العنوان ديالو: ممنوعين إيلا كان مواطن عادي.
+  * المقطع 1 براسو كيقول "مشتبه فيه": "بوليس مراكش وقف مشتبه فيه بصناعة الصواعق" ماشي "وقف شخص كيصاوب الصواعق".
+  * السؤال الأخير عمرو ما يطلب من الناس يسميو ولا يعرفو المتهم ("شكون مول القهوة؟"، "شكون اللي دارها؟"): سولهم على حياتهم ("واش كاين الأمن فحومتك؟").
+  * إيلا المتهم ولا المحامي ديالو نكر ولا جاوب فالنصوص، قولها فالسكربت.
 - إيلا كانت شي معلومة ناقصة ولا ما مأكداش، قولها بصراحة فـ unclear. تجاهل تعليقات القراء إيلا كانو فالنص.
 - إيلا كان النص قليل (عنوان بوحدو مثلا)، كتب سكربت قصير غير باللي كاين، وقول فـ unclear بلي التفاصيل ناقصة.
 
@@ -254,10 +261,10 @@ shot "باب الحمام مسدود وعليه ورقة الإغلاق" next "�
 - "سلام"، "مرحبا بيكم"، "فهاد الفيديو"، "خبر جديد"، "ردوا بالكم"، وأي تقديم للمقدم ولا لسايس بريس.
 - البداية بتاريخ، ولا بسمية مؤسسة ولا محكمة، ولا بـ "أفادت مصادر" ولا "حسب"، ولا بإجراء ("تأجيل"، "عزل"، "إدانة"، "قضت").
 - الكذب باش تجبد الناس: كل كلمة وكل رقم خاصهم يكونو فالنصوص. إيلا كانت غير شبهة، قول "شبهة".
-- اتهام شي واحد بلا حكم: إيلا القضية مازال، قول "مشتبه فيه" ولا "حسب المعطيات" (وسط الجملة). ممنوع "تورط"، "فضيحة"، "مشبوهة"
+- اتهام شي واحد بلا حكم: إيلا القضية مازال، قول "مشتبه فيه" ولا "متهم". ممنوع "تورط"، "فضيحة"، "مشبوهة"
   على شي واحد ولا شركة مازال غير خاضعين للبحث، حتى فـ screen و shot و scenes.
 - فالجرائم اللي مازال ما تحكمش فيها: بقا مباشر وبدا بالشخص، غير زيد "مشتبه فيه" ("مغربي مشتبه فيه بقتل...")، ولا قول الحاجة المؤكدة اللي دار
-  ("مغربي سلّم راسو للبوليس، ومراتو وبنتو مقتولين"). ممنوع "فلان قتل" بوحدها. إيلا كاين حكم، قولها مباشرة.
+  ("مغربي سلّم راسو للبوليس، ومراتو وبنتو مقتولين"). ممنوع "فلان قتل" بوحدها. إيلا كاين حكم نهائي، قولها مباشرة. إيلا كان ابتدائي، قول "ابتدائيا".
 - الجمل الخاوية اللي غير كتوعد: "التفاصيل كتصدم"، "هزات المدينة"، "الناس مصدومين"، "ظروف غامضة". كل جملة فيها معلومة من النصوص.
 - وصف ما كاينش فالنصوص ("كبير"، "مشهور"، "خطير").
 - رقم تبدل ليه المعنى: "طفل فالرابعة من عمرو" ماشي "أربع سنين ديال الانتظار". كل رقم كيبقى مع الحاجة ديالو.
@@ -283,7 +290,8 @@ weak: إيلا الخبر ضعيف وما فيه حتى hook حقيقي (إجر�
   "حسب بعض المصادر"، مرة وحدة فالسكربت كامل، فآخر الجملة. ممنوع يبدا بـ "حسب" ولا "وفق" ولا بالمحكمة ولا بالوزارة ولا بالنقابة ولا بالجمعية.
   مثال للشكل فقط: "الدخان دخل للحمام على الستة ديال العشية، والباب كان مسدود، حسب بعض المصادر."
   المقطع 3 والمقطع 4 (14-30 ث) = الحقائق، من الصغيرة للكبيرة. كل جملة فيها معلومة جديدة. ما تعاودش نفس المعلومة بكلمات خرين.
-  المقطع 5 (30-40 ث) = شنو جاي من بعد ولا شنو مازال ما تعرفش، ثم سؤال واحد ساهل يجاوب عليه أي واحد من حياتو، و"تهلاو!".
+  المقطع 5 (30-40 ث) = شنو جاي من بعد ولا شنو مازال ما تعرفش (إيلا كان فالخبر شخص متهم ولا مشتبه فيه بلا حكم نهائي، زيد هنا هاد الجملة
+  بالضبط: "وكل متهم بريء حتى تثبت إدانتو.")، ثم سؤال واحد ساهل يجاوب عليه أي واحد من حياتو، و"تهلاو!".
 - ممنوع تذكر سمية المنبر اللي جا منو الخبر (جريدة، موقع، قناة، وكالة أنباء) فالسكربت ولا فـ hooks ولا فـ scenes، وممنوع "حسب النقابة" ولا "حسب الوزارة"
   ولا أي "حسب" بسمية: قول "حسب بعض المصادر". مؤسسة تقدر تبان غير إيلا كانت هي اللي دارت شي حاجة فالخبر ("النقابة كتطالب بتحقيق").
   إيلا كاين غير اتهام ولا رقم كتقولو جهة وحدة، كتب فـ unclear شكون قالو.
@@ -330,8 +338,14 @@ NAMED = re.compile(r"(?:\bو)?\b(?:ب?حسب|وفقا?)\s+(?:ل|ما\s+\w+\s+)?(
                    r"نقابة|وزارة|وزير|جمعية|محكمة|نيابة|ولاية|مرصد|هيئة|مديرية|مصدر|مصادر)\b|" + OUTLET + r"))(?!بعض\s+المصادر)"
                    r"(?:[^\s،,.؛:؟?!]+(?:\s+|(?=[،,.؛:؟?!\n]|\Z))){1,8}?(?=[،,.؛:؟?!\n]|\Z)")
 # Somebody is said to have done it while no court has decided: the page asks to say "suspect".
-ACCUSE = re.compile(r"(?<!جريمة )(?<!محاولة )(?<!ملف )\bو?(?:قتل|قتلات|دبح|ذبح|سرق|سرقات|غتصب|اغتصب|نصب|ختلس|اختلس|عتدى|اعتدى|هرس|طعن|حرق)\b")
-SUSPECT = re.compile(r"مشتبه|يشتبه|متهم|شبهة|حسب")
+ACCUSE = re.compile(r"(?<!جريمة )(?<!محاولة )(?<!ملف )(?<!تهمة )\bو?(?:قتل|دبح|ذبح|سرق|غتصب|اغتصب|نصب|ختلس|اختلس|عتدى|اعتدى|هرس|طعن|حرق)(?:ات|ها|هم|اتو|اتها|اتهم)?\b")
+SUSPECT = re.compile(r"مشتبه|يشتبه|متهم|شبهة|اتهام|تهمة|بتهم")  # "according to" is not enough (user's rule, 25/12/2026: everybody is innocent until proven guilty)
+GUILTY = re.compile(r"\b[وفبل]{0,2}(?:ال|لل)(?:قاتل|مجرم|مجرمين|جاني|جناة|شفار|شفارة|سفاح|نصاب|نصابة|مغتصب|معتدي)\b|\b[وف]?(?:تورط\w*|متورط\w*|فضيحة)\b")
+FIRST = re.compile(r"ابتدائي|استئناف|طعن بالنقض|قابل للطعن")  # a judgement that is not the last one
+ARREST = re.compile(r"\b[وف]?(?:ك[يت])?(?:وقف\w*|أوقف\w*|توقف\w*|توقيف|إيقاف|شدو\w*|شدات|اعتقل\w*|اعتقال)\b")
+PERSON = re.compile(r"بوليس|الأمن\b|الدرك|شرطة|شخص|أشخاص|شاب|شبان|راجل|رجل|مرا\b|امرأة|سيدة|مغربي|مفتش|برلماني|رئيس|مسير|عصابة")
+WHO = re.compile(r"\bشكون\b[^؟?]*(?:دار|مول|مسير|المسؤول|تورط|ورا\b|وراء|كتعرف|قتل|سرق)")   # viewers must not name a culprit
+VERDICT = re.compile(r"\b[وف]?(?:ال)?(?:حكم\w*|تحكم\w*|دانت\w*|أدانت\w*|قضات|مدان)\b|(?:سجن|حبس)\w* (?:ل)?نافذ|(?:سنين|سنوات|عام|شهر|أشهر)(?: ديال)? (?:ال)?(?:سجن|حبس)")
 JUDGED = re.compile(r"\b[وف]?(?:أدانت|أدانته|أدين|أدينت|إدانة|إدانته|مدان|مدانا|أيدت|تؤيد|حكمت|قضت|قضى)\b|(?:المؤبد|الإعدام)\s+(?:ل|في حق|فحق|بحق)|(?:سجنا|حبسا) نافذ")
 JADAL = re.compile(r"\b[وفبل]{0,2}(?:ال)?(?:جدل|ضجة|ضجّة|انقسام|مقسومين|مقسومة)\b|شعل\w*\s+(?:مواقع|الفايسبوك|الفيسبوك)|حرب كلامية")
 _HOOK = {"type": "OBJECT",
@@ -411,6 +425,7 @@ class Info:
             if "script" in fields:
                 it["edited"] = True  # never overwritten by an automatic rewrite
                 it["nums"] = _script_nums(it)
+                it["accused"] = _accused(it)
             if "facts" in fields:
                 it["facts"] = [f for f in (_clean(x, 300) for x in str(fields["facts"]).split("\n")) if f][:10]
             if fields.get("status") in STATUSES:
@@ -647,6 +662,8 @@ class Info:
             cur["scope"] = _scope(out.get("scope") or cur["scope"], cur["city"])
             cur["known"] = _known("\n".join(texts))
             cur["nums"] = _script_nums(cur)
+            cur["court"] = _court("\n".join(texts))
+            cur["accused"] = _accused(cur)
             viral, score = _viral(out.get("viral"), cur["first"])
             if viral:  # judged again with the whole text of the articles
                 cur["viral"], cur["score"] = viral, score
@@ -820,6 +837,34 @@ def _script_nums(it: dict) -> list[str]:
     return _unsure("\n".join([it.get("script") or "", *(x.get("text") or "" for x in it.get("scenes") or [])]), it["known"])
 
 
+def _court(source: str) -> str:
+    """What the articles say of a judgement: "" = none, "first" = one that can still change, "final"."""
+    return "" if not JUDGED.search(source) else "first" if FIRST.search(source) else "final"
+
+
+def _accused(it: dict) -> list[str]:
+    """Everybody is innocent until proven guilty: the sentences of the script and the screen texts that make somebody guilty before a
+    final judgement. "ابتدائي" in the list = the script tells a judgement and does not say that it is not the last one."""
+    court, script = it.get("court", ""), re.sub(r"المقطع\s*\d+\s*:", "\n", it.get("script") or "")
+    if court == "final":
+        return []
+    bad = []
+    first = next((x.strip() for x in script.split("\n") if x.strip()), "")
+    if ARREST.search(first) and PERSON.search(first) and not SUSPECT.search(first) and not (court and VERDICT.search(first)):
+        bad.append(first)
+    case = SUSPECT.search(script) or ARREST.search(script) or court
+    if case:
+        bad += [x.strip() for x in re.findall(r"[^.!؟?\n]*[؟?]", script) if WHO.search(x)]
+    for x in [*re.split(r"[.!؟?\n]+", script), *(x.get("text") or "" for x in it.get("scenes") or [])]:
+        x = x.strip()
+        told = court and VERDICT.search(x)  # "the court gave him 5 years because he killed" is the judgement, not our word
+        if x and not any(x in b for b in bad) and (GUILTY.search(x) or ACCUSE.search(x) and not SUSPECT.search(x) and not told):
+            bad.append(x)
+    if court == "first" and VERDICT.search(script) and not FIRST.search(re.sub(r"(?:ال)?محكمة\s+(?:ال)?ابتدائية", "", script)):  # the name of the court says nothing to people
+        bad.append("ابتدائي")
+    return bad
+
+
 SAY_MAX = 10  # words
 
 
@@ -852,7 +897,7 @@ def _hooks(out: dict, source: str) -> dict:
                 h["next"] = ""
             h["one"] = not h["next"]  # only one fact at the start: the page asks for a second one
             said = f"{h['say']} {h['screen']} {h['next']}"
-            h["care"] = bool(ACCUSE.search(said) and not SUSPECT.search(said) and not JUDGED.search(source))
+            h["care"] = _court(source) != "final" and bool(GUILTY.search(said) or ACCUSE.search(said) and not SUSPECT.search(said) and not JUDGED.search(source))
             h["nums"] = _unsure(f"{h['say']}\n{h['screen']}\n{h['next']}", known)
             hooks.append(h)
     if hooks and best < 0:
