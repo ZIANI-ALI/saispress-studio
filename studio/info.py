@@ -1,6 +1,7 @@
 """Info: the news our presenter will tell on camera (a daily news show in Darija, like the big Moroccan news pages).
 
-- Every 10 minutes Studio reads the RSS of Moroccan news sites and Google News (Morocco + Fès-Meknès).
+- Every 10 minutes Studio reads the RSS of Moroccan news sites, local papers included, and Google News (Morocco + one search per region).
+- The strongest story counts, whatever the town, and one from Fès every day (user's rule, 25/12/2026): each story has its town.
 - Gemini picks the stories that work for the show and gives points (picture, people, shock, share); the score out of 10 is
   the chance that the video goes far.
   The same story seen in another outlet adds a source to the story already kept, it does not make a new one.
@@ -62,8 +63,9 @@ SCOPES = ("fes", "maroc", "monde")
 CATS = ("politique", "societe", "faits", "economie", "sport", "monde", "autre")
 KEEP_HOURS = 72       # stories older than this are removed (except those picked for the show)
 NEWS_HOURS = 24       # articles older than this are not read
-BATCH = 60            # articles per Gemini call
-MIN_SCORE = 8         # under this, a story is not kept (7 for Fès-Meknès)
+BATCH = 30            # articles per Gemini call: with 60 it forgot about one story in four, local ones first (583 articles, 25/12/2026)
+MIN_SCORE = 8         # under this, a story is not kept, whatever the town
+FES_MIN = 7           # Fès-Meknès: one story a day is told and filmed there, so there must always be a few to choose from
 PUSH_SCORE = 9        # from this, the story goes to the phones
 WRITE_MAX = 12        # sheets written per scan (the rest wait for the next scan)
 # Gemini is free up to about 560 calls a day for everything (voice articles, checks, Facebook texts too):
@@ -75,7 +77,20 @@ REWRITE_EVERY = 2 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"}
 
 _GN = "https://news.google.com/rss/search?q={q}+when:1d&hl={hl}&gl=MA&ceid=MA:{hl}"
-SOURCES = [  # (name, url): checked from the PC on 2026-12-06
+# One search per region on what happens to people there: a strong story must be found in any town. Names that are also common words
+# or towns of other countries are written with «ب» ("in") or left out, alone they bring foreign news («العيون», «القنيطرة», «سطات»).
+_EVENTS = "(حادث OR حريق OR انهيار OR وفاة OR مصرع OR تسمم OR فاسدة OR اختناق OR غاز OR اعتداء OR توقيف OR سرقة OR اختفاء OR تلاميذ OR مستشفى)"
+REGIONS = (
+    "فاس OR مكناس OR تازة OR تاونات OR صفرو OR إفران OR الحاجب OR بولمان",
+    '"الدار البيضاء" OR "بالبيضاء" OR "بالمحمدية" OR "ببرشيد" OR "بسطات" OR "بالجديدة" OR "سيدي بنور" OR بنسليمان',
+    'الرباط OR سلا OR تمارة OR الخميسات OR "بالقنيطرة" OR "سيدي قاسم" OR "سيدي سليمان"',
+    "طنجة OR تطوان OR الحسيمة OR العرائش OR شفشاون OR وزان OR الفنيدق",
+    'مراكش OR آسفي OR الصويرة OR شيشاوة OR الحوز OR "قلعة السراغنة"',
+    'أكادير OR تارودانت OR تيزنيت OR كلميم OR ورزازات OR زاكورة OR "سيدي إفني" OR طانطان OR "بالعيون"',
+    "وجدة OR الناظور OR الدريوش OR جرادة OR تاوريرت OR جرسيف",
+    '"بني ملال" OR خريبكة OR خنيفرة OR أزيلال OR "الفقيه بن صالح" OR ميدلت OR الراشيدية',
+)
+SOURCES = [  # (name, url): checked from the PC on 2026-12-06, the local papers on 2026-12-25
     ("Hespress", "https://www.hespress.com/feed"),
     ("Hespress FR", "https://fr.hespress.com/feed"),
     ("MAP", "https://www.mapexpress.ma/ar/feed/"),
@@ -87,10 +102,28 @@ SOURCES = [  # (name, url): checked from the PC on 2026-12-06
     ("Assabah", "https://assabah.ma/feed"),
     ("Lakome", "https://lakome2.com/feed"),
     ("FesNews", "https://www.fesnews.media/feed"),
+    # Local papers and those that carry local stories. Their pages can be read; a Google News link gives the headline only.
+    ("Sefrou Press", "https://sefroupress.com/feed"),                   # Fès-Meknès
+    ("Al3omk", "https://al3omk.com/feed"),
+    ("Attasiaa", "https://www.attasiaa.com/feed"),
+    ("Rue20", "https://rue20.com/feed"),
+    ("Le Site Info", "https://ar.lesiteinfo.com/feed"),
+    ("Al Aoual", "https://alaoual.com/feed"),
+    ("Al Jarida 24", "https://aljarida24.ma/feed"),
+    ("Kech24", "https://kech24.com/feed"),                              # Marrakech
+    ("Press Tetouan", "https://presstetouan.com/feed"),                 # Tetouan, Tanger
+    ("Larache News", "https://larachenews.com/feed"),                   # Larache
+    ("NadorCity", "https://www.nadorcity.com/xml/syndication.rss"),     # Nador, Oriental
+    ("Zaio City", "https://zaiocity.net/feed"),                         # Nador, Oriental
+    ("Agadir24", "https://agadir24.info/feed"),                         # Agadir, south
+    ("Sabah Agadir", "https://sabahagadir.ma/feed"),                    # Agadir, south
+    ("Milafat Tadla", "https://milafattadla24.com/feed"),               # Beni Mellal
+    ("Atlas Scoop", "https://www.atlasscoop.com/feed"),                 # Azilal
     ("Google News", "https://news.google.com/rss?hl=ar&gl=MA&ceid=MA:ar"),
     ("Google News", "https://news.google.com/rss?hl=fr&gl=MA&ceid=MA:fr"),
     ("Google News", _GN.format(q=quote_plus("(فاس OR مكناس OR إفران OR صفرو OR تازة OR تاونات OR الحاجب)"), hl="ar")),
     ("Google News", _GN.format(q=quote_plus("المغرب (عاجل OR الحكومة OR البرلمان OR الأمن OR المنتخب OR أسعار)"), hl="ar")),
+    *[("Google News", _GN.format(q=quote_plus(f"({r}) {_EVENTS}"), hl="ar")) for r in REGIONS],
 ]
 SOURCE_NAMES = sorted({n for n, _ in SOURCES})
 
@@ -108,7 +141,7 @@ DRY_MAX = 5
 OLD_MAX = 3  # the story must be new (user's rule, 23/12/2026): what is told happened today or yesterday, else it is not kept
 VIRAL = """viral: فرصة أن ينتشر الفيديو على إنستغرام (وليس أهمية الخبر). كن صارما: أغلب الأخبار لا تنتشر.
   - image من 0 إلى 3: الصورة. 3 = يوجد فيديو أو صورة حقيقية قوية للحدث نفسه؛ 2 = مكان أو شيء معروف يسهل تصويره؛ 1 = صورة عامة فقط؛ 0 = لا شيء يُرى.
-  - people من 0 إلى 3: يمس الناس. 3 = خطر يمكن أن يقع لأي شخص أو لأولاده (الأكل، المدرسة، الطريق، البيت)؛ 2 = يغير الحياة اليومية لكثيرين؛
+  - people من 0 إلى 3: يمس الناس. 3 = خطر يمكن أن يقع لأي شخص أو لأولاده (الأكل، المدرسة، الطريق، البيت)، ولو وقع في قرية صغيرة؛ 2 = يغير الحياة اليومية لكثيرين؛
     1 = يهم فئة صغيرة، أو خبر من الخارج لا يغير شيئا عند المغاربة؛ 0 = يهم المسؤولين فقط، أو ثقافة وتاريخ بلا أثر على حياة الناس.
     اسأل: هل يمس جيب المتفرج أو بيته أو سلامته أو أولاده؟ إذا كان الجواب لا، فلا تعط أكثر من 1.
   - shock من 0 إلى 2: 2 = جريمة أو حادث أو أمر لا يتوقعه أحد؛ 1 = مفاجأة متوسطة؛ 0 = خبر متوقع.
@@ -130,13 +163,17 @@ _V = {"type": "OBJECT", "properties": {**{k: {"type": "INTEGER"} for k in ("imag
 PICK = """أنت رئيس تحرير برنامج أخبار يومي على إنستغرام لجريدة "سايس بريس" (فاس، المغرب).
 مقدم البرنامج يحكي الأخبار بالدارجة أمام الكاميرا في فيديو قصير (35 إلى 40 ثانية)، بأسلوب الصفحات المغربية الكبيرة:
 خبر قوي، واضح، يهم المغاربة ويتحدثون عنه، مع المصادر.
+البرنامج لكل المغرب: نريد أقوى خبر أينما وقع، في مدينة كبيرة أو في قرية بعيدة. اسم المدينة لا يزيد في النقط ولا ينقص منها، وفاس مثل غيرها:
+احكم فقط على ما وقع للناس.
 تاريخ ومكان الآن: {now} (توقيت المغرب).
 تصلك قائمة أخبار مرقمة (المصدر، ساعة النشر، العنوان، مقتطف)، ثم قائمة القصص التي احتفظنا بها من قبل (id: العنوان).
 اجمع الأخبار التي تحكي نفس القصة، واختر القصص الصالحة للبرنامج. الأولوية لما يمس حياة الناس وجيبهم وسلامتهم:
 - قرارات الحكومة والبرلمان والقوانين التي تمس حياة الناس، الأسعار والضرائب والأجور، التعليم والصحة والنقل.
-- قضايا الأمن والجرائم الكبيرة والمحاكمات التي يتابعها الرأي العام، الحوادث الكبيرة.
+- ما وقع للناس في أي مدينة أو قرية: تسمم، أكل فاسد، حريق، اختناق بالغاز، انهيار، حادث خطير، اعتداء، طفل أو تلميذ في خطر، ضرر في مستشفى أو مدرسة.
+- قضايا الأمن والجرائم الكبيرة والمحاكمات التي يتابعها الرأي العام.
 - علاقات المغرب الخارجية والصحراء والجزائر، المنتخب والكرة حين يكون الخبر كبيرا، المغاربة في الخارج.
-- الأرقام المفاجئة، أخبار فاس ومكناس والجهة إذا كانت مهمة.
+- الأرقام المفاجئة.
+- جهة فاس مكناس: البرنامج يحكي خبرا منها كل يوم، فاذكر أخبارها المتوسطة أيضا، لكن بنفس النقط الصارمة.
 - الأخبار الدولية فقط إذا كانت كبيرة جدا أو تمس المغرب.
 لا تختر أبدا خبرا قديما: يجب أن يكون الحدث نفسه (أو تطور جديد فيه) وقع اليوم أو أمس، ولو كان المقال جديدا.
 لا تختر: البلاغات الروتينية، الأنشطة البروتوكولية، المقالات التحليلية والآراء، الجدل والضجة على مواقع التواصل والردود بين السياسيين أو المشاهير
@@ -145,18 +182,20 @@ PICK = """أنت رئيس تحرير برنامج أخبار يومي على إ�
 - items: أرقام الأخبار التي تحكيها (رقم واحد أو أكثر).
 - match: id القصة القديمة إذا كانت نفس القصة (نفس الحدث بالضبط)، وإلا "".
 - {viral}
-- scope: fes (جهة فاس مكناس)، maroc، monde.
+- city: أين وقع الخبر، بالاسم وحده: المدينة أو الإقليم في المغرب (طنجة، الدار البيضاء، الدريوش)، أو البلد إذا وقع في الخارج (إيطاليا).
+  إذا كان الخبر يهم المغرب كله وليس مكانا واحدا: "".
+- scope: fes (جهة فاس مكناس: فاس، مكناس، تازة، تاونات، صفرو، إفران، الحاجب، بولمان)، maroc (أي مكان آخر في المغرب، أو المغرب كله)، monde.
 - cat: politique، societe، faits (أمن وجرائم وحوادث)، economie، sport، monde، autre.
-- title: عنوان قصير بالعربية.
+- title: عنوان قصير بالعربية، فيه اسم المدينة إذا كانت.
 إذا لم يكن أي خبر صالح: stories = []."""
 
 _ST = {"type": "OBJECT",
        "properties": {"items": {"type": "ARRAY", "items": {"type": "INTEGER"}}, "match": {"type": "STRING"},
-                      "viral": _V, "scope": {"type": "STRING", "enum": list(SCOPES)},
+                      "viral": _V, "city": {"type": "STRING"}, "scope": {"type": "STRING", "enum": list(SCOPES)},
                       "cat": {"type": "STRING", "enum": list(CATS)}, "title": {"type": "STRING"}},
        # all required: with fewer, Gemini leaves the rest out
-       "required": ["items", "match", "viral", "scope", "cat", "title"],
-       "propertyOrdering": ["items", "match", "viral", "scope", "cat", "title"]}
+       "required": ["items", "match", "viral", "city", "scope", "cat", "title"],
+       "propertyOrdering": ["items", "match", "viral", "city", "scope", "cat", "title"]}
 PICK_SCHEMA = {"type": "OBJECT", "properties": {"stories": {"type": "ARRAY", "items": _ST}}, "required": ["stories"]}
 
 WRITE = """نتا كاتب سكربتات إخبارية محترف لفيديوهات قصيرة (Reels / TikTok) لجريدة "سايس بريس" (فاس).
@@ -194,6 +233,7 @@ WRITE = """نتا كاتب سكربتات إخبارية محترف لفيديو
   - type = tanaqod (جوج حوايج ما كيتجمعوش): جوج حقائق من النصوص، وحدة عكس اللي كيتسنى المتفرج.
 لكل hook:
 - say (الكلام): دارجة بالحروف العربية، ماشي فصحى، من 5 حتى 9 كلمات، كيتقال ف3 ثواني. مباشر: شكون + شنو دار ولا شنو وقع ليه + فين. الفعل قريب من البداية.
+  فين: سمية المدينة. إيلا وقع الخبر فجماعة ولا دوار ما معروفش، قول الإقليم ولا المدينة القريبة إيلا كانت مكتوبة فالنصوص.
   السن، التواريخ، والأوصاف ("فجريمة أسرية"، "فحادث مأساوي") ما كيدخلوش هنا: بلاصتهم فالمقطع 2.
   مباشر: "مغربي مشتبه فيه بقتل مراتو وبنتو فإيطاليا." ماشي مباشر: "أم وبنتها البالغة من العمر 22 سنة تقتلو فجريمة أسرية بإيطاليا."
 - screen (الكتابة فالشاشة): من 2 حتى 5 كلمات، كتفهم الخبر بلا صوت. فالنوع waqe3 تقدر تكون "شنو واقع: " ومعاها الحدث. ممنوع عنوان رسمي ديال جريدة.
@@ -259,6 +299,9 @@ weak: إيلا الخبر ضعيف وما فيه حتى hook حقيقي (إجر�
 - title_ar: عنوان الخبر بالعربية الفصحى، جملة وحدة واضحة فيها الأهم (شكون؟ شنو؟ فين؟ رقم إيلا كان).
 - title_fr: نفس العنوان بالفرنسية.
 - title_en: نفس العنوان بالإنجليزية.
+- city: فين وقع الخبر، السمية بوحدها: المدينة ولا الإقليم فالمغرب (طنجة، الدار البيضاء، الدريوش)، ولا البلاد إيلا وقع برا المغرب (إيطاليا).
+  إيلا كان الخبر كيهم المغرب كامل: "".
+- scope: fes (جهة فاس مكناس)، maroc (أي بلاصة خرى فالمغرب، ولا المغرب كامل)، monde.
 - facts: خلاصة قصيرة للمعطيات المؤكدة، من 3 حتى 7 نقط قصيرة.
 - angle: كيف ما فالنقطة 2.
 - hooks، best، best_why، weak: كيف ما فالنقطة 3.
@@ -280,9 +323,9 @@ NOFACT = re.compile(r"[؟?]|\A\W*و?(?:حسب|وفق|شنو\s+(?:واقع|وقع
 # The source is never named in what the presenter says (user's rule, 25/12/2026): "according to <paper, site, union, ministry>" becomes
 # "according to some sources", once. The page still shows the real sources. "According to his account / the data" is kept.
 SOME = "حسب بعض المصادر"
-OUTLET = (r"هسبريس|هيبريس|هيبابريس|هيب\s*بريس|هبة\s*بريس|مدار\s*(?:21|واحد\s+وعشرين)|برلمان(?:\.?كوم)?|كيفاش|فبراير|الصباح|لكم|فاس\s*نيوز|لاماب|"
+OUTLET = (r"هسبريس|هيبريس|هيبابريس|هيب\s*بريس|هبة\s*بريس|مدار\s*(?:21|واحد\s+وعشرين)|برلمان(?:\.?كوم)?|كيفاش|فبراير|الصباح|لكم|فاس\s*نيوز|لاماب|كِ?شـ?\s*24|أكادير\s*24|ناظور\s*سيتي|بريس\s*تطوان|ملفات\s*تادلة|زنقة\s*20|زايو\s*سيتي|العرائش\s*نيوز|صباح\s*أكادير|أطلس\s*سكوب|صفرو\s*بريس|الجريدة\s*24|"
           r"العمق(?:\s+المغربي)?|بلبريس|اليوم\s*24|الأخبار|المساء|لو360|Le\s?360|Hespress\w*|MAP|Madar\s?21|Barlamane|Hibapress|Kifache|Febrayer|"
-          r"Assabah|Lakome\d?|FesNews|Medias24")
+          r"Assabah|Lakome\d?|FesNews|Medias24|Kech\s?24|Agadir\s?24|Nador\s?City|Al3omk|Attasiaa|Rue\s?20|Le\s?Site\s?Info")
 NAMED = re.compile(r"(?:\bو)?\b(?:ب?حسب|وفقا?)\s+(?:ل|ما\s+\w+\s+)?(?=[^،,.؛:؟?!\n]*?(?:\b(?:ال|لل|ل)?(?:جريدة|صحيفة|موقع|منصة|قناة|وكالة|مجلة|بلاغ|بيان|"
                    r"نقابة|وزارة|وزير|جمعية|محكمة|نيابة|ولاية|مرصد|هيئة|مديرية|مصدر|مصادر)\b|" + OUTLET + r"))(?!بعض\s+المصادر)"
                    r"(?:[^\s،,.؛:؟?!]+(?:\s+|(?=[،,.؛:؟?!\n]|\Z))){1,8}?(?=[،,.؛:؟?!\n]|\Z)")
@@ -297,10 +340,11 @@ _HOOK = {"type": "OBJECT",
 _SCENE = {"type": "OBJECT", "properties": {"part": {"type": "INTEGER"}, "show": {"type": "STRING"}, "text": {"type": "STRING"}},
           "required": ["part", "show", "text"], "propertyOrdering": ["part", "show", "text"]}
 # Order matters: facts, angle and hooks first, then the script that uses them.
-_W = {**{k: {"type": "STRING"} for k in ("title_ar", "title_fr", "title_en", "angle", "weak", "best_why", "script", "context", "unclear", "official")},
+_W = {**{k: {"type": "STRING"} for k in ("title_ar", "title_fr", "title_en", "city", "angle", "weak", "best_why", "script", "context", "unclear", "official")},
       "facts": {"type": "ARRAY", "items": {"type": "STRING"}}, "hooks": {"type": "ARRAY", "items": _HOOK}, "best": {"type": "INTEGER"},
-      "scenes": {"type": "ARRAY", "items": _SCENE}, "viral": _V}
-_W_ORDER = ["title_ar", "title_fr", "title_en", "facts", "angle", "weak", "hooks", "best", "best_why", "script", "scenes", "viral", "context", "unclear", "official"]
+      "scenes": {"type": "ARRAY", "items": _SCENE}, "viral": _V,
+      "scope": {"type": "STRING", "enum": list(SCOPES)}}
+_W_ORDER = ["title_ar", "title_fr", "title_en", "city", "scope", "facts", "angle", "weak", "hooks", "best", "best_why", "script", "scenes", "viral", "context", "unclear", "official"]
 WRITE_SCHEMA = {"type": "OBJECT", "properties": _W, "required": _W_ORDER, "propertyOrdering": _W_ORDER}
 THIN = """[تنبيه مهم: ما عندنا غير العنوان، التفاصيل ما كايناش. السكربت يكون قصير: من 40 حتى 70 كلمة، 3 مقاطع، غير باللي
 مكتوب هنا لتحت، والقاعدة ديال 90 كلمة ما كتطبقش. قول فالسكربت بلي التفاصيل مازال ما خرجاتش.]
@@ -348,7 +392,7 @@ class Info:
             for s in it["sources"]:
                 s.pop("text", None)
         return {"items": st["items"],
-                "scan": {"ready": self.ready(), "sources": SOURCE_NAMES, "checked": m.get("checked", 0), "error": m.get("error", ""),
+                "scan": {"ready": self.ready(), "sources": SOURCE_NAMES, "checked": m.get("checked", 0), "error": m.get("error", ""), "fails": m.get("fails", []),
                          "quota": quota if quota > time.time() else 0}}  # when the Gemini quota is back, 0 = not used up
 
     def _get(self, st: dict, iid: str) -> dict:
@@ -421,7 +465,7 @@ class Info:
             st = self.load()
             seen, picked = set(st["seen"]), st["scan"].get("picked", 0)
         arts, fails = [], []
-        with ThreadPoolExecutor(8) as ex:
+        with ThreadPoolExecutor(12) as ex:
             jobs = [(name, ex.submit(_feed, name, url)) for name, url in SOURCES]
         for name, job in jobs:  # same order as SOURCES
             try:
@@ -473,7 +517,7 @@ class Info:
                 print("info write:", e, flush=True)
         with self.lock:
             st = self.load()
-            st["scan"].update(day=day, writes=done)
+            st["scan"].update(day=day, writes=done, fails=fails)  # fails: sources that did not answer, seen in /api/info
             self.save(st)
             items = {x["id"]: x for x in st["items"]}
         return {"new": [items[x["id"]] for x in new if x["id"] in items], "seen": len(fresh), "updated": updated, "quota": quota}
@@ -485,7 +529,7 @@ class Info:
             lines.append(f"{n}. [{a['source']}، {when}] {a['title']}" + (f" — {a['text'][:300]}" if a["text"] else ""))
         with self.lock:
             old = [x for x in self.load()["items"] if x["created"] > time.time() - 48 * 3600]
-        known = "\n".join(f"{x['id']}: {x['title_ar'] or x['title']}" for x in old[-80:]) or "(لا شيء)"
+        known = "\n".join(f"{x['id']}: {x['title_ar'] or x['title']}" for x in old[-150:]) or "(لا شيء)"
         out = gemini_json(self.key, lite_first(self.models), PICK.format(now=now_str(), viral=VIRAL),
                           [{"text": "الأخبار:\n" + "\n".join(lines) + "\n\nالقصص المحفوظة:\n" + known}], PICK_SCHEMA,
                           temperature=0.1, timeout=150)
@@ -506,18 +550,20 @@ class Info:
                 continue
             if _past(viral.get("day"), min(x["when"] for x in srcs)):
                 continue
-            if score < MIN_SCORE - (s.get("scope") == "fes") or not str(s.get("title") or "").strip():
+            city = _city(s.get("city"))
+            scope = _scope(s.get("scope"), city)
+            if score < (FES_MIN if scope == "fes" else MIN_SCORE) or not str(s.get("title") or "").strip():
                 continue
             dup = self._similar(str(s["title"]))
             if dup and self._add_sources(dup, srcs, viral.get("day", "")):
                 continue
-            new.append(self._new(str(s["title"]), srcs, score, s.get("scope"), s.get("cat"), "web", viral))
+            new.append(self._new(str(s["title"]), srcs, score, scope, s.get("cat"), "web", viral, city))
         return new
 
-    def _new(self, title: str, srcs: list[dict], score: int, scope, cat, source: str, viral: dict | None = None) -> dict:
+    def _new(self, title: str, srcs: list[dict], score: int, scope, cat, source: str, viral: dict | None = None, city: str = "") -> dict:
         it = {"id": uuid.uuid4().hex[:10], "source": source, "status": "new", "created": time.time(),
               "first": min(x["when"] for x in srcs), "title": _clean(title, 300), "score": score, "viral": viral or {},
-              "scope": scope if scope in SCOPES else "maroc", "cat": cat if cat in CATS else "autre",
+              "city": city, "scope": _scope(scope, city), "cat": cat if cat in CATS else "autre",
               "sources": srcs[:12], "written": False, "facts": [], **{k: "" for k in SHEET}}
         with self.lock:
             st = self.load()
@@ -581,6 +627,8 @@ class Info:
             depth += len(it["note"])
         if not texts:
             raise RuntimeError("Ma l9itch nass dyal l khbar")
+        if it.get("city"):
+            texts.insert(0, f"[المكان: {it['city']}]")
         thin = depth < 500  # only titles: a long script would be filled with invented details
         out = gemini_json(self.key, lite_first(self.models) if auto else self.models, WRITE.format(now=now_str(), viral=VIRAL),
                           [{"text": (THIN if thin else "") + "\n\n---\n\n".join(texts)}],
@@ -595,6 +643,8 @@ class Info:
                 cur[k] = _clean(out.get(k, ""), 3000 if k == "script" else 600, keep_lines=k == "script")
             cur["script"] = _part1(re.sub(r"\s*(المقطع\s*\d+\s*:)", r"\n\1", _unnamed(cur["script"])).strip(), cur)  # one part per line
             cur["scenes"] = _scenes(out)
+            cur["city"] = _city(out.get("city")) or cur.get("city", "")  # the whole article says it better than the headline
+            cur["scope"] = _scope(out.get("scope") or cur["scope"], cur["city"])
             cur["known"] = _known("\n".join(texts))
             cur["nums"] = _script_nums(cur)
             viral, score = _viral(out.get("viral"), cur["first"])
@@ -646,6 +696,11 @@ class Info:
         return self.notify("🎙 " + (it.get("title_ar") or it["title"]), body, skip=skip, url="/?tab=info")
 
 
+def _readable(s: dict) -> bool:
+    """The page of this source can be read (Google News links cannot)."""
+    return bool(s["link"]) and "news.google.com" not in s["link"]
+
+
 def _old_thin(it: dict) -> bool:
     """Sheet written from a title only, before the 3 hooks (22/12/2026): Gemini filled it with invented details."""
     return bool(it.get("thin")) and "hooks" not in it
@@ -659,6 +714,8 @@ def _due(it: dict) -> bool:
         return False  # no longer news: the button in the page still writes it
     if not it["written"]:
         return True
+    if it.get("thin") and it.get("stale") and not it.get("edited") and any(_readable(s) for s in it["sources"]):
+        return True  # it had only the headline, and now there is an article
     return bool((it.get("stale") or _old_thin(it)) and not it.get("edited")
                 and (it["status"] == "pick" or it["score"] >= REWRITE_SCORE)
                 and time.time() - it.get("written_at", 0) >= REWRITE_EVERY)
@@ -818,6 +875,22 @@ def _day(v) -> str:
     return d if d <= now_str()[:10] else ""
 
 
+FES = re.compile(r"(?<!\w)[وب]?(?:فاس|مكناس|تازة|تاونات|صفرو|[إا]فران|الحاجب|بولمان|مولاي يعقوب|[أا]زرو|ميسور|غفساي|تيسة|[إا]يموزار|زرهون)(?!\w)")
+
+
+def _city(v) -> str:
+    """The place, by its name alone: «بمدينة طنجة» gives «طنجة». "" = the whole country, or not said."""
+    s = re.sub(r"\(.*?\)|[«»\"'.،,:؛]", " ", str(v or ""))
+    s = re.sub(r"\A\s*(?:(?:في|قرب)\s+|[بفل])?(?:(?:ال)?(?:مدينة|إقليم|اقليم|عمالة|جهة|جماعة|دوار|ضواحي|نواحي|منطقة)\s+)+", "", s)
+    s = " ".join(s.split())
+    return "" if len(s) > 30 or s in ("المغرب", "المملكة", "المملكة المغربية", "كل المغرب", "المغرب كله", "المغرب كامل") else s
+
+
+def _scope(scope, city: str) -> str:
+    """The stories of Fès-Meknès have their own place in the day's choice: a town of the region decides, whatever Gemini answered."""
+    return "fes" if FES.search(city) else scope if scope in SCOPES else "maroc"
+
+
 def _past(day, first: float) -> bool:
     """The story is not new: it happened before yesterday. Date not known: the date of the oldest source."""
     day = _day(day) or datetime.fromtimestamp(first, MOROCCO).strftime("%Y-%m-%d")
@@ -867,11 +940,27 @@ def _unnamed(text: str) -> str:
     return head + sep + rest
 
 
+def _parts(script: str, second: str) -> str:
+    """The script in numbered parts when Gemini forgot the numbers (3 of 11 on 25/12/2026): the hook, the facts, then the question and the
+    goodbye. second = the second sentence of the hook, "" when it has none."""
+    s = [x for x in re.split(r"(?<=[.!؟])\s+", " ".join(script.split())) if x]
+    if "المقطع" in script or len(s) < 4:
+        return script
+    words = lambda t: set(re.findall(r"\w{3,}", t))
+    k = 2 if len(words(second) & words(s[1])) * 2 > len(words(second)) else 1
+    end = next((i for i in range(len(s) - 1, k, -1) if s[i].endswith("؟")), len(s) - 1)
+    mid = s[k:end]
+    n = min(3, len(mid))
+    groups = [s[:k], *(mid[len(mid) * i // n:len(mid) * (i + 1) // n] for i in range(n)), s[end:]]
+    return "\n".join(f"المقطع {i}: {' '.join(g)}" for i, g in enumerate(groups, 1))
+
+
 def _part1(script: str, it: dict) -> str:
     """Part 1 is exactly the chosen hook and its second sentence, also when Gemini changed a word or _hooks chose another one."""
     if not it["hooks"]:
-        return script
+        return _parts(script, "")
     h = it["hooks"][it["best"]]
+    script = _parts(script, h["next"])
     first = ("المقطع 1: " + h["say"] + " " + h["next"]).strip()
     return re.sub(r"\Aالمقطع\s*1\s*:[^\n]*", lambda _: first, script)
 
@@ -891,7 +980,7 @@ def _scenes(out: dict) -> list[dict]:
 def _source_text(s: dict) -> str:
     """Text of the article page, else the RSS excerpt. Google News links are not read."""
     body = s.get("text", "")
-    if "news.google.com" not in s["link"]:
+    if _readable(s):
         try:
             body = page_text(s["link"]) or body
         except Exception:

@@ -40,9 +40,10 @@ Notes below by part (older notes on removed tabs were shortened).
   `hamza.elouali.elalami` (116k: face cam, short hook captions with 🚨, crime/security, Fès, prices). The tab gives the
   presenter each story with its details before he records, and fast (before those pages).
   - `studio/info.py`: `SOURCES` = 11 RSS (checked from the PC; Le360, Alyaoum24, SNRTnews, Medias24, Le Desk, Chouftv
-    refuse or have no feed) + 4 Google News feeds. Every 10 min (loop starts 60 s after the app), articles of the last
-    24 h not read yet go to Gemini by 60 (`PICK`): it groups them by story, gives `score` 1-10, `scope` fes/maroc/monde,
-    `cat`, and `match` = id of a story already kept (then only the sources are added). Kept: score >= 7 (6 for fes).
+    refuse or have no feed) + 16 local papers + 12 Google News feeds, 8 of them one per region (see 2026-12-25, "Any town").
+    Every 10 min (loop starts 60 s after the app), articles of the last 24 h not read yet go to Gemini by 30 (`PICK`): it
+    groups them by story, gives `score` 1-10, `city`, `scope` fes/maroc/monde, `cat`, and `match` = id of a story already
+    kept (then only the sources are added). Kept: score >= 8 whatever the town (`MIN_SCORE`), 7 for fes (`FES_MIN`).
   - Sheet (`WRITE`, `write()`): reads up to 4 article pages (`page_text`: the `<p>` of the page; Google News links are
     not read, only their title), Gemini writes hook, Darija script, facts, context, unclear, official, title_ar/fr/en.
     `thin` = less than 500 characters of text (only titles): the page tells the presenter to read the article.
@@ -236,6 +237,26 @@ Notes below by part (older notes on removed tabs were shortened).
   numbers of the script and of the screen texts that are not among them. The page lists them in red under the script (`in.snums`), and checks
   again when the script is saved. Sheets written before have no `known`: not checked. Not seen by this check: a right number given to the wrong
   thing, a number that is wrong in the article itself, and 1 or 2.
+
+- Any town, and one story from Fès a day (2026-12-25, user's decision: «l'aqwa mn ay mdina, o wa7ed Fès kol nhar»). Before, 56 of the 226
+  stories of 72 h were from Fès-Meknès and only 19 named another town.
+  - Sources: 16 local papers with their own feed (Sefrou, Marrakech, Tetouan, Larache, Nador, Agadir, Beni Mellal, Azilal...) and one Google
+    News search per region on what happens to people there (`REGIONS`, `_EVENTS`). Names that are also common words or towns of other countries
+    are written with «ب» or left out, alone they bring foreign news. No feed or refused from the PC: Goud, Alyaoum24, Tanja24, Tanjanews,
+    Achamalpress, Ariffino, inews.ma, 24saa, Anfaspress, SNRTnews, Casa24. Which ones refuse GitHub's machines is not known yet: `scan.fails`
+    in `/api/info` lists the sources that did not answer at the last scan.
+  - `PICK`: the name of the town adds or removes no points; for Fès-Meknès also the medium stories, with the same points. `BATCH` 30: with 60
+    Gemini forgot about one story in four. New field `city` ("" = the whole country), corrected by `WRITE` from the article. `_scope`: a town
+    of the region is always `fes`.
+  - `WRITE`: name the province or the near town when it happened in a village; outside Fès-Meknès a map or the thing itself, no invented view
+    of the town (the lite models still write some: the red note in the sheet says what is needed).
+  - A sheet written from a headline alone (`thin`) is written again by itself when a paper that can be read brings the story (`_due`).
+  - `_parts`: numbers the parts when Gemini forgets «المقطع 1:» (3 scripts of 11).
+  - Page: the badge is the town, new filter «Mdoun khrin», and above «Jdad» the choice of the day (`inTop`): the best of Fès-Meknès and the two
+    strongest of any town, new events before trials, reports and promises (by the words of the title). Stories kept before the change have no `city` and show «Lmghrib» as before.
+  - Tried on the PC on the articles of one day: 686 articles, 23 calls, 91 s, 38 stories (23 from other towns, 26 with a page that can be read).
+    Page checked on a separate copy, phone width and desktop, three languages. Not measured: the calls of a whole day online (expected 110 to
+    200 of about 560), and whether videos about other towns do as well as those about Fès. To compare on 25 January 2027.
 
 - Gemini daily quota (2026-12-22, the user saw raw "HTTP 429" errors on his phone; all 5 models were out until 08:00 UTC):
   - `article.GeminiQuota`: raised when a refusal is about the daily quota (`quotaId` has "PerDay"), with the time it is
